@@ -80,7 +80,7 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
               color: '#fff',
               padding: '6px 12px',
               borderRadius: '8px',
-              fontWeight: 800,
+              fontWeight: 500,
               fontSize: '13px',
               letterSpacing: '.02em',
             }}
@@ -137,7 +137,7 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
               label: `${b.ordinal}. ${b.stage}`,
               value: b.score,
               max: b.max,
-              color: '#DC2626',
+              color: '#ba1a1a',
               badge: 'Bottleneck',
             }))}
             height={150}

@@ -145,7 +145,7 @@ function Orbit({ startups }: { startups: Scored[] }) {
             style={{ animation: `ls-pulse-ring 2.4s ease-out ${delay}s infinite` }}
           />
         ))}
-        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-[0_0_60px_rgba(59,130,246,0.55)]">
+        <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-md-primary shadow-[0_0_60px_rgba(59,130,246,0.55)]">
           <TrendingUp className="h-7 w-7 text-white" aria-hidden />
         </div>
       </div>
@@ -335,7 +335,7 @@ export function LoginShowcase() {
       </div>
 
       <div className="relative flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-900/40">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-md-primary shadow-lg shadow-blue-900/40">
           <TrendingUp className="h-5 w-5 text-white" aria-hidden />
         </div>
         <div className="leading-tight">
@@ -347,7 +347,7 @@ export function LoginShowcase() {
       <div className="relative max-w-2xl space-y-3" style={{ animation: 'ls-feed-in 0.8s cubic-bezier(0.22,1,0.36,1) both' }}>
         <p className="text-[2.25rem] font-extrabold leading-[1.08] tracking-[-0.04em] xl:text-[2.75rem]">
           Portfolio Health &amp;
-          <span className="block bg-gradient-to-r from-blue-400 via-sky-300 to-indigo-300 bg-[length:200%_auto] bg-clip-text text-transparent" style={{ animation: 'ls-shimmer 6s linear infinite' }}>
+          <span className="block bg-blue-400 bg-[length:200%_auto] bg-clip-text text-transparent" style={{ animation: 'ls-shimmer 6s linear infinite' }}>
             Investment Intelligence
           </span>
         </p>

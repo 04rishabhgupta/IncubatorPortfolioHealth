@@ -135,21 +135,21 @@ export default function LoginPage() {
   };
 
   const inputBase =
-    'h-12 w-full rounded-xl border bg-zinc-50 px-4 text-[15px] text-zinc-900 placeholder:text-zinc-400 transition-colors outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/15 disabled:opacity-60';
+    'h-14 w-full rounded-xs border bg-transparent px-4 text-base tracking-[0.031em] text-md-on-surface caret-md-primary placeholder:text-md-on-surface-variant transition-[border-color,box-shadow] outline-none focus:border-md-primary focus:shadow-[inset_0_0_0_1px_var(--md-primary)] disabled:opacity-[0.38]';
   const inputState = (hasError: boolean) =>
-    hasError ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : 'border-zinc-200 hover:border-zinc-300';
+    hasError ? 'border-md-error shadow-[inset_0_0_0_1px_var(--md-error)] focus:border-md-error focus:shadow-[inset_0_0_0_1px_var(--md-error)]' : 'border-md-outline hover:border-md-on-surface';
 
   return (
-    <div className="flex min-h-dvh bg-white">
+    <div className="flex min-h-dvh bg-md-surface">
       <LoginShowcase />
 
-      <main className="flex flex-1 flex-col bg-zinc-50">
+      <main className="flex flex-1 flex-col bg-md-surface">
         <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
           <div className="w-full max-w-md">
             {/* Compact brand for small screens, where the showcase panel is hidden */}
             <div className="mb-10 flex items-center gap-3 lg:hidden">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600">
-                <TrendingUp className="h-5 w-5 text-white" aria-hidden />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-md-primary-container">
+                <TrendingUp className="h-5 w-5 text-md-on-primary-container" aria-hidden />
               </div>
               <div className="leading-tight">
                 <p className="text-base font-semibold text-zinc-900">Folio OS</p>
@@ -157,17 +157,17 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <h1 className="!text-[2rem] !font-bold !tracking-[-0.03em] text-zinc-900">Welcome back</h1>
-            <p className="mt-2 text-[15px] text-zinc-500">Sign in to access your portfolio dashboard</p>
+            <h1 className="!text-[2.25rem] !leading-[2.75rem] !font-normal !tracking-normal text-md-on-surface">Welcome back</h1>
+            <p className="mt-2 text-base tracking-[0.031em] text-md-on-surface-variant">Sign in to access your portfolio dashboard</p>
 
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="mt-8 rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-7"
+              className="mt-8 rounded-2xl bg-md-surface-container-low p-6 sm:p-8"
             >
               <div aria-live="assertive">
                 {formError && (
-                  <div role="alert" className="mb-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-700">
+                  <div role="alert" className="mb-5 flex items-start gap-3 rounded-lg bg-md-error-container px-4 py-3 text-sm tracking-[0.018em] text-md-on-error-container">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                     <span>{formError}</span>
                   </div>
@@ -176,7 +176,7 @@ export default function LoginPage() {
 
               <div className="space-y-5">
                 <div>
-                  <label htmlFor="identifier" className="mb-2 block text-xs font-semibold uppercase tracking-[0.08em] text-zinc-700">
+                  <label htmlFor="identifier" className="mb-2 block text-sm font-medium tracking-[0.007em] text-md-on-surface-variant">
                     Email or User ID
                   </label>
                   <input
@@ -209,13 +209,13 @@ export default function LoginPage() {
 
                 <div>
                   <div className="mb-2 flex items-center justify-between">
-                    <label htmlFor="password" className="block text-xs font-semibold uppercase tracking-[0.08em] text-zinc-700">
+                    <label htmlFor="password" className="block text-sm font-medium tracking-[0.007em] text-md-on-surface-variant">
                       Password
                     </label>
                     <button
                       type="button"
                       onClick={() => toast.info('Contact your Folio OS administrator to reset your password.')}
-                      className="rounded text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+                      className="md-state rounded-full px-3 py-1 -mr-3 text-sm font-medium tracking-[0.007em] text-md-primary"
                     >
                       Forgot password?
                     </button>
@@ -249,7 +249,7 @@ export default function LoginPage() {
                       onClick={() => setShowPassword(v => !v)}
                       aria-label={showPassword ? 'Hide password' : 'Show password'}
                       aria-pressed={showPassword}
-                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
+                      className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full md-state text-md-on-surface-variant transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
                     >
                       {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                     </button>
@@ -267,7 +267,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-[15px] font-semibold text-white shadow-sm shadow-blue-600/30 transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-600/30 disabled:cursor-not-allowed disabled:opacity-80"
+                  className="md-state flex h-12 w-full items-center justify-center gap-2 rounded-full bg-md-primary text-base font-medium tracking-[0.009em] text-md-on-primary transition-shadow hover:shadow-xs focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary disabled:cursor-not-allowed disabled:opacity-[0.38]"
                 >
                   {submitting ? (
                     <>
@@ -287,13 +287,13 @@ export default function LoginPage() {
                 type="button"
                 onClick={() => setDemoOpen(true)}
                 aria-haspopup="dialog"
-                className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-300 text-[15px] font-medium text-zinc-700 transition-colors hover:border-blue-400 hover:bg-blue-50/50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-600/20"
+                className="md-state mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-md-outline text-base font-medium tracking-[0.009em] text-md-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary"
               >
                 <Zap className="h-4 w-4" aria-hidden /> Demo Credentials
               </button>
             )}
 
-            <p className="mt-6 text-center text-xs text-zinc-500">
+            <p className="mt-6 text-center text-xs tracking-[0.033em] text-md-on-surface-variant">
               Secure access · Role-based permissions · FITT, IIT Delhi
             </p>
           </div>

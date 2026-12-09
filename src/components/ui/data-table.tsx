@@ -78,7 +78,7 @@ export function DataTable<TData, TValue>({
           {/* We will add more custom dropdown filters here based on the requirement */}
         </div>
       </div>
-      <div className="rounded-md border">
+      <div className="rounded-lg border border-md-outline-variant overflow-hidden bg-md-surface-container-lowest">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (

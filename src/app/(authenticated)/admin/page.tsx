@@ -218,34 +218,34 @@ export default function AdminOverview() {
   const healthOverTimeConfig = {
     'Portfolio Head 1': {
       label: 'Portfolio Head 1',
-      color: '#2563EB',
+      color: '#0053db',
     },
     'Portfolio Head 2': {
       label: 'Portfolio Head 2',
-      color: '#7C3AED',
+      color: '#732ee4',
     },
     'Portfolio Head 3': {
       label: 'Portfolio Head 3',
-      color: '#06B6D4',
+      color: '#018fb0',
     },
   } satisfies ChartConfig;
 
   const bandDistributionConfig = {
     HEALTHY: {
       label: 'Healthy',
-      color: '#16A34A',
+      color: '#006e2d',
     },
     WATCH: {
       label: 'Watch',
-      color: '#D97706',
+      color: '#904d00',
     },
     AT_RISK: {
       label: 'At Risk',
-      color: '#EA580C',
+      color: '#a73a00',
     },
     CRITICAL: {
       label: 'Critical',
-      color: '#DC2626',
+      color: '#ba1a1a',
     },
   } satisfies ChartConfig;
 
@@ -266,9 +266,9 @@ export default function AdminOverview() {
   return (
     <div className="space-y-6 lg:space-y-8 animate-in fade-in-50 duration-200">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[#E4E4E7]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--md-outline-variant)]">
         <div>
-          <h1 className="heading-display text-zinc-900 tracking-tight">Admin Executive Overview</h1>
+          <h1 className="heading-display text-zinc-900">Admin Executive Overview</h1>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
             Enterprise portfolio governance, manager performance trajectories, and capital allocation across deeptech ventures.
           </p>
@@ -277,7 +277,7 @@ export default function AdminOverview() {
           <Link href="/portfolio">
             <Button
               variant="outline"
-              className="border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB] hover:text-white text-xs font-semibold h-9 rounded-lg gap-1.5"
+              className="border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-[var(--md-primary)] hover:text-white text-xs font-semibold h-9  gap-1.5"
             >
               <Building2 className="h-3.5 w-3.5" />
               <span>View Portfolio</span>
@@ -464,18 +464,18 @@ export default function AdminOverview() {
           <CardContent className="p-5 pt-4">
             <ChartContainer config={healthOverTimeConfig} className="h-64 w-full">
               <LineChart data={healthOverTimeData} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <ReferenceArea y1={75} y2={100} fill="#16A34A" fillOpacity={0.06} />
-                <ReferenceArea y1={55} y2={75} fill="#D97706" fillOpacity={0.06} />
-                <ReferenceArea y1={35} y2={55} fill="#EA580C" fillOpacity={0.06} />
-                <ReferenceArea y1={0} y2={35} fill="#DC2626" fillOpacity={0.06} />
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E4E7" />
+                <ReferenceArea y1={75} y2={100} fill="#006e2d" fillOpacity={0.06} />
+                <ReferenceArea y1={55} y2={75} fill="#904d00" fillOpacity={0.06} />
+                <ReferenceArea y1={35} y2={55} fill="#a73a00" fillOpacity={0.06} />
+                <ReferenceArea y1={0} y2={35} fill="#ba1a1a" fillOpacity={0.06} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dfe1f4" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Line type="monotone" dataKey="Portfolio Head 1" stroke="#2563EB" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Portfolio Head 2" stroke="#7C3AED" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Portfolio Head 3" stroke="#06B6D4" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Portfolio Head 1" stroke="#0053db" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Portfolio Head 2" stroke="#732ee4" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Portfolio Head 3" stroke="#018fb0" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ChartContainer>
           </CardContent>
@@ -496,15 +496,15 @@ export default function AdminOverview() {
           <CardContent className="p-5 pt-4">
             <ChartContainer config={bandDistributionConfig} className="h-64 w-full">
               <BarChart data={bandDistributionData} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E4E7" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dfe1f4" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="HEALTHY" stackId="a" fill="#16A34A" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="WATCH" stackId="a" fill="#D97706" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="AT_RISK" stackId="a" fill="#EA580C" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="CRITICAL" stackId="a" fill="#DC2626" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="HEALTHY" stackId="a" fill="#006e2d" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="WATCH" stackId="a" fill="#904d00" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="AT_RISK" stackId="a" fill="#a73a00" radius={[0, 0, 0, 0]} />
+                <Bar dataKey="CRITICAL" stackId="a" fill="#ba1a1a" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ChartContainer>
           </CardContent>

@@ -91,7 +91,7 @@ export default function SectorMasterView() {
   if (!profile) {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
-        <h1 className="text-2xl font-bold text-zinc-900">Sector not found</h1>
+        <h1 className="text-2xl font-normal text-zinc-900">Sector not found</h1>
         <Link href="/sectors" className="text-sm font-semibold text-blue-700 hover:underline">
           Back to Sector Intelligence
         </Link>
@@ -114,7 +114,7 @@ export default function SectorMasterView() {
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All sectors
         </Link>
-        <header className="mt-3 flex flex-col gap-4 border-b border-[#E4E4E7] pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mt-3 flex flex-col gap-4 border-b border-[var(--md-outline-variant)] pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-center gap-4">
             <span
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl"
@@ -124,7 +124,7 @@ export default function SectorMasterView() {
               <Icon className="h-7 w-7" />
             </span>
             <div>
-              <h1 className="heading-display tracking-tight text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
+              <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
                 {profile.label}
               </h1>
               <p className="mt-1 text-xs text-zinc-500 sm:text-sm">{profile.tagline}</p>
@@ -139,7 +139,7 @@ export default function SectorMasterView() {
       {/* Jump navigation */}
       <nav
         aria-label="Sections on this page"
-        className="sticky top-16 z-30 -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-[#E4E4E7] bg-white/95 p-1 backdrop-blur"
+        className="sticky top-16 z-30 -mx-1 flex gap-1 overflow-x-auto rounded-xl border border-[var(--md-outline-variant)] bg-white/95 p-1 backdrop-blur"
       >
         {SECTIONS.map((s) => (
           <a
@@ -190,8 +190,8 @@ export default function SectorMasterView() {
           {healthChart.length >= 2 ? (
             <PortfolioHealthChart data={healthChart} />
           ) : (
-            <div className="flex flex-col justify-center rounded-2xl border border-[#E4E4E7] bg-white p-4">
-              <h3 className="text-sm font-bold text-zinc-900">Health of our startups</h3>
+            <div className="flex flex-col justify-center rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
+              <h3 className="text-sm font-medium text-zinc-900">Health of our startups</h3>
               <p className="mt-1 text-xs text-zinc-500">
                 {healthChart.length === 1
                   ? `${healthChart[0].name} scores ${healthChart[0].health}/100. A comparison chart appears once two or more startups in this sector have scores.`
@@ -214,8 +214,8 @@ export default function SectorMasterView() {
           <RegList title="Latest in force" icon={CheckCircle2} items={latest} empty="No recent regulations tracked." />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-4 lg:col-span-1">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-zinc-900">
+          <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4 lg:col-span-1">
+            <h3 className="flex items-center gap-2 text-sm font-medium text-zinc-900">
               <Landmark className="h-4 w-4 text-zinc-500" aria-hidden="true" /> Key regulators
             </h3>
             <ul className="mt-3 space-y-3">
@@ -245,9 +245,9 @@ export default function SectorMasterView() {
           <FigureCard title="Global (TAM)" figures={profile.market.global} research={researchLink(profile, 'global')} />
         </div>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
+          <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-bold text-zinc-900">Market health</h3>
+              <h3 className="text-sm font-medium text-zinc-900">Market health</h3>
               <GrowthBadge signal={profile.market.growthSignal} />
             </div>
             <h4 className="mt-3 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-green-700">
@@ -281,8 +281,8 @@ export default function SectorMasterView() {
 
       {/* Competitors */}
       <Section id="competitors" icon={Building2} title="News & competitors" subtitle="What notable players in this space are doing.">
-        <div className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
-          <h3 className="text-sm font-bold text-zinc-900">Companies we track</h3>
+        <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
+          <h3 className="text-sm font-medium text-zinc-900">Companies we track</h3>
           <ul className="mt-2 flex flex-wrap gap-2" aria-label="Tracked companies">
             {profile.competitors.map((c) => (
               <li key={c}>
@@ -324,7 +324,7 @@ export default function SectorMasterView() {
       {/* Our startups */}
       <Section id="portfolio" icon={Building2} title="Our startups in this sector" subtitle="Startups you can access in this sector, with their current health.">
         {portfolio.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#E4E4E7] bg-white p-6 text-center text-xs text-zinc-500">
+          <p className="rounded-2xl border border-dashed border-[var(--md-outline-variant)] bg-white p-6 text-center text-xs text-zinc-500">
             None of your startups are in this sector yet.
           </p>
         ) : (
@@ -333,7 +333,7 @@ export default function SectorMasterView() {
               <li key={startup.id}>
                 <Link
                   href={`/startups/${startup.id}`}
-                  className="block rounded-2xl border border-[#E4E4E7] bg-white p-4 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="block rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <div className="truncate text-sm font-semibold text-zinc-900">{startup.name}</div>
                   <div className="mt-0.5 line-clamp-1 text-xs text-zinc-500">{startup.oneLiner}</div>
@@ -373,7 +373,7 @@ function Section({
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-32 space-y-4">
       <div>
-        <h2 id={`${id}-title`} className="flex items-center gap-2 text-lg font-bold tracking-tight text-zinc-900">
+        <h2 id={`${id}-title`} className="flex items-center gap-2 text-lg font-normal text-zinc-900">
           <Icon className="h-5 w-5 text-blue-600" aria-hidden="true" /> {title}
         </h2>
         <p className="text-xs text-zinc-500">{subtitle}</p>
@@ -397,7 +397,7 @@ function Kpi({
   tone?: 'red';
 }) {
   return (
-    <div className="rounded-2xl border border-[#E4E4E7] bg-white px-4 py-3">
+    <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white px-4 py-3">
       <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-500">
         <Icon className="h-3.5 w-3.5" aria-hidden="true" /> {label}
       </div>
@@ -419,15 +419,15 @@ function RegList({
   empty: string;
 }) {
   return (
-    <div className="rounded-2xl border border-[#E4E4E7] bg-white">
-      <h3 className="flex items-center gap-2 border-b border-[#E4E4E7] px-4 py-3 text-sm font-bold text-zinc-900">
+    <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white">
+      <h3 className="flex items-center gap-2 border-b border-[var(--md-outline-variant)] px-4 py-3 text-sm font-medium text-zinc-900">
         <Icon className="h-4 w-4 text-zinc-500" aria-hidden="true" /> {title}
         <span className="ml-auto text-xs font-medium text-zinc-400">{items.length}</span>
       </h3>
       {items.length === 0 ? (
         <p className="px-4 py-6 text-center text-xs text-zinc-500">{empty}</p>
       ) : (
-        <ul className="divide-y divide-[#F4F4F5]">
+        <ul className="divide-y divide-[var(--md-surface-container)]">
           {items.map((r) => (
             <li key={r.item.id} className="space-y-1.5 px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -473,8 +473,8 @@ function RegList({
 
 function FigureCard({ title, figures, research }: { title: string; figures: MarketFigure[]; research: string }) {
   return (
-    <div className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
-      <h3 className="text-sm font-bold text-zinc-900">{title}</h3>
+    <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
+      <h3 className="text-sm font-medium text-zinc-900">{title}</h3>
       {figures.length === 0 ? (
         <div className="mt-3 text-xs text-zinc-500">
           Not tracked yet. No verified figure has been added for this market.{' '}
@@ -504,8 +504,8 @@ function FigureCard({ title, figures, research }: { title: string; figures: Mark
 
 function SchemeList({ title, schemes }: { title: string; schemes: FundingScheme[] }) {
   return (
-    <div className="rounded-2xl border border-[#E4E4E7] bg-white p-4">
-      <h3 className="text-sm font-bold text-zinc-900">{title}</h3>
+    <div className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
+      <h3 className="text-sm font-medium text-zinc-900">{title}</h3>
       <ul className="mt-3 space-y-3">
         {schemes.map((s) => (
           <li key={s.name} className="text-xs">

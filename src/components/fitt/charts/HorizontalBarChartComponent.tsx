@@ -44,10 +44,10 @@ export function HorizontalBarChartComponent({
   // Band color resolver if no custom color provided
   const resolveColor = (val: number, max: number) => {
     const pct = (val / max) * 100;
-    if (pct >= 75) return '#16A34A'; // Strong
-    if (pct >= 60) return '#D97706'; // Moderate
-    if (pct >= 45) return '#EA580C'; // Watch
-    return '#DC2626'; // Weak
+    if (pct >= 75) return '#006e2d'; // Strong
+    if (pct >= 60) return '#904d00'; // Moderate
+    if (pct >= 45) return '#a73a00'; // Watch
+    return '#ba1a1a'; // Weak
   };
 
   const chartData = data.map(d => ({
@@ -70,15 +70,15 @@ export function HorizontalBarChartComponent({
             <XAxis
               type="number"
               domain={[0, maxScale]}
-              tick={{ fill: '#71717A', fontSize: 11 }}
+              tick={{ fill: '#808393', fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: '#E4E4E7' }}
+              axisLine={{ stroke: '#dfe1f4' }}
             />
             <YAxis
               dataKey="label"
               type="category"
               width={140}
-              tick={{ fill: '#18181B', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#171b28', fontSize: 11, fontWeight: 500 }}
               tickLine={false}
               axisLine={false}
             />
@@ -87,7 +87,7 @@ export function HorizontalBarChartComponent({
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as HorizontalBarItem & { pct: number; resolvedColor: string };
                   return (
-                    <div className="bg-white px-3 py-2 border border-[#E4E4E7] rounded-lg shadow-sm text-xs">
+                    <div className="bg-white px-3 py-2 border border-[var(--md-outline-variant)] rounded-lg shadow-sm text-xs">
                       <p className="font-semibold text-zinc-900">{item.label}</p>
                       <p className="font-mono font-bold mt-0.5" style={{ color: item.resolvedColor }}>
                         {valuePrefix}{item.value}{valueSuffix} / {item.max}{item.unit || ''} ({item.pct}%)
@@ -127,18 +127,18 @@ export function HorizontalBarChartComponent({
       </div>
 
       {showTicks && (
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-zinc-500 pt-2 border-t border-[#E4E4E7] px-2">
+        <div className="flex flex-wrap items-center justify-between text-[11px] text-zinc-500 pt-2 border-t border-[var(--md-outline-variant)] px-2">
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[#16A34A]" /> Strong &ge;75%
+            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--color-green-600)]" /> Strong &ge;75%
           </span>
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[#D97706]" /> Moderate 60-74%
+            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--color-amber-600)]" /> Moderate 60-74%
           </span>
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[#EA580C]" /> Watch 45-59%
+            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--color-orange-600)]" /> Watch 45-59%
           </span>
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[#DC2626]" /> Weak &lt;45%
+            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--md-error)]" /> Weak &lt;45%
           </span>
         </div>
       )}

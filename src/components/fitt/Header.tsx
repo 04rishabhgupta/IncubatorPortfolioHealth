@@ -123,17 +123,19 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: 5,
-                background: 'var(--brand)',
-                color: '#fff',
+                background: 'var(--md-primary)',
+                color: 'var(--md-on-primary)',
                 border: 'none',
-                padding: '5px 11px',
-                borderRadius: 6,
-                fontSize: 11,
-                fontWeight: 700,
+                height: 36,
+                padding: '0 16px',
+                borderRadius: 999,
+                fontSize: 13,
+                fontWeight: 500,
+                letterSpacing: '.007em',
                 cursor: 'pointer',
               }}
             >
-              {syncing ? <RefreshCw style={{ width: 12, height: 12, animation: 'spin 1s linear infinite' }} /> : <Upload style={{ width: 12, height: 12 }} />}
+              {syncing ? <RefreshCw style={{ width: 16, height: 16, animation: 'spin 1s linear infinite' }} /> : <Upload style={{ width: 16, height: 16 }} />}
               {syncing ? 'Syncing...' : 'Update via Excel (.xlsx)'}
             </button>
             <button
@@ -143,16 +145,18 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
                 alignItems: 'center',
                 gap: 5,
                 background: 'transparent',
-                color: 'var(--brand)',
-                border: '1px solid var(--border)',
-                padding: '5px 11px',
-                borderRadius: 6,
-                fontSize: 11,
-                fontWeight: 600,
+                color: 'var(--md-primary)',
+                border: '1px solid var(--md-outline)',
+                height: 36,
+                padding: '0 16px',
+                borderRadius: 999,
+                fontSize: 13,
+                fontWeight: 500,
+                letterSpacing: '.007em',
                 cursor: 'pointer',
               }}
             >
-              <Download style={{ width: 12, height: 12 }} />
+              <Download style={{ width: 16, height: 16 }} />
               Export Excel
             </button>
           </div>

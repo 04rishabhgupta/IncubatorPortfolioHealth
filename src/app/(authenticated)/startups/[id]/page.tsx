@@ -82,7 +82,7 @@ export default function StartupPage() {
     }
     return (
       <div className="p-8 flex flex-col items-center justify-center min-h-[50vh]">
-        <h1 className="text-4xl font-bold text-black mb-4">404</h1>
+        <h1 className="text-4xl font-normal text-black mb-4">404</h1>
         <p className="text-xl text-black/60">Startup not found.</p>
         <Button className="mt-4" onClick={() => router.push('/portfolio')}>Return to Portfolio</Button>
       </div>
@@ -127,22 +127,22 @@ export default function StartupPage() {
   const dimensionChartConfig = {
     score: {
       label: 'Score',
-      color: '#2563EB',
+      color: '#0053db',
     },
   } satisfies ChartConfig;
 
   const trendsChartConfig = {
     cash: {
       label: 'Cash Balance',
-      color: '#2563EB',
+      color: '#0053db',
     },
     burn: {
       label: 'Net Burn',
-      color: '#DC2626',
+      color: '#ba1a1a',
     },
     rev: {
       label: 'Revenue',
-      color: '#16A34A',
+      color: '#006e2d',
     },
   } satisfies ChartConfig;
 
@@ -224,7 +224,7 @@ export default function StartupPage() {
         </Button>
         <div className="flex justify-between items-start flex-wrap gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-black flex items-center gap-2">
+            <h1 className="text-3xl font-normal text-black flex items-center gap-2">
               {startup.name}
               {startup.archived && <Badge variant="secondary" className="bg-gray-200">Archived</Badge>}
             </h1>
@@ -277,17 +277,17 @@ export default function StartupPage() {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap bg-white border-b border-zinc-200 rounded-none pb-0 h-auto">
-          <TabsTrigger value="overview" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Overview</TabsTrigger>
-          <TabsTrigger value="ai" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent text-blue-600 font-semibold">AI Diagnostics & Investibility</TabsTrigger>
-          <TabsTrigger value="metrics" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Metrics</TabsTrigger>
-          <TabsTrigger value="founder-updates" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Founder Updates</TabsTrigger>
-          <TabsTrigger value="assessments" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Assessments</TabsTrigger>
-          <TabsTrigger value="mentors" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Mentors</TabsTrigger>
-          <TabsTrigger value="regulatory" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Regulatory</TabsTrigger>
-          <TabsTrigger value="team" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Team</TabsTrigger>
-          <TabsTrigger value="pitches" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Demo Day & Pitches</TabsTrigger>
-          {canEdit && <TabsTrigger value="settings" className="rounded-none border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 data-[state=active]:bg-transparent">Settings</TabsTrigger>}
+        <TabsList className="w-full justify-start overflow-x-auto flex-nowrap">
+          <TabsTrigger value="overview" className="">Overview</TabsTrigger>
+          <TabsTrigger value="ai" className="">AI Diagnostics & Investibility</TabsTrigger>
+          <TabsTrigger value="metrics" className="">Metrics</TabsTrigger>
+          <TabsTrigger value="founder-updates" className="">Founder Updates</TabsTrigger>
+          <TabsTrigger value="assessments" className="">Assessments</TabsTrigger>
+          <TabsTrigger value="mentors" className="">Mentors</TabsTrigger>
+          <TabsTrigger value="regulatory" className="">Regulatory</TabsTrigger>
+          <TabsTrigger value="team" className="">Team</TabsTrigger>
+          <TabsTrigger value="pitches" className="">Demo Day & Pitches</TabsTrigger>
+          {canEdit && <TabsTrigger value="settings" className="">Settings</TabsTrigger>}
         </TabsList>
 
         <div className="mt-6">
@@ -364,7 +364,7 @@ export default function StartupPage() {
                         <XAxis type="number" domain={[0, 100]} hide />
                         <YAxis dataKey="name" type="category" width={80} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                         <ChartTooltip content={<ChartTooltipContent />} />
-                        <Bar dataKey="score" fill="#2563EB" radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="score" fill="#0053db" radius={[0, 4, 4, 0]} />
                       </BarChart>
                     </ChartContainer>
                   ) : <div className="text-zinc-500 text-sm">No approved assessments yet.</div>}
@@ -416,14 +416,14 @@ export default function StartupPage() {
               <CardContent className="h-72">
                 <ChartContainer config={trendsChartConfig} className="h-72 w-full">
                   <LineChart data={metricsHistoryData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E4E7" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dfe1f4" />
                     <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${formatINR(Number(value) * 100000)}`} />} />
                     <Legend />
-                    <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="#2563EB" strokeWidth={2} />
-                    <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="#DC2626" strokeWidth={2} />
-                    <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="#16A34A" strokeWidth={2} />
+                    <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="#0053db" strokeWidth={2} />
+                    <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="#ba1a1a" strokeWidth={2} />
+                    <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="#006e2d" strokeWidth={2} />
                   </LineChart>
                 </ChartContainer>
               </CardContent>

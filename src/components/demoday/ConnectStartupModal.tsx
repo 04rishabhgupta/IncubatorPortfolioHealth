@@ -101,15 +101,15 @@ export function ConnectStartupModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
         {/* Header */}
-        <div className="px-6 py-4.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4.5 bg-md-primary text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/10 rounded-xl backdrop-blur-xs">
               <Presentation className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-base font-bold">Connect Startup to Investor / VC</h2>
+              <h2 className="text-base font-normal">Connect Startup to Investor / VC</h2>
               <p className="text-xs text-white/80">
                 Facilitate demo day pitch introduction or direct syndicate connection
               </p>

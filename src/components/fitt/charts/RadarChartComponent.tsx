@@ -29,8 +29,8 @@ export function RadarChartComponent({
   data,
   title,
   height = 280,
-  color = '#2563EB',
-  fillColor = '#3B82F6',
+  color = '#0053db',
+  fillColor = '#487cff',
 }: RadarChartProps) {
   return (
     <div className="w-full flex flex-col items-center">
@@ -42,23 +42,23 @@ export function RadarChartComponent({
       <div style={{ width: '100%', height }} className="relative">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
-            <PolarGrid stroke="#E4E4E7" strokeDasharray="3 3" />
+            <PolarGrid stroke="#dfe1f4" strokeDasharray="3 3" />
             <PolarAngleAxis
               dataKey="dimension"
-              tick={{ fill: '#18181B', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#171b28', fontSize: 11, fontWeight: 500 }}
             />
             <PolarRadiusAxis
               angle={90}
               domain={[0, Math.max(...data.map(d => d.fullMark || 5))]}
-              tick={{ fill: '#71717A', fontSize: 10 }}
-              stroke="#E4E4E7"
+              tick={{ fill: '#808393', fontSize: 10 }}
+              stroke="#dfe1f4"
             />
             <Tooltip
               content={({ active, payload }) => {
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as RadarDataPoint;
                   return (
-                    <div className="bg-white px-3 py-2 border border-[#E4E4E7] rounded-lg shadow-sm text-xs">
+                    <div className="bg-white px-3 py-2 border border-[var(--md-outline-variant)] rounded-lg shadow-sm text-xs">
                       <p className="font-semibold text-zinc-900">{item.dimension}</p>
                       <p className="text-blue-600 font-bold">
                         Score: {item.score} / {item.fullMark}

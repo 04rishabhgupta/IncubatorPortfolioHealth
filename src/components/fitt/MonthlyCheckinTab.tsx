@@ -35,7 +35,7 @@ export function MonthlyCheckinTab({ tracker }: { tracker: FittTracker }) {
               label: o.name,
               value: o.amountLakh,
               max: o.capLakh,
-              color: o.tone === 'strong' ? '#16A34A' : o.tone === 'moderate' ? '#D97706' : '#A1A1AA',
+              color: o.tone === 'strong' ? '#006e2d' : o.tone === 'moderate' ? '#904d00' : '#a7aabb',
               unit: ' L',
               badge: o.tone === 'strong' ? 'Executed' : o.tone === 'moderate' ? 'In Progress' : 'PO Awaited',
             }))}

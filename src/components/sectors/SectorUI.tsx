@@ -129,10 +129,10 @@ export function LiveFeed({
   const headingId = `feed-${topic}`;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border border-[#E4E4E7] bg-white">
-      <div className="flex items-start justify-between gap-3 border-b border-[#E4E4E7] px-4 py-3">
+    <section aria-labelledby={headingId} className="rounded-2xl border border-[var(--md-outline-variant)] bg-white">
+      <div className="flex items-start justify-between gap-3 border-b border-[var(--md-outline-variant)] px-4 py-3">
         <div>
-          <h3 id={headingId} className="flex items-center gap-2 text-sm font-bold text-zinc-900">
+          <h3 id={headingId} className="flex items-center gap-2 text-sm font-medium text-zinc-900">
             <LiveDot /> {title}
           </h3>
           {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
@@ -145,7 +145,7 @@ export function LiveFeed({
             type="button"
             onClick={reload}
             disabled={loading}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E4E4E7] text-zinc-600 hover:bg-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
+            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[var(--md-outline-variant)] text-zinc-600 hover:bg-md-on-surface/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 disabled:opacity-50"
             aria-label={`Refresh ${title}`}
           >
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'motion-safe:animate-spin' : ''}`} />
@@ -155,7 +155,7 @@ export function LiveFeed({
 
       <div aria-live="polite" aria-busy={loading}>
         {loading && items.length === 0 ? (
-          <ul className="divide-y divide-[#F4F4F5]" aria-label="Loading headlines">
+          <ul className="divide-y divide-[var(--md-surface-container)]" aria-label="Loading headlines">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i} className="space-y-2 px-4 py-3">
                 <div className="h-3 w-4/5 rounded bg-zinc-100 motion-safe:animate-pulse" />
@@ -181,7 +181,7 @@ export function LiveFeed({
             )}
           </div>
         ) : (
-          <ul className="divide-y divide-[#F4F4F5]">
+          <ul className="divide-y divide-[var(--md-surface-container)]">
             {items.slice(0, limit).map((it) => (
               <li key={it.link}>
                 <a
@@ -206,7 +206,7 @@ export function LiveFeed({
       </div>
 
       {webUrl && items.length > 0 && (
-        <div className="border-t border-[#E4E4E7] px-4 py-2 text-right">
+        <div className="border-t border-[var(--md-outline-variant)] px-4 py-2 text-right">
           <a
             href={webUrl}
             target="_blank"

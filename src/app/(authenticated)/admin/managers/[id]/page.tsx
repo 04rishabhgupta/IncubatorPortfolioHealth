@@ -201,31 +201,31 @@ export default function ManagerDrillDown() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#E4E4E7] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight">{manager.label} Portfolio</h1>
-            <span className="text-[11px] bg-[#2563EB] text-white px-2.5 py-0.5 rounded-full font-bold">
+            <h1 className="text-2xl sm:text-3xl font-normal text-zinc-900">{manager.label} Portfolio</h1>
+            <span className="text-[11px] bg-[var(--md-primary)] text-white px-2.5 py-0.5 rounded-full font-bold">
               Top-Level View
             </span>
           </div>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
             {associates.length} Portfolio Managers • {mStartups.length} Startups • Avg Health: <span className="font-bold text-zinc-900">{avgHealth}</span>
-            <span className={`ml-2 font-bold ${change3m >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'}`}>
+            <span className={`ml-2 font-bold ${change3m >= 0 ? 'text-[var(--color-green-600)]' : 'text-[var(--md-error)]'}`}>
               ({change3m > 0 ? '▲' : '▼'} {Math.abs(change3m).toFixed(1)} vs 3m ago)
             </span>
           </p>
         </div>
 
         <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'portfolio' | 'associates' | 'compare')} className="w-auto">
-          <TabsList className="bg-[#F4F4F5] border border-[#E4E4E7] p-1 rounded-xl">
-            <TabsTrigger value="portfolio" className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-xs font-semibold">
+          <TabsList className="">
+            <TabsTrigger value="portfolio" className="">
               Portfolio Table ({mStartups.length})
             </TabsTrigger>
-            <TabsTrigger value="compare" className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-xs font-semibold">
+            <TabsTrigger value="compare" className="">
               Compare Startups
             </TabsTrigger>
-            <TabsTrigger value="associates" className="data-[state=active]:bg-[#2563EB] data-[state=active]:text-white text-xs font-semibold">
+            <TabsTrigger value="associates" className="">
               Portfolio Managers ({associates.length})
             </TabsTrigger>
           </TabsList>

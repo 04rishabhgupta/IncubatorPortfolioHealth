@@ -95,9 +95,9 @@ function PortfolioContent() {
   if (tab === 'compare') {
     return (
       <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#E4E4E7] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
           <div>
-            <h1 className="heading-display text-zinc-950 tracking-tight" style={{ fontSize: 'var(--type-display)' }}>
+            <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
               Startup Benchmarking
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">
@@ -122,9 +122,9 @@ function PortfolioContent() {
 
     return (
       <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#E4E4E7] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
           <div>
-            <h1 className="heading-display text-zinc-950 tracking-tight" style={{ fontSize: 'var(--type-display)' }}>
+            <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
               AI Diagnostics & Risk Signals
             </h1>
             <p className="text-xs sm:text-sm text-zinc-500 mt-1">
@@ -152,16 +152,16 @@ function PortfolioContent() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {insights.map((ins) => (
-              <Card key={ins.id} className="border border-[#E4E4E7] bg-white shadow-xs rounded-2xl overflow-hidden">
-                <CardHeader className="pb-2 bg-[#F4F4F5] border-b border-[#E4E4E7] flex flex-row items-center justify-between">
+              <Card key={ins.id} className="border border-[var(--md-outline-variant)] bg-white shadow-xs rounded-2xl overflow-hidden">
+                <CardHeader className="pb-2 bg-[var(--md-surface-container)] border-b border-[var(--md-outline-variant)] flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Badge
                       className={`text-[10px] ${
                         ins.category === 'PORTFOLIO_RISK'
-                          ? 'bg-[#DC2626] text-white'
+                          ? 'bg-[var(--md-error)] text-white'
                           : ins.category === 'REGULATORY'
-                          ? 'bg-[#EA580C] text-white'
-                          : 'bg-[#2563EB] text-white'
+                          ? 'bg-[var(--color-orange-600)] text-white'
+                          : 'bg-[var(--md-primary)] text-white'
                       }`}
                     >
                       {ins.category.replace(/_/g, ' ')}
@@ -173,7 +173,7 @@ function PortfolioContent() {
                 </CardHeader>
                 <CardContent className="p-4 space-y-2">
                   <div className="font-bold text-sm text-zinc-900">{ins.title}</div>
-                  <div className="bg-[#F4F4F5] p-2.5 rounded-lg text-xs text-zinc-700">
+                  <div className="bg-[var(--md-surface-container)] p-2.5 rounded-lg text-xs text-zinc-700">
                     <b className="text-zinc-900">Why it matters:</b> {ins.whyItMatters}
                   </div>
                   <div className="flex flex-wrap gap-1 mt-2">
@@ -186,7 +186,7 @@ function PortfolioContent() {
                     ))}
                   </div>
                   <div className="pt-2 flex justify-end">
-                    <Button variant="outline" size="sm" className="text-xs text-[#2563EB] border-[#2563EB] hover:bg-blue-50">
+                    <Button variant="outline" size="sm" className="text-xs text-[var(--md-primary)] border-[var(--md-primary)] hover:bg-blue-50">
                       {ins.suggestedAction.label}
                     </Button>
                   </div>
@@ -251,9 +251,9 @@ function PortfolioContent() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#E4E4E7] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
         <div>
-          <h1 className="heading-display text-zinc-950 tracking-tight" style={{ fontSize: 'var(--type-display)' }}>
+          <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
             Startup Directory
           </h1>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
@@ -277,8 +277,8 @@ function PortfolioContent() {
       </div>
 
       {/* Startup Directory Table */}
-      <Card className="shadow-xs border border-[#E4E4E7] bg-white rounded-2xl overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-[#E4E4E7] pb-4">
+      <Card className="shadow-xs border border-[var(--md-outline-variant)] bg-white rounded-2xl overflow-hidden">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-[var(--md-outline-variant)] pb-4">
           <div>
             <CardTitle className="text-xl font-bold tracking-tight text-zinc-900">
               Active Cohort Startups ({startups.length})

@@ -60,6 +60,7 @@ import { startups as seedStartups } from '@/data/seed/startups';
 import { metrics as seedMetrics } from '@/data/seed/metrics';
 import { assessments as seedAssessments } from '@/data/seed/assessments';
 import { mentors as seedMentors } from '@/data/seed/mentors';
+import { demoDays as seedDemoDays } from '@/data/seed/demoDays';
 import { mentorMatches as seedMatches } from '@/data/seed/mentorMatches';
 import { mentorRequests as seedRequests } from '@/data/seed/mentorRequests';
 import { milestones as seedMilestones } from '@/data/seed/milestones';
@@ -187,7 +188,7 @@ export const useStore = create<StoreState>()((set, get) => ({
       notifications: seedNotifications,
       regulatoryItems: [],
       investors: [],
-      demoDays: [],
+      demoDays: seedDemoDays,
       pitchConnections: [],
 
       login: (user) => set({ currentUser: user }),
@@ -318,7 +319,7 @@ export const useStore = create<StoreState>()((set, get) => ({
           founderActionItems: [],
           notifications: seedNotifications,
           investors: [],
-          demoDays: [],
+          demoDays: seedDemoDays,
           pitchConnections: [],
         }),
 

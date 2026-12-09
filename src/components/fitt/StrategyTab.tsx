@@ -45,14 +45,14 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
           ))}
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[#E4E4E7]">
+        <div className="mt-4 pt-3 border-t border-[var(--md-outline-variant)]">
           <p className={styles.lbl}>Value chain performance breakdown</p>
           <HorizontalBarChartComponent
             data={tracker.valueChain.map((v, i) => ({
               label: `${i + 1}. ${v.stage}`,
               value: v.score,
               max: v.max,
-              color: v.bottleneck ? '#DC2626' : (v.score >= 4 ? '#16A34A' : '#D97706'),
+              color: v.bottleneck ? '#ba1a1a' : (v.score >= 4 ? '#006e2d' : '#904d00'),
               badge: v.bottleneck ? 'Bottleneck' : undefined,
             }))}
             height={220}

@@ -2,29 +2,29 @@
    Everything lives under .root so nothing leaks into the rest of the app. */
 
 .root {
-  --brand: #2563EB;
-  --brand-2: #1D4ED8;
-  --page: #FFFFFF;
-  --card: #FFFFFF;
-  --muted: #F4F4F5;
-  --line: #E4E4E7;
-  --text: #09090B;
-  --text-2: #52525B;
-  --text-3: #71717A;
-  --strong: #16A34A;
-  --moderate: #D97706;
-  --watch: #EA580C;
-  --weak: #DC2626;
-  --grey: #71717A;
-  --warn-bg: #FEF3C7;
-  --warn-line: #FDE68A;
-  --warn-text: #B45309;
-  --danger-bg: #FEE2E2;
-  --ok-bg: #DCFCE7;
-  --info-bg: #EFF6FF;
-  --info-text: #1D4ED8;
+  --brand: var(--md-primary);
+  --brand-2: var(--md-on-primary-container);
+  --page: var(--md-surface);
+  --card: var(--md-surface-container-lowest);
+  --muted: var(--md-surface-container);
+  --line: var(--md-outline-variant);
+  --text: var(--md-on-surface);
+  --text-2: var(--md-on-surface-variant);
+  --text-3: var(--md-outline);
+  --strong: #006e2d;
+  --moderate: #904d00;
+  --watch: #a73a00;
+  --weak: #ba1a1a;
+  --grey: #808393;
+  --warn-bg: #ffede3;
+  --warn-line: #ffdcc3;
+  --warn-text: #6e3900;
+  --danger-bg: #ffedea;
+  --ok-bg: #c5ffc8;
+  --info-bg: #faf8ff;
+  --info-text: #003ea8;
 
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-roboto);
   color: var(--text);
   font-size: 14px;
 }
@@ -43,10 +43,11 @@
 }
 
 .lbl {
-  font-size: 15px;
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: .009em;
+  text-transform: none;
   color: var(--text);
   margin: 0 0 14px;
 }
@@ -91,39 +92,40 @@
 }
 
 .kpi {
-  background: #fff;
-  border: 1px solid var(--line);
+  background: var(--md-surface-container-low);
+  border: 0;
   border-radius: 12px;
   padding: 20px 22px;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+  box-shadow: none;
 }
 
 .kpi span {
   display: block;
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-2);
   text-transform: none;
-  letter-spacing: -0.02em;
+  letter-spacing: .007em;
 }
 
 .kpi b {
   display: block;
-  font-family: var(--font-neue-montreal), var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: var(--type-metric, clamp(2.625rem, 3.8vw, 3.125rem)) !important;
-  font-weight: 900 !important;
-  letter-spacing: -0.04em !important;
+  font-family: var(--font-roboto);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
   margin: 10px 0 6px;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
-  color: #09090B;
-  line-height: 1.05 !important;
+  color: var(--text);
+  line-height: 1.2 !important;
 }
 
 .kpi small {
-  font-size: 13px;
-  color: #71717A;
-  font-weight: 500;
+  font-size: 12px;
+  color: var(--text-2);
+  font-weight: 400;
+  letter-spacing: .033em;
 }
 
 .tabs {
@@ -131,26 +133,28 @@
   flex-wrap: wrap;
   border-bottom: 1px solid var(--line);
   margin: 18px 0 18px;
-  background: #fff;
-  border-radius: 10px 10px 0 0;
-  padding: 0 6px;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
 }
 
 .tab {
   border: none;
   background: none;
-  padding: 12px 14px;
+  padding: 14px 16px;
   font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .007em;
   cursor: pointer;
   color: var(--text-2);
-  border-bottom: 2px solid transparent;
-  font-family: inherit;
+  border-bottom: 3px solid transparent;
+  font-family: var(--font-roboto);
 }
 
 .tabOn {
-  color: var(--text);
+  color: var(--brand);
   border-bottom-color: var(--brand);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .panel {
@@ -221,22 +225,26 @@
 
 .btn {
   font: inherit;
-  font-size: 13px;
-  padding: 8px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--brand);
-  background: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: .007em;
+  height: 40px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid var(--md-outline);
+  background: transparent;
   color: var(--brand);
   cursor: pointer;
 }
 
 .btnPrimary {
   background: var(--brand);
-  color: #fff;
+  border-color: var(--brand);
+  color: var(--md-on-primary);
 }
 
 .btn:hover {
-  filter: brightness(.95);
+  box-shadow: var(--shadow-xs);
 }
 
 .flag {
@@ -321,14 +329,14 @@
   line-height: 1.5;
   padding: 12px 0;
   border-top: 1px solid var(--warn-line);
-  color: #5c3a0b;
+  color: #4d2600;
 }
 
 .naGridHead {
   font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .04em;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: .007em;
   padding: 10px 0 6px;
   color: var(--warn-text);
   border-top: none;
@@ -476,10 +484,10 @@
 .table th {
   text-align: left;
   font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: .03em;
+  text-transform: none;
+  letter-spacing: .007em;
   color: var(--text-2);
-  background: #F7F8F6;
+  background: #faf8ff;
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -543,7 +551,7 @@
 }
 
 .col {
-  background: #F7F8F6;
+  background: #faf8ff;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
@@ -587,7 +595,7 @@
 .btn:focus-visible,
 .x:focus-visible,
 .dtabs button:focus-visible {
-  outline: 2px solid #2B6CB0;
+  outline: 2px solid #003ea8;
   outline-offset: 2px;
 }
 
@@ -637,7 +645,7 @@
 .tchipOk { background: var(--ok-bg); color: var(--strong); }
 .tchipHold { background: var(--danger-bg); color: var(--weak); }
 
-.stPending { background: #A1A1AA; }
+.stPending { background: #a7aabb; }
 .stIn { background: var(--warn); }
 .stDone { background: var(--strong); }
 
@@ -756,7 +764,7 @@
 }
 
 .kv div {
-  background: #F7F8F6;
+  background: #faf8ff;
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;
@@ -766,8 +774,8 @@
   display: block;
   font-size: 11px;
   color: var(--text-2);
-  text-transform: uppercase;
-  letter-spacing: .03em;
+  text-transform: none;
+  letter-spacing: .007em;
 }
 
 .sec {
@@ -791,7 +799,7 @@
   border: 1px solid var(--warn-line);
   border-radius: 8px;
   padding: 10px 12px;
-  color: #5c3a0b;
+  color: #4d2600;
   font-size: 13px;
 }
 
@@ -851,7 +859,7 @@
 }
 
 .confirm {
-  background: #F7F8F6;
+  background: #faf8ff;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
@@ -938,7 +946,7 @@
 .setgrid input:disabled,
 .setgrid select:disabled,
 .select:disabled {
-  background: #F7F8F6;
+  background: #faf8ff;
   border-color: transparent;
   color: var(--text);
   opacity: 1;
@@ -948,7 +956,7 @@
 .setgrid input:focus,
 .setgrid select:focus,
 .delbox input:focus {
-  outline: 2px solid #2B6CB0;
+  outline: 2px solid #003ea8;
   outline-offset: 0;
 }
 
@@ -967,7 +975,7 @@
 }
 
 .danger {
-  border-color: #F3C4BE;
+  border-color: #ffdad6;
 }
 
 .dangerbtn {

@@ -169,211 +169,258 @@ export function TopNavbar() {
         { label: 'Sector Intel', href: '/sectors', icon: Radar },
       ];
 
+  const isNavActive = (href: string) =>
+    href === '/admin' ? pathname === '/admin' : pathname === href || pathname.startsWith(href + '/');
+
+  const switchRole = async (u: (typeof users)[number]) => {
+    setUserMenuOpen(false);
+    try {
+      const supabase = createClient();
+      const pwd = demoPasswords[u.role];
+      const { data: authData } = await supabase.auth.signInWithPassword({
+        email: u.email,
+        password: pwd,
+      });
+      if (authData?.user) {
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', authData.user.id)
+          .single();
+        if (profile) login(userFromProfile(profile));
+        else login(u);
+        await hydrate();
+      } else {
+        login(u);
+      }
+    } catch {
+      login(u);
+    }
+    if (u.role === 'ADMIN') router.push('/admin');
+    else router.push('/portfolio');
+  };
+
+  const navList = (onNavigate?: () => void) => (
+    <nav className="flex flex-col gap-0.5" aria-label="Main navigation">
+      {navItems.map((item) => {
+        const isActive = isNavActive(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            onClick={onNavigate}
+            aria-current={isActive ? 'page' : undefined}
+            className={`md-state flex h-14 items-center gap-3 rounded-full pl-4 pr-6 text-sm font-medium tracking-[0.007em] transition-colors ${
+              isActive
+                ? 'bg-md-secondary-container text-md-on-secondary-container'
+                : 'text-md-on-surface-variant'
+            }`}
+          >
+            <item.icon className="h-6 w-6 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+            <span className="flex-1 truncate">{item.label}</span>
+            {item.badge !== undefined && item.badge > 0 && (
+              <span className="text-xs font-medium tracking-[0.042em]">{item.badge}</span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  const brand = (
+    <Link href={isAdmin ? '/admin' : '/portfolio'} className="flex items-center gap-3 px-4 py-2">
+      <div className="h-10 w-10 rounded-lg bg-md-primary-container text-md-on-primary-container flex items-center justify-center text-base font-medium">
+        FO
+      </div>
+      <div className="min-w-0">
+        <span className="block text-base font-medium tracking-[0.009em] text-md-on-surface leading-6">Folio OS</span>
+        <span className="block text-xs tracking-[0.033em] text-md-on-surface-variant leading-4">Enterprise Portal</span>
+      </div>
+    </Link>
+  );
+
+  const addStartupFab = (onClick?: () => void) => (
+    <button
+      onClick={() => {
+        onClick?.();
+        setUploadModalOpen(true);
+      }}
+      className="md-state mx-1 inline-flex h-14 items-center gap-3 rounded-lg bg-md-primary-container pl-4 pr-5 text-md-on-primary-container shadow-lg transition-shadow hover:shadow-2xl text-sm font-medium tracking-[0.007em]"
+    >
+      <Plus className="h-6 w-6" />
+      Add Startup
+    </button>
+  );
+
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-white/95 backdrop-blur-md border-b border-[#E4E4E7] shadow-2xs">
-        <div className="flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8 xl:px-10 gap-4 w-full">
-          {/* Left: Brand Logo & Folio OS Navigation Links */}
-          <div className="flex items-center gap-4 lg:gap-8 shrink-0">
-            {/* Brand Logo & Mobile Toggle */}
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      {/* ── M3 Navigation drawer (standard, persistent on large screens) ── */}
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[288px] flex-col gap-3 bg-md-surface-container-low px-3 py-3 overflow-y-auto">
+        {brand}
+        <div className="px-1 pb-2">{addStartupFab()}</div>
+        <div className="px-4 pt-1 pb-1 text-sm font-medium tracking-[0.007em] text-md-on-surface-variant">Workspace</div>
+        {navList()}
+        <div className="mt-auto px-4 pt-4 text-xs tracking-[0.033em] text-md-on-surface-variant">
+          Signed in as {getRoleLabel()}
+        </div>
+      </aside>
+
+      {/* ── M3 Modal navigation drawer (small screens) ── */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-[60]">
+          <div className="absolute inset-0 bg-md-scrim/32" onClick={() => setMobileMenuOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] rounded-r-xl bg-md-surface-container-low px-3 py-3 shadow-2xl flex flex-col gap-3 overflow-y-auto animate-in slide-in-from-left duration-200">
+            <div className="flex items-center justify-between">
+              {brand}
               <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                aria-label="Toggle menu"
+                onClick={() => setMobileMenuOpen(false)}
+                className="md-state h-10 w-10 rounded-full flex items-center justify-center text-md-on-surface-variant"
+                aria-label="Close menu"
               >
-                <Menu className="h-5 w-5" />
+                <X className="h-5 w-5" />
               </button>
-
-              <Link href={isAdmin ? '/admin' : '/portfolio'} className="flex items-center gap-2.5 shrink-0">
-                <div className="h-9 w-9 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 flex items-center justify-center text-white font-extrabold text-sm shadow-xs tracking-tight shrink-0">
-                  FO
-                </div>
-                <div className="hidden sm:block text-left shrink-0">
-                  <span className="font-extrabold text-base text-zinc-900 tracking-tight leading-none block whitespace-nowrap">
-                    Folio OS
-                  </span>
-                  <span className="text-[11px] text-zinc-500 font-medium tracking-tight block mt-0.5 whitespace-nowrap">
-                    Enterprise Portal
-                  </span>
-                </div>
-              </Link>
             </div>
+            <div className="px-1 pb-2">{addStartupFab(() => setMobileMenuOpen(false))}</div>
+            {navList(() => setMobileMenuOpen(false))}
+          </aside>
+        </div>
+      )}
 
-            {/* Folio OS Navigation Links */}
-            <nav className="hidden lg:flex items-center gap-1 shrink-0">
-              {navItems.map((item) => {
-                const isActive =
-                  item.href === '/admin'
-                    ? pathname === '/admin'
-                    : pathname === item.href || pathname.startsWith(item.href + '/');
+      {/* ── M3 Top app bar ── */}
+      <header className="sticky top-0 z-50 w-full bg-md-surface">
+        <div className="flex h-16 items-center gap-2 sm:gap-3 px-2 sm:px-4 lg:px-6 w-full">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="lg:hidden md-state h-12 w-12 rounded-full flex items-center justify-center text-md-on-surface"
+            aria-label="Open menu"
+          >
+            <Menu className="h-6 w-6" />
+          </button>
+          <span className="lg:hidden text-[1.375rem] leading-7 text-md-on-surface truncate">Folio OS</span>
 
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${
-                      isActive
-                        ? 'bg-blue-600 text-white shadow-xs'
-                        : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/80'
-                    }`}
-                  >
-                    <item.icon className={`h-3.5 w-3.5 shrink-0 ${isActive ? 'text-white' : 'text-zinc-500'}`} />
-                    <span className="whitespace-nowrap">{item.label}</span>
-                    {item.badge !== undefined && item.badge > 0 && (
-                      <span className="ml-1 bg-red-600 text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full shrink-0">
-                        {item.badge}
-                      </span>
-                    )}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Right: Search, Notifications, Add Startup, User Profile */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            {/* Quick search input (compact, reduced width) */}
-            <div ref={searchRef} className="relative hidden md:block w-32 lg:w-36 xl:w-44 shrink-0">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-400" />
-                <input
-                  type="text"
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setSearchFocused(true)}
-                  className="w-full pl-8 pr-10 py-1.5 text-xs bg-[#F4F4F5] border border-[#E4E4E7] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white transition-all placeholder:text-zinc-400"
-                />
-                {searchQuery ? (
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                ) : (
-                  <kbd className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 hidden h-4 select-none items-center gap-0.5 rounded border border-zinc-300 bg-white px-1 font-mono text-[9px] font-semibold text-zinc-500 sm:flex">
-                    ⌘K
-                  </kbd>
-                )}
-              </div>
-
-              {/* Search dropdown results */}
-              {searchFocused && searchResults.length > 0 && (
-                <div className="absolute top-full mt-1.5 left-0 w-80 bg-white rounded-xl shadow-xl border border-[#E4E4E7] py-2 z-50 max-h-80 overflow-y-auto">
-                  <div className="px-3 py-1 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-                    Startups ({searchResults.length})
-                  </div>
-                  {searchResults.map((s) => (
-                    <div
-                      key={s.id}
-                      onClick={() => {
-                        router.push(`/startups/${s.id}`);
-                        setSearchFocused(false);
-                        setSearchQuery('');
-                      }}
-                      className="px-3 py-2 hover:bg-[#F4F4F5] cursor-pointer flex items-center justify-between border-b last:border-0 border-gray-100 transition-colors"
-                    >
-                      <div className="min-w-0 pr-2">
-                        <div className="text-xs font-semibold text-gray-900 truncate">{s.name}</div>
-                        <div className="text-[11px] text-gray-500 truncate">{s.oneLiner}</div>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Badge variant="outline" className="text-[9px] text-gray-600 bg-gray-50">
-                          {s.sector}
-                        </Badge>
-                        <Badge
-                          className={`text-[9px] ${
-                            s.investibility?.grade === 'A+' || s.investibility?.grade === 'A'
-                              ? 'bg-green-600 text-white'
-                              : 'bg-amber-500 text-white'
-                          }`}
-                        >
-                          {s.investibility ? `Grade ${s.investibility.grade}` : `TRL ${s.trl}`}
-                        </Badge>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+          {/* M3 Search bar */}
+          <div ref={searchRef} className="relative hidden md:block flex-1 max-w-[560px]">
+            <div className="relative flex h-12 items-center rounded-full bg-md-surface-container-high transition-shadow focus-within:shadow-xs">
+              <Search className="absolute left-4 h-5 w-5 text-md-on-surface-variant" />
+              <input
+                type="text"
+                placeholder="Search startups, sectors…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                className="h-full w-full rounded-full bg-transparent pl-12 pr-14 text-base tracking-[0.031em] text-md-on-surface placeholder:text-md-on-surface-variant focus:outline-none"
+              />
+              {searchQuery ? (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="md-state absolute right-1 h-10 w-10 rounded-full flex items-center justify-center text-md-on-surface-variant"
+                  aria-label="Clear search"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              ) : (
+                <kbd className="pointer-events-none absolute right-4 hidden select-none items-center rounded-xs bg-md-surface-container-highest px-1.5 py-0.5 font-mono text-[11px] font-medium text-md-on-surface-variant sm:flex">
+                  ⌘K
+                </kbd>
               )}
             </div>
 
-            {/* Add Startup button */}
-            <Button
-              onClick={() => setUploadModalOpen(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white shadow-xs gap-1.5 text-xs font-semibold h-8 px-3 rounded-lg"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Add Startup</span>
+            {searchFocused && searchResults.length > 0 && (
+              <div className="absolute top-full mt-2 left-0 w-full min-w-80 rounded-xl bg-md-surface-container-high shadow-md py-2 z-50 max-h-96 overflow-y-auto">
+                <div className="px-4 py-2 text-sm font-medium tracking-[0.007em] text-md-on-surface-variant">
+                  Startups ({searchResults.length})
+                </div>
+                {searchResults.map((s) => (
+                  <div
+                    key={s.id}
+                    onClick={() => {
+                      router.push(`/startups/${s.id}`);
+                      setSearchFocused(false);
+                      setSearchQuery('');
+                    }}
+                    className="md-state px-4 py-2 min-h-14 cursor-pointer flex items-center justify-between gap-3 text-md-on-surface"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-base tracking-[0.031em] truncate">{s.name}</div>
+                      <div className="text-sm tracking-[0.018em] text-md-on-surface-variant truncate">{s.oneLiner}</div>
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <Badge variant="outline">{s.sector}</Badge>
+                      <Badge
+                        className={
+                          s.investibility?.grade === 'A+' || s.investibility?.grade === 'A'
+                            ? 'bg-green-100 text-green-800'
+                            : 'bg-amber-100 text-amber-800'
+                        }
+                      >
+                        {s.investibility ? `Grade ${s.investibility.grade}` : `TRL ${s.trl}`}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Add Startup — compact filled button on small screens */}
+            <Button onClick={() => setUploadModalOpen(true)} className="lg:hidden" size="icon" aria-label="Add Startup">
+              <Plus className="h-5 w-5" />
             </Button>
 
-            {/* Notification Center */}
+            {/* Notifications — M3 standard icon button with badge */}
             <div ref={notifRef} className="relative">
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
-                className="relative p-1.5 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-[#F4F4F5] border border-[#E4E4E7] transition-colors focus:outline-none"
+                className={`md-state relative h-12 w-12 rounded-full flex items-center justify-center ${
+                  notifOpen ? 'bg-md-secondary-container text-md-on-secondary-container' : 'text-md-on-surface-variant'
+                }`}
                 aria-label="Open notifications"
               >
-                <Bell className="h-4 w-4" />
+                <Bell className="h-6 w-6" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[9px] font-bold text-white shadow-xs">
+                  <span className="absolute top-2 right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-md-error px-1 text-[11px] font-medium leading-none text-md-on-error">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
 
-              {/* Notification Popover */}
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-[#E4E4E7] py-0 z-50 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-100">
-                  <div className="px-4 py-3 bg-[#F4F4F5] border-b border-[#E4E4E7] flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-xs text-gray-900">Notifications</span>
-                      {unreadCount > 0 && (
-                        <Badge className="bg-blue-600 text-white text-[9px] px-1.5 py-0.2">
-                          {unreadCount} new
-                        </Badge>
-                      )}
-                    </div>
+                <div className="absolute right-0 mt-2 w-[22rem] sm:w-[26rem] rounded-xl bg-md-surface-container shadow-md z-50 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+                  <div className="px-4 pt-4 pb-2 flex items-center justify-between">
+                    <span className="text-[1.375rem] leading-7 text-md-on-surface">Notifications</span>
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllNotificationsRead}
-                        className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1"
+                        className="md-state h-10 px-3 rounded-full text-sm font-medium tracking-[0.007em] text-md-primary flex items-center gap-1.5"
                       >
-                        <CheckCheck className="h-3.5 w-3.5" />
+                        <CheckCheck className="h-[18px] w-[18px]" />
                         Mark all read
                       </button>
                     )}
                   </div>
 
-                  {/* Filter tabs */}
-                  <div className="flex border-b border-gray-100 px-3 pt-2 gap-4 text-xs font-medium text-gray-500">
-                    <button
-                      onClick={() => setNotifFilter('all')}
-                      className={`pb-2 border-b-2 transition-colors ${
-                        notifFilter === 'all'
-                          ? 'border-blue-600 text-blue-600 font-bold'
-                          : 'border-transparent hover:text-gray-900'
-                      }`}
-                    >
-                      All ({notifications.length})
-                    </button>
-                    <button
-                      onClick={() => setNotifFilter('unread')}
-                      className={`pb-2 border-b-2 transition-colors ${
-                        notifFilter === 'unread'
-                          ? 'border-blue-600 text-blue-600 font-bold'
-                          : 'border-transparent hover:text-gray-900'
-                      }`}
-                    >
-                      Unread ({unreadCount})
-                    </button>
+                  {/* M3 filter chips */}
+                  <div className="flex gap-2 px-4 pb-3">
+                    {(['all', 'unread'] as const).map((f) => (
+                      <button
+                        key={f}
+                        onClick={() => setNotifFilter(f)}
+                        className={`md-state h-8 px-4 rounded-sm text-sm font-medium tracking-[0.007em] flex items-center gap-2 border ${
+                          notifFilter === f
+                            ? 'bg-md-secondary-container text-md-on-secondary-container border-transparent'
+                            : 'border-md-outline-variant text-md-on-surface-variant'
+                        }`}
+                      >
+                        {notifFilter === f && <CheckCheck className="h-[18px] w-[18px]" />}
+                        {f === 'all' ? `All (${notifications.length})` : `Unread (${unreadCount})`}
+                      </button>
+                    ))}
                   </div>
 
-                  {/* List */}
-                  <div className="max-h-96 overflow-y-auto divide-y divide-gray-100">
+                  <div className="max-h-96 overflow-y-auto border-t border-md-outline-variant">
                     {filteredNotifs.length === 0 ? (
-                      <div className="py-8 text-center text-xs text-gray-400">
+                      <div className="py-10 text-center text-sm text-md-on-surface-variant">
                         No {notifFilter === 'unread' ? 'unread' : ''} notifications
                       </div>
                     ) : (
@@ -381,30 +428,24 @@ export function TopNavbar() {
                         <div
                           key={n.id}
                           onClick={() => handleNotificationClick(n)}
-                          className={`p-3 hover:bg-[#F4F4F5] cursor-pointer transition-colors flex items-start gap-3 ${
-                            !n.read ? 'bg-blue-50/50' : ''
+                          className={`md-state px-4 py-3 cursor-pointer flex items-start gap-4 text-md-on-surface ${
+                            !n.read ? 'bg-md-primary/[0.06]' : ''
                           }`}
                         >
-                          <div className="mt-0.5 p-1 rounded-full bg-white border border-gray-200 shadow-xs shrink-0">
+                          <div className="mt-0.5 h-10 w-10 rounded-full bg-md-surface-container-highest flex items-center justify-center shrink-0">
                             {getNotifIcon(n.type)}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-1">
-                              <span
-                                className={`text-xs font-semibold ${
-                                  !n.read ? 'text-gray-900' : 'text-gray-700'
-                                }`}
-                              >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={`text-base tracking-[0.031em] truncate ${!n.read ? 'font-medium' : ''}`}>
                                 {n.title}
                               </span>
-                              {!n.read && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-blue-600 shrink-0" />
-                              )}
+                              {!n.read && <span className="h-2 w-2 rounded-full bg-md-primary shrink-0" />}
                             </div>
-                            <p className="text-[11px] text-gray-600 mt-0.5 leading-snug line-clamp-2">
+                            <p className="text-sm tracking-[0.018em] text-md-on-surface-variant mt-0.5 line-clamp-2">
                               {n.message}
                             </p>
-                            <div className="flex items-center justify-between mt-1 text-[10px] text-gray-400">
+                            <div className="flex items-center justify-between mt-1 text-xs tracking-[0.033em] text-md-on-surface-variant">
                               <span>
                                 {new Date(n.createdAt).toLocaleTimeString([], {
                                   hour: '2-digit',
@@ -412,8 +453,8 @@ export function TopNavbar() {
                                 })}
                               </span>
                               {n.actionUrl && (
-                                <span className="text-blue-600 font-medium flex items-center gap-0.5 hover:underline">
-                                  View <ExternalLink className="h-2.5 w-2.5" />
+                                <span className="text-md-primary font-medium flex items-center gap-1">
+                                  View <ExternalLink className="h-3 w-3" />
                                 </span>
                               )}
                             </div>
@@ -426,151 +467,94 @@ export function TopNavbar() {
               )}
             </div>
 
-            {/* User Profile dropdown */}
+            {/* Account — avatar with M3 menu */}
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-1.5 sm:gap-2 px-1.5 sm:px-2 py-1 rounded-lg border border-[#E4E4E7] hover:bg-[#F4F4F5] transition-colors focus:outline-none shrink-0"
+                className="md-state flex items-center gap-2 rounded-full pl-1 pr-1 md:pr-3 h-12 text-md-on-surface shrink-0"
+                aria-label="Account menu"
               >
-                <div className="h-7 w-7 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white flex items-center justify-center font-bold text-xs uppercase shadow-xs shrink-0">
+                <div className="h-10 w-10 rounded-full bg-md-primary text-md-on-primary flex items-center justify-center text-base font-medium uppercase shrink-0">
                   {currentUser.label.charAt(0)}
                 </div>
                 <div className="hidden md:flex flex-col text-left">
-                  <span className="text-xs font-semibold text-zinc-900 truncate max-w-[120px]">
-                    {currentUser.label}
-                  </span>
-                  <span className="text-[10px] text-blue-600 font-medium whitespace-nowrap">{getRoleLabel()}</span>
+                  <span className="text-sm font-medium tracking-[0.007em] truncate max-w-[140px]">{currentUser.label}</span>
+                  <span className="text-xs tracking-[0.033em] text-md-on-surface-variant whitespace-nowrap">{getRoleLabel()}</span>
                 </div>
-                <ChevronDown className="h-3 w-3 text-zinc-400 shrink-0" />
+                <ChevronDown className="hidden md:block h-[18px] w-[18px] text-md-on-surface-variant shrink-0" />
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-[#E4E4E7] py-2 z-50">
-                  <div className="px-4 py-2 border-b border-gray-100">
-                    <p className="text-xs font-bold text-gray-900">{currentUser.label}</p>
-                    <p className="text-[11px] text-gray-500 truncate">{currentUser.email}</p>
-                    <Badge variant="outline" className="mt-1.5 text-[10px] border-blue-600 text-blue-600 bg-blue-50">
-                      {currentUser.role.replace(/_/g, ' ')}
-                    </Badge>
+                <div className="absolute right-0 mt-2 w-72 rounded-xs bg-md-surface-container shadow-md py-2 z-50">
+                  <div className="px-4 py-3 flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-md-primary text-md-on-primary flex items-center justify-center text-base font-medium uppercase shrink-0">
+                      {currentUser.label.charAt(0)}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-base tracking-[0.031em] text-md-on-surface truncate">{currentUser.label}</p>
+                      <p className="text-sm tracking-[0.018em] text-md-on-surface-variant truncate">{currentUser.email}</p>
+                    </div>
+                  </div>
+                  <div className="px-4 pb-2">
+                    <Badge variant="outline">{currentUser.role.replace(/_/g, ' ')}</Badge>
                   </div>
 
-                  {/* Role Switcher for Seamless Admin / Manager / Associate testing (Demo Mode Only) */}
                   {process.env.NEXT_PUBLIC_DEMO_MODE !== 'false' && (
-                    <div className="px-4 py-2 border-b border-gray-100">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">
-                        Switch Role (Demo Mode)
-                      </span>
-                      <div className="space-y-1">
-                        {users.slice(0, 3).map((u) => (
-                          <button
-                            key={u.id}
-                            onClick={async () => {
-                              setUserMenuOpen(false);
-                              try {
-                                const supabase = createClient();
-                                const pwd = demoPasswords[u.role];
-                                const { data: authData } = await supabase.auth.signInWithPassword({
-                                  email: u.email,
-                                  password: pwd,
-                                });
-                                if (authData?.user) {
-                                  const { data: profile } = await supabase
-                                    .from('profiles')
-                                    .select('*')
-                                    .eq('id', authData.user.id)
-                                    .single();
-                                  if (profile) login(userFromProfile(profile));
-                                  else login(u);
-                                  await hydrate();
-                                } else {
-                                  login(u);
-                                }
-                              } catch {
-                                login(u);
-                              }
-                              if (u.role === 'ADMIN') router.push('/admin');
-                              else router.push('/portfolio');
-                            }}
-                            className={`w-full text-left text-xs px-2 py-1 rounded-md flex items-center justify-between transition-colors ${
-                              currentUser.id === u.id
-                                ? 'bg-blue-50 text-blue-700 font-bold'
-                                : 'text-gray-600 hover:bg-gray-100'
-                            }`}
-                          >
-                            <span className="truncate">{u.label}</span>
-                            {currentUser.id === u.id && <UserCheck className="h-3 w-3 text-blue-600" />}
-                          </button>
-                        ))}
+                    <>
+                      <div className="my-2 h-px bg-md-outline-variant" />
+                      <div className="px-4 py-2 text-xs font-medium tracking-[0.042em] text-md-on-surface-variant">
+                        Switch role (demo mode)
                       </div>
-                    </div>
+                      {users.slice(0, 3).map((u) => (
+                        <button
+                          key={u.id}
+                          onClick={() => switchRole(u)}
+                          className={`md-state w-full min-h-12 px-4 flex items-center justify-between gap-3 text-left text-sm tracking-[0.018em] ${
+                            currentUser.id === u.id
+                              ? 'bg-md-secondary-container text-md-on-secondary-container'
+                              : 'text-md-on-surface'
+                          }`}
+                        >
+                          <span className="truncate">{u.label}</span>
+                          {currentUser.id === u.id && <UserCheck className="h-5 w-5" />}
+                        </button>
+                      ))}
+                    </>
                   )}
 
-                  <div className="py-1">
-                    <Link
-                      href="/portfolio"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-gray-700 hover:bg-[#F4F4F5]"
-                    >
-                      <Building2 className="h-3.5 w-3.5 text-gray-500" />
-                      Portfolio Overview
-                    </Link>
-                    <Link
-                      href="/mentor-connect"
-                      onClick={() => setUserMenuOpen(false)}
-                      className="flex items-center gap-2 px-4 py-2 text-xs text-gray-700 hover:bg-[#F4F4F5]"
-                    >
-                      <Users className="h-3.5 w-3.5 text-gray-500" />
-                      Mentor Connect
-                    </Link>
-                  </div>
-                  <div className="border-t border-gray-100 pt-1">
-                    <button
-                      onClick={() => {
-                        logout();
-                        router.push('/login');
-                      }}
-                      className="flex items-center gap-2 w-full px-4 py-2 text-xs text-red-600 hover:bg-red-50 text-left font-medium"
-                    >
-                      <LogOut className="h-3.5 w-3.5 text-red-500" />
-                      Switch Account / Logout
-                    </button>
-                  </div>
+                  <div className="my-2 h-px bg-md-outline-variant" />
+                  <Link
+                    href="/portfolio"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="md-state flex items-center gap-3 min-h-12 px-4 text-sm tracking-[0.018em] text-md-on-surface"
+                  >
+                    <Building2 className="h-5 w-5 text-md-on-surface-variant" />
+                    Portfolio Overview
+                  </Link>
+                  <Link
+                    href="/mentor-connect"
+                    onClick={() => setUserMenuOpen(false)}
+                    className="md-state flex items-center gap-3 min-h-12 px-4 text-sm tracking-[0.018em] text-md-on-surface"
+                  >
+                    <Users className="h-5 w-5 text-md-on-surface-variant" />
+                    Mentor Connect
+                  </Link>
+                  <div className="my-2 h-px bg-md-outline-variant" />
+                  <button
+                    onClick={() => {
+                      logout();
+                      router.push('/login');
+                    }}
+                    className="md-state flex items-center gap-3 w-full min-h-12 px-4 text-sm tracking-[0.018em] text-md-error text-left"
+                  >
+                    <LogOut className="h-5 w-5" />
+                    Switch Account / Logout
+                  </button>
                 </div>
               )}
             </div>
           </div>
         </div>
-
-        {/* Mobile Navigation Drawer */}
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E4E4E7] bg-white px-4 py-3 space-y-1">
-            {navItems.map((item) => {
-              const isActive =
-                item.href === '/admin'
-                  ? pathname === '/admin'
-                  : pathname === item.href || pathname.startsWith(item.href + '/');
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold ${
-                    isActive ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <item.icon className="h-4 w-4" />
-                    <span>{item.label}</span>
-                  </div>
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <Badge className="bg-red-600 text-white text-[10px]">{item.badge}</Badge>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
-        )}
       </header>
 
       {/* Startup Upload & Ingestion Modal */}

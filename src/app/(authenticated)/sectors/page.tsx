@@ -32,9 +32,9 @@ export default function SectorIntelligencePage() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
-      <header className="flex flex-col gap-4 border-b border-[#E4E4E7] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 border-b border-[var(--md-outline-variant)] pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="heading-display tracking-tight text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
+          <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
             Sector Intelligence
           </h1>
           <p className="mt-1 max-w-2xl text-xs text-zinc-500 sm:text-sm">
@@ -50,7 +50,7 @@ export default function SectorIntelligencePage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search sectors…"
-            className="h-9 w-full rounded-lg border border-[#E4E4E7] bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="h-9 w-full rounded-lg border border-[var(--md-outline-variant)] bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           />
         </label>
       </header>
@@ -99,7 +99,7 @@ function SectorTile({
   return (
     <Link
       href={`/sectors/${p.sector}`}
-      className="group flex h-full flex-col rounded-2xl border border-[#E4E4E7] bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+      className="group flex h-full flex-col rounded-2xl border border-[var(--md-outline-variant)] bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
       aria-label={`Open ${p.label} sector master view`}
     >
       <div className="flex items-start justify-between gap-3">
@@ -112,7 +112,7 @@ function SectorTile({
             <Icon className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold tracking-tight text-zinc-900">{p.label}</h2>
+            <h2 className="text-base font-normal text-zinc-900">{p.label}</h2>
             <p className="text-xs text-zinc-500">{p.tagline}</p>
           </div>
         </div>
@@ -138,7 +138,7 @@ function SectorTile({
         <GrowthBadge signal={p.market.growthSignal} />
       </div>
 
-      <div className="mt-4 border-t border-[#F4F4F5] pt-3 text-xs">
+      <div className="mt-4 border-t border-[var(--md-surface-container)] pt-3 text-xs">
         <div className="mb-1 flex items-center gap-1.5 font-semibold text-zinc-500">
           <LiveDot /> Latest headline
         </div>
@@ -171,7 +171,7 @@ function Metric({
   alert?: boolean;
 }) {
   return (
-    <div className="rounded-xl bg-[#FAFAFA] px-2.5 py-2">
+    <div className="rounded-xl bg-[var(--md-surface)] px-2.5 py-2">
       <dt className="flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500">
         <Icon className="h-3 w-3" aria-hidden="true" /> {label}
       </dt>
