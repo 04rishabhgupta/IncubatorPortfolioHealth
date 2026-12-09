@@ -23,9 +23,9 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
 
   // Default color palette in Folio OS blue style
   const defaultColors = [
-    '#0053db', // Blue 600
-    '#487cff', // Blue 500
-    '#8ca8ff', // Blue 400
+    '#163c6a', // Blue 600
+    '#3e5f90', // Blue 500
+    '#7f9fd4', // Blue 400
   ];
 
   return (

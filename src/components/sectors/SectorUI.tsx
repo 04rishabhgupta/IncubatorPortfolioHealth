@@ -46,14 +46,15 @@ export function ImpactBadge({ level }: { level: ImpactLevel }) {
 }
 
 export function GrowthBadge({ signal }: { signal: 'Strong' | 'Steady' | 'Cautious' }) {
-  const cls =
-    signal === 'Strong'
-      ? 'bg-green-50 text-green-700 border-green-200'
-      : signal === 'Steady'
-      ? 'bg-blue-50 text-blue-700 border-blue-200'
-      : 'bg-amber-50 text-amber-800 border-amber-200';
+  const dot =
+    signal === 'Strong' ? 'bg-green-600' : signal === 'Steady' ? 'bg-md-secondary' : 'bg-amber-500';
+  const text =
+    signal === 'Strong' ? 'text-green-800' : signal === 'Steady' ? 'text-md-on-secondary-container' : 'text-amber-800';
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${cls}`}>
+    <span
+      className={`inline-flex h-7 items-center gap-1.5 rounded-lg border border-md-outline-variant/70 bg-md-surface-container-lowest/85 px-2.5 text-xs font-medium tracking-[0.042em] backdrop-blur-sm ${text}`}
+    >
+      <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
       {signal} growth
     </span>
   );

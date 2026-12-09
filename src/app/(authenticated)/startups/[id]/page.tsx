@@ -127,18 +127,18 @@ export default function StartupPage() {
   const dimensionChartConfig = {
     score: {
       label: 'Score',
-      color: '#0053db',
+      color: '#163c6a',
     },
   } satisfies ChartConfig;
 
   const trendsChartConfig = {
     cash: {
       label: 'Cash Balance',
-      color: '#0053db',
+      color: '#163c6a',
     },
     burn: {
       label: 'Net Burn',
-      color: '#ba1a1a',
+      color: '#bb152c',
     },
     rev: {
       label: 'Revenue',
@@ -364,7 +364,7 @@ export default function StartupPage() {
                         <XAxis type="number" domain={[0, 100]} hide />
                         <YAxis dataKey="name" type="category" width={80} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                         <ChartTooltip content={<ChartTooltipContent />} />
-                        <Bar dataKey="score" fill="#0053db" radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="score" fill="#163c6a" radius={[0, 4, 4, 0]} />
                       </BarChart>
                     </ChartContainer>
                   ) : <div className="text-zinc-500 text-sm">No approved assessments yet.</div>}
@@ -416,13 +416,13 @@ export default function StartupPage() {
               <CardContent className="h-72">
                 <ChartContainer config={trendsChartConfig} className="h-72 w-full">
                   <LineChart data={metricsHistoryData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dfe1f4" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde3ea" />
                     <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${formatINR(Number(value) * 100000)}`} />} />
                     <Legend />
-                    <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="#0053db" strokeWidth={2} />
-                    <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="#ba1a1a" strokeWidth={2} />
+                    <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="#163c6a" strokeWidth={2} />
+                    <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="#bb152c" strokeWidth={2} />
                     <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="#006e2d" strokeWidth={2} />
                   </LineChart>
                 </ChartContainer>

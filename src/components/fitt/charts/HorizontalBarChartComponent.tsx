@@ -47,7 +47,7 @@ export function HorizontalBarChartComponent({
     if (pct >= 75) return '#006e2d'; // Strong
     if (pct >= 60) return '#904d00'; // Moderate
     if (pct >= 45) return '#a73a00'; // Watch
-    return '#ba1a1a'; // Weak
+    return '#bb152c'; // Weak
   };
 
   const chartData = data.map(d => ({
@@ -70,15 +70,15 @@ export function HorizontalBarChartComponent({
             <XAxis
               type="number"
               domain={[0, maxScale]}
-              tick={{ fill: '#808393', fontSize: 11 }}
+              tick={{ fill: '#7e858b', fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: '#dfe1f4' }}
+              axisLine={{ stroke: '#dde3ea' }}
             />
             <YAxis
               dataKey="label"
               type="category"
               width={140}
-              tick={{ fill: '#171b28', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#161c21', fontSize: 11, fontWeight: 500 }}
               tickLine={false}
               axisLine={false}
             />

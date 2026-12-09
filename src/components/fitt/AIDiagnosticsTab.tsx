@@ -186,9 +186,9 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              background: '#eef0ff',
-              color: '#434655',
-              border: '1px solid #c3c6d7',
+              background: '#ebf1f8',
+              color: '#41484d',
+              border: '1px solid #c1c7ce',
               padding: '7px 14px',
               borderRadius: '8px',
               fontSize: '12px',
@@ -199,7 +199,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
             {recomputingAi ? (
               <RefreshCw style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} />
             ) : (
-              <Cpu style={{ width: 14, height: 14, color: '#4d44e3' }} />
+              <Cpu style={{ width: 14, height: 14, color: '#2b6485' }} />
             )}
             {recomputingAi ? 'Recomputing AI...' : 'Re-run Deep AI Diagnostics'}
           </button>
@@ -207,12 +207,12 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
       </div>
 
       {/* Top Investibility Hero */}
-      <div className={styles.card} style={{ background: 'linear-gradient(135deg, #0053db 0%, #4d44e3 100%)', color: '#fff', border: 'none', padding: '24px' }}>
+      <div className={styles.card} style={{ background: 'linear-gradient(135deg, #163c6a 0%, #2b6485 100%)', color: '#fff', border: 'none', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles style={{ width: '20px', height: '20px', color: '#b4c5ff' }} />
-              <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 700, color: '#dbe1ff' }}>
+              <Sparkles style={{ width: '20px', height: '20px', color: '#a7c8ff' }} />
+              <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 700, color: '#d5e3ff' }}>
                 AI Investibility Evaluation
               </span>
             </div>
@@ -276,7 +276,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
                   key={idx}
                   style={{
                     background: 'var(--danger-bg)',
-                    border: '1px solid #ffdad6',
+                    border: '1px solid #ffdad8',
                     borderRadius: '8px',
                     padding: '10px 12px',
                     fontSize: '12px',

@@ -508,6 +508,33 @@ export interface Investor {
 
 export type DemoDayStatus = 'UPCOMING' | 'LIVE' | 'COMPLETED';
 
+export type DemoDayInterest = 'HIGH' | 'MEDIUM' | 'LOW' | 'PASSED';
+
+export interface DemoDayInvestorFeedback {
+  investor: string;
+  firm: string;
+  interest: DemoDayInterest;
+  note: string;
+}
+
+export interface DemoDayPitch {
+  startup: string;
+  sector: string;
+  time: string;
+  presenter: string;
+  ask: string;
+  summary: string;
+  investors: DemoDayInvestorFeedback[];
+  outcome: string;
+}
+
+export interface DemoDayAgendaDay {
+  day: number;
+  date: string;
+  theme: string;
+  pitches: DemoDayPitch[];
+}
+
 export interface DemoDayEvent {
   id: string;
   title: string;
@@ -523,6 +550,8 @@ export interface DemoDayEvent {
   pitchLineup?: string[];
   /** Number of investors who attended, when they aren't in the investor directory */
   attendingInvestors?: number;
+  /** Day-by-day pitch sessions with investor feedback */
+  agenda?: DemoDayAgendaDay[];
   createdAt: string;
 }
 

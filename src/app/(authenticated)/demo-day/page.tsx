@@ -42,9 +42,12 @@ import { ConnectStartupModal } from '@/components/demoday/ConnectStartupModal';
 import { AddInvestorModal } from '@/components/demoday/AddInvestorModal';
 import { ScheduleDemoDayModal } from '@/components/demoday/ScheduleDemoDayModal';
 import { UpdatePitchConnectionModal } from '@/components/demoday/UpdatePitchConnectionModal';
+import { DemoDayEventDetails } from '@/components/demoday/DemoDayEventDetails';
 
 export default function DemoDayPage() {
   const { currentUser, startups, investors, demoDays, pitchConnections, users } = useStore();
+  const [detailsEventId, setDetailsEventId] = useState<string | null>(null);
+  const detailsEvent = demoDays.find((d) => d.id === detailsEventId) ?? null;
 
   const [activeTab, setActiveTab] = useState<'pipeline' | 'events' | 'investors'>('pipeline');
   const [searchQuery, setSearchQuery] = useState('');
@@ -541,7 +544,19 @@ export default function DemoDayPage() {
                 const investorCount = event.attendingInvestors ?? participatingInvestors.length;
 
                 return (
-                  <Card key={event.id} className="border border-gray-200 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
+                  <Card
+                    key={event.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setDetailsEventId(event.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setDetailsEventId(event.id);
+                      }
+                    }}
+                    className="border border-gray-200 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between cursor-pointer"
+                  >
                     <CardHeader className="p-5 pb-3">
                       <div className="flex items-start justify-between gap-2">
                         <Badge className="bg-violet-100 text-violet-800 border-violet-200 text-xs font-semibold">
@@ -599,11 +614,20 @@ export default function DemoDayPage() {
                         </div>
                       )}
 
+                      {event.agenda && event.agenda.length > 0 && (
+                        <p className="text-xs font-medium tracking-[0.033em] text-md-primary">
+                          View Day 1 &amp; Day 2 pitch details →
+                        </p>
+                      )}
+
                       <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => openConnectForEvent(event.id)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openConnectForEvent(event.id);
+                          }}
                           className="w-full text-xs font-semibold border-violet-200 text-violet-700 hover:bg-violet-50"
                         >
                           <Send className="h-3 w-3 mr-1.5" />
@@ -802,6 +826,8 @@ export default function DemoDayPage() {
         isOpen={addInvestorModalOpen}
         onClose={() => setAddInvestorModalOpen(false)}
       />
+
+      <DemoDayEventDetails event={detailsEvent} onClose={() => setDetailsEventId(null)} />
 
       <ScheduleDemoDayModal
         isOpen={scheduleModalOpen}
