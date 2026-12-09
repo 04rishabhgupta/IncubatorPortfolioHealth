@@ -548,6 +548,7 @@
 .md-body-medium    { font-size: 0.875rem;  line-height: 1.25rem; font-weight: 400; letter-spacing: 0.018em; }
 .md-body-small     { font-size: 0.75rem;   line-height: 1rem;    font-weight: 400; letter-spacing: 0.033em; }
 
+@layer components {
 /* M3 state layer: hover 8%, focus/pressed 10% of the content colour */
 .md-state { position: relative; isolation: isolate; }
 .md-state::after {
@@ -556,6 +557,7 @@
 }
 .md-state:hover::after { opacity: 0.08; }
 .md-state:focus-visible::after, .md-state:active::after { opacity: 0.1; }
+}
 
 /* Folio OS utility classes, restyled to the M3 type scale */
 .text-description {
