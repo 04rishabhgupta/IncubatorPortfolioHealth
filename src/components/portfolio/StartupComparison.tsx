@@ -67,7 +67,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
   return (
     <div className="space-y-6">
       {/* Startup selector bar */}
-      <Card className="border-[#E4E4E7] bg-white shadow-xs">
+      <Card className="border-[var(--md-outline-variant)] bg-white shadow-xs">
         <CardContent className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">
@@ -85,10 +85,10 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                 <button
                   key={s.id}
                   onClick={() => toggleStartup(s.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`md-state px-3 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-blue-600 text-white shadow-xs'
-                      : 'bg-[#F4F4F5] text-zinc-700 hover:bg-zinc-200 border border-[#E4E4E7]'
+                      ? 'bg-md-primary text-md-on-primary shadow-xs'
+                      : 'bg-[var(--md-surface-container)] text-zinc-700 hover:bg-zinc-200 border border-[var(--md-outline-variant)]'
                   }`}
                 >
                   <span>{s.name}</span>
@@ -102,9 +102,9 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
 
       {/* Comparison Grid */}
       <div className="overflow-x-auto">
-        <div className="min-w-[760px] bg-white rounded-xl border border-[#E4E4E7] shadow-sm divide-y divide-[#E4E4E7]">
+        <div className="min-w-[760px] bg-white rounded-xl border border-[var(--md-outline-variant)] shadow-sm divide-y divide-[var(--md-outline-variant)]">
           {/* Header Row: Company Names & Action Links */}
-          <div className="grid grid-cols-5 p-4 bg-[#FAFAFA] items-center">
+          <div className="grid grid-cols-5 p-4 bg-[var(--md-surface)] items-center">
             <div className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Metrics & Dimensions</div>
             {selectedStartups.map((s) => (
               <div key={s.id} className="px-3">

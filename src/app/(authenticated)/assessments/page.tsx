@@ -73,7 +73,7 @@ export default function AssessmentsPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-4">
         <div>
-          <h1 className="heading-display text-foreground tracking-tight">Health Assessments</h1>
+          <h1 className="heading-display text-foreground">Health Assessments</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
             Quarterly and monthly venture health scorecards, risk band trajectory, and approval governance.
           </p>
@@ -119,17 +119,17 @@ export default function AssessmentsPage() {
         onValueChange={(v) => setActiveFilter(v as 'ALL' | 'APPROVED' | 'AWAITING_APPROVAL' | 'DRAFT')}
         className="w-full"
       >
-        <TabsList className="bg-muted p-1 rounded-lg">
-          <TabsTrigger value="ALL" className="font-medium text-xs">
+        <TabsList className="">
+          <TabsTrigger value="ALL" className="font-medium">
             All Cycles ({scopedAssessments.length})
           </TabsTrigger>
-          <TabsTrigger value="AWAITING_APPROVAL" className="font-medium text-xs">
+          <TabsTrigger value="AWAITING_APPROVAL" className="font-medium">
             Awaiting Approval ({awaiting.length})
           </TabsTrigger>
-          <TabsTrigger value="APPROVED" className="font-medium text-xs">
+          <TabsTrigger value="APPROVED" className="font-medium">
             Approved ({approved.length})
           </TabsTrigger>
-          <TabsTrigger value="DRAFT" className="font-medium text-xs">
+          <TabsTrigger value="DRAFT" className="font-medium">
             Drafts ({drafts.length})
           </TabsTrigger>
         </TabsList>

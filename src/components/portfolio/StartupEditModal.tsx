@@ -169,11 +169,11 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-lg font-bold">Edit Startup: {startup.name}</h2>
+            <h2 className="text-lg font-normal">Edit Startup: {startup.name}</h2>
             <p className="text-xs text-white/80">
               Update startup parameters, re-upload Excel metrics, or manage assignments.
             </p>
@@ -187,7 +187,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
         </div>
 
         {/* Excel Re-upload banner */}
-        <div className="bg-[#FAFAFA] px-6 py-3 border-b border-[#E4E4E7] flex items-center justify-between shrink-0">
+        <div className="bg-[var(--md-surface)] px-6 py-3 border-b border-[var(--md-outline-variant)] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <span className="text-xs text-zinc-600 font-medium">Re-sync from Excel:</span>
             <input
@@ -343,7 +343,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
           </div>
 
           {/* Assignments */}
-          <div className="bg-[#FAFAFA] p-4 rounded-xl border border-[#E4E4E7] grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-[var(--md-surface)] p-4 rounded-xl border border-[var(--md-outline-variant)] grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs font-bold text-gray-700">Managing Portfolio Head</Label>
               <select
@@ -440,7 +440,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
           )}
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-between pt-4 border-t border-[#E4E4E7] shrink-0">
+          <div className="flex items-center justify-between pt-4 border-t border-[var(--md-outline-variant)] shrink-0">
             <Button type="button" variant="ghost" onClick={onClose} className="text-zinc-600">
               Cancel
             </Button>

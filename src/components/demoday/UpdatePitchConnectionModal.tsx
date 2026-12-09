@@ -88,11 +88,11 @@ export function UpdatePitchConnectionModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
         {/* Header */}
-        <div className="px-6 py-4.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4.5 bg-md-primary text-white flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-base font-bold">Update Pitch Progress</h2>
+            <h2 className="text-base font-normal">Update Pitch Progress</h2>
             <p className="text-xs text-white/80">
               {startup?.name || 'Startup'} ↔ {investor?.firm || 'Investor'} ({round})
             </p>

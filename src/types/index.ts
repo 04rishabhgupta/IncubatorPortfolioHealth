@@ -519,6 +519,10 @@ export interface DemoDayEvent {
   cohort: string;
   startupIds: string[];
   investorIds: string[];
+  /** Startup names shown on the card when they aren't portfolio records */
+  pitchLineup?: string[];
+  /** Number of investors who attended, when they aren't in the investor directory */
+  attendingInvestors?: number;
   createdAt: string;
 }
 

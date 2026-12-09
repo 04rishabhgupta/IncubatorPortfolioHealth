@@ -220,15 +220,15 @@ export function StartupUploadModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
+      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
         {/* Header */}
-        <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-white/10 rounded-lg">
               <FileSpreadsheet className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-lg font-bold">Add Startup</h2>
+              <h2 className="text-lg font-normal">Add Startup</h2>
               <p className="text-xs text-white/80">
                 Upload an Excel sheet (.xlsx/.csv) to auto-fill parameters, or enter details manually.
               </p>
@@ -243,7 +243,7 @@ export function StartupUploadModal({
         </div>
 
         {/* Excel Upload Strip */}
-        <div className="bg-[#FAFAFA] px-6 py-3.5 border-b border-[#E4E4E7] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="bg-[var(--md-surface)] px-6 py-3.5 border-b border-[var(--md-outline-variant)] flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
             <input
               ref={fileInputRef}
@@ -485,7 +485,7 @@ export function StartupUploadModal({
           </div>
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-between pt-4 border-t border-[#E4E4E7] shrink-0">
+          <div className="flex items-center justify-between pt-4 border-t border-[var(--md-outline-variant)] shrink-0">
             <Button type="button" variant="ghost" onClick={onClose} className="text-zinc-600">
               Cancel
             </Button>

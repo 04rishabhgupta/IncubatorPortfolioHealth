@@ -134,9 +134,9 @@ export default function SubmissionsPage() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#E4E4E7] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
         <div>
-          <h1 className="heading-display text-zinc-900 tracking-tight" style={{ fontSize: 'var(--type-display)' }}>
+          <h1 className="heading-display text-zinc-900" style={{ fontSize: 'var(--type-display)' }}>
             Founder Submissions
           </h1>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
@@ -146,7 +146,7 @@ export default function SubmissionsPage() {
         <div className="flex items-center gap-2">
           <Button
             onClick={() => setRequestModalOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-9 rounded-lg gap-1.5 shadow-2xs"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-9  gap-1.5 shadow-2xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Data Request</span>
@@ -190,14 +190,14 @@ export default function SubmissionsPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'pending' | 'accepted' | 'requests')} className="w-full">
-        <TabsList className="bg-muted p-1 rounded-lg">
-          <TabsTrigger value="pending" className="font-medium text-xs">
+        <TabsList className="">
+          <TabsTrigger value="pending" className="font-medium">
             Pending Review ({pending.length})
           </TabsTrigger>
-          <TabsTrigger value="accepted" className="font-medium text-xs">
+          <TabsTrigger value="accepted" className="font-medium">
             Accepted ({accepted.length})
           </TabsTrigger>
-          <TabsTrigger value="requests" className="font-medium text-xs">
+          <TabsTrigger value="requests" className="font-medium">
             Open Requests ({openRequests.length})
           </TabsTrigger>
         </TabsList>
@@ -402,9 +402,9 @@ export default function SubmissionsPage() {
       {/* New Request Modal */}
       {requestModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[#E4E4E7] animate-in fade-in-50 zoom-in-95">
-            <div className="flex justify-between items-center pb-3 border-b border-[#E4E4E7]">
-              <h2 className="text-lg font-bold text-zinc-900">Create New Data Request</h2>
+          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[var(--md-outline-variant)] animate-in fade-in-50 zoom-in-95">
+            <div className="flex justify-between items-center pb-3 border-b border-[var(--md-outline-variant)]">
+              <h2 className="text-lg font-normal text-zinc-900">Create New Data Request</h2>
               <button
                 onClick={() => setRequestModalOpen(false)}
                 className="text-zinc-400 hover:text-zinc-600 p-1 rounded-md"
@@ -419,7 +419,7 @@ export default function SubmissionsPage() {
                 <select
                   value={targetStartupId}
                   onChange={(e) => setTargetStartupId(e.target.value)}
-                  className="w-full mt-1 px-3 py-2 text-sm border border-[#E4E4E7] rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
+                  className="w-full mt-1 px-3 py-2 text-sm border border-[var(--md-outline-variant)] rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
                 >
                   {accessibleStartups.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -444,7 +444,7 @@ export default function SubmissionsPage() {
                 <select
                   value={reqType}
                   onChange={(e) => setReqType(e.target.value as RequestType)}
-                  className="w-full mt-1 px-3 py-2 text-sm border border-[#E4E4E7] rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
+                  className="w-full mt-1 px-3 py-2 text-sm border border-[var(--md-outline-variant)] rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
                 >
                   <option value="MONTHLY_FINANCIALS">Monthly Financials & MIS</option>
                   <option value="MILESTONE_STATUS">Milestone Status & Evidence</option>
@@ -463,7 +463,7 @@ export default function SubmissionsPage() {
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-[#E4E4E7]">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--md-outline-variant)]">
                 <Button
                   type="button"
                   variant="outline"

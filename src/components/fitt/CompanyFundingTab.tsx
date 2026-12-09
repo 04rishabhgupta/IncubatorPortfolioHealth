@@ -67,7 +67,7 @@ export function CompanyFundingTab({
               label: f.label,
               value: f.amountCr,
               max: b.fundingWidthDenominatorCr,
-              color: f.kind === 'GRANT' ? '#16A34A' : f.kind === 'SIGNING' ? '#A1A1AA' : '#2563EB',
+              color: f.kind === 'GRANT' ? '#006e2d' : f.kind === 'SIGNING' ? '#a7aabb' : '#0053db',
               unit: ' Cr',
               badge: f.kind === 'GRANT' ? 'Grant' : f.kind === 'SIGNING' ? 'Signing' : 'Equity',
             }))}
@@ -137,8 +137,8 @@ export function CompanyFundingTab({
         </div>
 
         {startupPitches.length === 0 ? (
-          <div style={{ padding: '20px', background: '#F8FAFC', borderRadius: '8px', border: '1px dashed #CBD5E1', textAlign: 'center' }}>
-            <p style={{ fontSize: '13px', color: '#64748B', margin: '0 0 8px 0' }}>
+          <div style={{ padding: '20px', background: '#faf8ff', borderRadius: '8px', border: '1px dashed #c3c6d7', textAlign: 'center' }}>
+            <p style={{ fontSize: '13px', color: '#808393', margin: '0 0 8px 0' }}>
               No pitch connections recorded for {startupName || 'this startup'} yet.
             </p>
             <Button
@@ -160,7 +160,7 @@ export function CompanyFundingTab({
                   key={p.id}
                   style={{
                     padding: '12px 16px',
-                    border: '1px solid #E2E8F0',
+                    border: '1px solid #dfe1f4',
                     borderRadius: '8px',
                     background: '#FFFFFF',
                     display: 'flex',
@@ -170,20 +170,20 @@ export function CompanyFundingTab({
                 >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <b style={{ fontSize: '13px', color: '#0F172A' }}>{inv?.firm || 'Investor Firm'}</b>
-                      <span style={{ fontSize: '12px', color: '#64748B' }}>
+                      <b style={{ fontSize: '13px', color: '#171b28' }}>{inv?.firm || 'Investor Firm'}</b>
+                      <span style={{ fontSize: '12px', color: '#808393' }}>
                         ({inv?.name || 'Partner'} &middot; {p.round})
                       </span>
                       <Badge className="text-[10px] bg-blue-100 text-blue-800 border-blue-200 font-semibold">
                         {p.status}
                       </Badge>
                     </div>
-                    <div style={{ fontSize: '12px', color: '#475569', marginTop: 4 }}>
-                      Ask: <b style={{ color: '#059669' }}>{p.askAmount}</b>
+                    <div style={{ fontSize: '12px', color: '#5a5e6d', marginTop: 4 }}>
+                      Ask: <b style={{ color: '#006c49' }}>{p.askAmount}</b>
                       {p.nextAction && <span> &middot; Next: {p.nextAction}</span>}
                     </div>
                     {p.notes && (
-                      <div style={{ fontSize: '11px', color: '#64748B', marginTop: 2 }}>
+                      <div style={{ fontSize: '11px', color: '#808393', marginTop: 2 }}>
                         {p.notes}
                       </div>
                     )}

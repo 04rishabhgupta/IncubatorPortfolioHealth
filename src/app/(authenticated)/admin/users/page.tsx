@@ -31,7 +31,7 @@ export default function AdminUsersPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-4">
         <div>
-          <h1 className="heading-display text-foreground tracking-tight" style={{ fontSize: 'var(--type-display)' }}>
+          <h1 className="heading-display text-foreground" style={{ fontSize: 'var(--type-display)' }}>
             Users & Governance
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">

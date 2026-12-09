@@ -364,13 +364,13 @@ export default function MentorConnectPage() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[#E4E4E7] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="heading-display text-zinc-900 tracking-tight" style={{ fontSize: 'var(--type-display)' }}>
+            <h1 className="heading-display text-zinc-900" style={{ fontSize: 'var(--type-display)' }}>
               Mentor Connect
             </h1>
-            <Badge className="bg-[#2563EB] text-white text-[10px]">2-Way Request & Response</Badge>
+            <Badge className="bg-[var(--md-primary)] text-white text-[10px]">2-Way Request & Response</Badge>
           </div>
           <p className="text-xs sm:text-sm text-zinc-500 mt-1">
             Connect portfolio startups with elite industry mentors. Both Portfolio Heads and Portfolio Managers can raise
@@ -383,7 +383,7 @@ export default function MentorConnectPage() {
             <Button
               onClick={() => setAddMentorModalOpen(true)}
               variant="outline"
-              className="text-xs font-semibold h-9 rounded-lg gap-1.5 border-[#2563EB] text-[#2563EB] hover:bg-blue-50"
+              className="text-xs font-semibold h-9  gap-1.5 border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-blue-50"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Add Mentor</span>
@@ -391,7 +391,7 @@ export default function MentorConnectPage() {
           )}
           <Button
             onClick={() => setRequestModalOpen(true)}
-            className="text-xs font-semibold h-9 rounded-lg gap-1.5 shadow-2xs"
+            className="text-xs font-semibold h-9  gap-1.5 shadow-2xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Mentor Request</span>
@@ -434,22 +434,22 @@ export default function MentorConnectPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'matches' | 'requests' | 'pool')} className="w-full">
-        <TabsList className="bg-muted p-1 rounded-lg">
+        <TabsList className="">
           <TabsTrigger
             value="matches"
-            className="text-xs font-semibold"
+            className=""
           >
             Active Matches ({scopedMatches.length})
           </TabsTrigger>
           <TabsTrigger
             value="requests"
-            className="text-xs font-semibold"
+            className=""
           >
             Requests & Responses ({scopedRequests.length})
           </TabsTrigger>
           <TabsTrigger
             value="pool"
-            className="text-xs font-semibold"
+            className=""
           >
             Mentor Network ({mentors.length})
           </TabsTrigger>
@@ -648,14 +648,14 @@ export default function MentorConnectPage() {
         <TabsContent value="pool" className="mt-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-bold text-zinc-900">Vetted Mentor Network ({mentors.length})</h2>
+              <h2 className="text-base font-normal text-zinc-900">Vetted Mentor Network ({mentors.length})</h2>
               <p className="text-xs text-zinc-500">Domain experts, functional advisors, and institutional leaders</p>
             </div>
             {canManageMentor && (
               <Button
                 size="sm"
                 onClick={() => setAddMentorModalOpen(true)}
-                className="text-xs font-semibold gap-1.5 bg-[#2563EB] hover:bg-blue-700 text-white shadow-2xs"
+                className="text-xs font-semibold gap-1.5 bg-[var(--md-primary)] hover:bg-blue-700 text-white shadow-2xs"
               >
                 <UserPlus className="h-3.5 w-3.5" />
                 <span>Add Mentor</span>
@@ -664,18 +664,18 @@ export default function MentorConnectPage() {
           </div>
 
           {mentors.length === 0 ? (
-            <div className="bg-white border border-[#E4E4E7] rounded-2xl p-12 text-center shadow-xs">
+            <div className="bg-white border border-[var(--md-outline-variant)] rounded-2xl p-12 text-center shadow-xs">
               <div className="mx-auto w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mb-3">
                 <UserPlus className="h-6 w-6" />
               </div>
-              <h3 className="font-bold text-base text-zinc-900">No mentors in network pool yet</h3>
+              <h3 className="font-medium text-base text-zinc-900">No mentors in network pool yet</h3>
               <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
                 Portfolio Heads and Portfolio Managers can add mentors with their expertise, sectors, stage focus, and capacity to match with portfolio startups.
               </p>
               {canManageMentor && (
                 <Button
                   onClick={() => setAddMentorModalOpen(true)}
-                  className="text-xs font-semibold gap-1.5 bg-[#2563EB] hover:bg-blue-700 text-white shadow-2xs"
+                  className="text-xs font-semibold gap-1.5 bg-[var(--md-primary)] hover:bg-blue-700 text-white shadow-2xs"
                 >
                   <UserPlus className="h-3.5 w-3.5" />
                   <span>Add First Mentor</span>
@@ -693,12 +693,12 @@ export default function MentorConnectPage() {
                 return (
                   <div
                     key={m.id}
-                    className="bg-white border border-[#E4E4E7] rounded-2xl p-5 shadow-xs flex flex-col justify-between"
+                    className="bg-white border border-[var(--md-outline-variant)] rounded-2xl p-5 shadow-xs flex flex-col justify-between"
                   >
                     <div>
                       <div className="flex items-start justify-between">
                         <div>
-                          <h3 className="font-bold text-base text-zinc-900">{m.name}</h3>
+                          <h3 className="font-medium text-base text-zinc-900">{m.name}</h3>
                           <p className="text-xs text-zinc-500">{m.title}</p>
                           {(m.phone || m.linkedin) && (
                             <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
@@ -727,7 +727,7 @@ export default function MentorConnectPage() {
                           className={`text-[10px] ${
                             isFull
                               ? 'bg-red-50 text-red-700 border-red-200'
-                              : 'bg-green-50 text-[#16A34A] border-green-200'
+                              : 'bg-green-50 text-[var(--color-green-600)] border-green-200'
                           }`}
                         >
                           {activeCount} / {m.maxActiveMatches} Active
@@ -746,7 +746,7 @@ export default function MentorConnectPage() {
 
                       <div className="flex flex-wrap gap-1.5 mt-2 mb-3">
                         {m.expertise.map((exp) => (
-                          <Badge key={exp} variant="secondary" className="text-[10px] bg-[#F4F4F5] text-zinc-700">
+                          <Badge key={exp} variant="secondary" className="text-[10px] bg-[var(--md-surface-container)] text-zinc-700">
                             {exp}
                           </Badge>
                         ))}
@@ -765,7 +765,7 @@ export default function MentorConnectPage() {
                           setSelectedMentorId(m.id);
                           setRequestModalOpen(true);
                         }}
-                        className="h-7 text-xs border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB] hover:text-white"
+                        className="h-7 text-xs border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-[var(--md-primary)] hover:text-white"
                       >
                         {isFull ? 'Capacity Full' : 'Request Match'}
                       </Button>
@@ -781,9 +781,9 @@ export default function MentorConnectPage() {
       {/* MODAL 1: CREATE NEW MENTOR REQUEST */}
       {requestModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
-            <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
-              <h3 className="font-bold text-base">New Mentor Request</h3>
+          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
+            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
+              <h3 className="font-medium text-base">New Mentor Request</h3>
               <button onClick={() => setRequestModalOpen(false)} className="text-white/70 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
@@ -819,7 +819,7 @@ export default function MentorConnectPage() {
 
               <div className="space-y-1.5">
                 <Label className="text-xs font-bold text-zinc-700">Required Expertise Domains</Label>
-                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1.5 bg-[#F4F4F5] rounded-lg border border-[#E4E4E7]">
+                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1.5 bg-[var(--md-surface-container)] rounded-lg border border-[var(--md-outline-variant)]">
                   {ALL_EXPERTISE.map((exp) => {
                     const isSelected = selectedExpertise.includes(exp);
                     return (
@@ -827,10 +827,10 @@ export default function MentorConnectPage() {
                         key={exp}
                         type="button"
                         onClick={() => toggleExpertise(exp)}
-                        className={`text-xs px-2.5 py-1 rounded-md transition-all ${
+                        className={`text-xs px-2.5 py-1 rounded-full transition-all ${
                           isSelected
-                            ? 'bg-[#2563EB] text-white font-semibold shadow-2xs'
-                            : 'bg-white text-zinc-700 border hover:bg-zinc-100'
+                            ? 'bg-[var(--md-primary)] text-white font-semibold shadow-2xs'
+                            : 'bg-white text-zinc-700 border hover:bg-md-on-surface/[0.08]'
                         }`}
                       >
                         {exp}
@@ -853,7 +853,7 @@ export default function MentorConnectPage() {
                 <Button type="button" variant="ghost" onClick={() => setRequestModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[#2563EB] hover:bg-blue-700 text-white font-semibold">
+                <Button type="submit" className="bg-[var(--md-primary)] hover:bg-blue-700 text-white font-semibold">
                   Submit Request & Notify
                 </Button>
               </div>
@@ -865,10 +865,10 @@ export default function MentorConnectPage() {
       {/* MODAL 2: RESPOND & MATCH MENTOR */}
       {respondingRequest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
-            <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
+          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
+            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-base">Match Mentor to Request</h3>
+                <h3 className="font-medium text-base">Match Mentor to Request</h3>
                 <p className="text-xs text-white/80">
                   {accessibleStartups.find((s) => s.id === respondingRequest.startupId)?.name}
                 </p>
@@ -914,7 +914,7 @@ export default function MentorConnectPage() {
                 <Button type="button" variant="ghost" onClick={() => setRespondingRequest(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[#16A34A] hover:bg-green-700 text-white font-semibold">
+                <Button type="submit" className="bg-[var(--color-green-600)] hover:bg-green-700 text-white font-semibold">
                   Confirm Match & Notify Both
                 </Button>
               </div>
@@ -926,9 +926,9 @@ export default function MentorConnectPage() {
       {/* MODAL 3: LOG MENTORING SESSION */}
       {sessionModalMatch && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-md overflow-hidden animate-in fade-in-50 zoom-in-95">
-            <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between">
-              <h3 className="font-bold text-base">Log Advisory Session</h3>
+          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-md overflow-hidden animate-in fade-in-50 zoom-in-95">
+            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
+              <h3 className="font-medium text-base">Log Advisory Session</h3>
               <button onClick={() => setSessionModalMatch(null)} className="text-white/70 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
@@ -963,10 +963,10 @@ export default function MentorConnectPage() {
                       key={val}
                       type="button"
                       onClick={() => setSessionRating(val as 1 | 2 | 3 | 4 | 5)}
-                      className={`p-2 rounded-lg flex-1 text-center font-bold text-sm border ${
+                      className={`p-2 rounded-full flex-1 text-center font-bold text-sm border ${
                         sessionRating === val
-                          ? 'bg-[#2563EB] text-white border-[#2563EB]'
-                          : 'bg-white text-zinc-700 hover:bg-zinc-100'
+                          ? 'bg-[var(--md-primary)] text-white border-[var(--md-primary)]'
+                          : 'bg-white text-zinc-700 hover:bg-md-on-surface/[0.08]'
                       }`}
                     >
                       {val} ★
@@ -979,7 +979,7 @@ export default function MentorConnectPage() {
                 <Button type="button" variant="ghost" onClick={() => setSessionModalMatch(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[#2563EB] hover:bg-blue-700 text-white font-semibold">
+                <Button type="submit" className="bg-[var(--md-primary)] hover:bg-blue-700 text-white font-semibold">
                   Save Session
                 </Button>
               </div>
@@ -991,10 +991,10 @@ export default function MentorConnectPage() {
       {/* MODAL 4: ADD NEW MENTOR */}
       {addMentorModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[#E4E4E7] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 my-auto">
-            <div className="px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between shrink-0">
+          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 my-auto">
+            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
               <div>
-                <h3 className="font-bold text-base flex items-center gap-2">
+                <h3 className="font-medium text-base flex items-center gap-2">
                   <UserPlus className="h-4 w-4" />
                   <span>Add Mentor</span>
                 </h3>
@@ -1105,9 +1105,9 @@ export default function MentorConnectPage() {
                         key={exp}
                         type="button"
                         onClick={() => toggleMentorExpertise(exp)}
-                        className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                        className={`md-state text-xs px-2.5 py-1 rounded-full border transition-all ${
                           isSelected
-                            ? 'bg-blue-600 text-white border-blue-600 font-medium shadow-2xs'
+                            ? 'bg-md-primary text-md-on-primary border-blue-600 font-medium shadow-2xs'
                             : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
                         }`}
                       >
@@ -1201,7 +1201,7 @@ export default function MentorConnectPage() {
                 <Button
                   type="submit"
                   disabled={isSubmittingMentor}
-                  className="bg-[#2563EB] hover:bg-blue-700 text-white font-semibold gap-1.5 shadow-2xs"
+                  className="bg-[var(--md-primary)] hover:bg-blue-700 text-white font-semibold gap-1.5 shadow-2xs"
                 >
                   {isSubmittingMentor ? (
                     'Adding Mentor...'

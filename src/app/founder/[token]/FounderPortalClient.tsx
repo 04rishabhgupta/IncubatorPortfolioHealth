@@ -307,17 +307,17 @@ export function FounderPortalClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-zinc-900 pb-16 antialiased">
+    <div className="min-h-screen bg-[var(--md-surface-container-low)] text-zinc-900 pb-16 antialiased">
       {/* Top Banner */}
       <div className="bg-white border-b border-zinc-200/80 sticky top-0 z-30 shadow-xs">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-black text-lg shadow-sm shadow-blue-500/20">
+            <div className="w-10 h-10 rounded-xl bg-md-primary flex items-center justify-center text-white font-black text-lg shadow-sm shadow-blue-500/20">
               {startup.name.charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-zinc-950">
+                <h1 className="text-xl sm:text-2xl font-normal text-zinc-950">
                   {startup.name}
                 </h1>
                 <Badge
@@ -463,7 +463,7 @@ export function FounderPortalClient({
                   className="bg-white border border-amber-200/80 rounded-xl p-4 shadow-2xs hover:border-amber-300 transition-colors"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <h3 className="font-bold text-sm text-zinc-950 flex items-center gap-2">
+                    <h3 className="font-medium text-sm text-zinc-950 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-amber-500" />
                       {item.title}
                     </h3>

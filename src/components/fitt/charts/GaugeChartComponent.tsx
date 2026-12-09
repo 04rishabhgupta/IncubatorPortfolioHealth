@@ -20,8 +20,8 @@ export function GaugeChartComponent({
   unit = '%',
 }: GaugeChartProps) {
   const isDanger = dangerAbove ? value >= threshold : value <= threshold;
-  const color = isDanger ? '#DC2626' : '#16A34A';
-  const bgColor = '#F4F4F5';
+  const color = isDanger ? '#ba1a1a' : '#006e2d';
+  const bgColor = '#eef0ff';
 
   // Semi-circle SVG coordinates
   // Radius = 65, stroke = 12

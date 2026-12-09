@@ -34,19 +34,19 @@ import {
 } from 'lucide-react';
 
 const BAND_STYLE: Record<Band, string> = {
-  HEALTHY: 'bg-[#16A34A] text-white',
-  WATCH: 'bg-[#D97706] text-white',
-  AT_RISK: 'bg-[#EA580C] text-white',
-  CRITICAL: 'bg-[#DC2626] text-white',
+  HEALTHY: 'bg-[var(--color-green-600)] text-white',
+  WATCH: 'bg-[var(--color-amber-600)] text-white',
+  AT_RISK: 'bg-[var(--color-orange-600)] text-white',
+  CRITICAL: 'bg-[var(--md-error)] text-white',
 };
 
 const BAND_RANK: Record<Band, number> = { CRITICAL: 0, AT_RISK: 1, WATCH: 2, HEALTHY: 3 };
 
 const EVENT_STYLE: Record<MentorEventKind, { icon: typeof Clock; cls: string; label: string }> = {
   REQUESTED: { icon: Clock, cls: 'text-zinc-500', label: 'Requested' },
-  GRANTED: { icon: CheckCircle2, cls: 'text-[#16A34A]', label: 'Granted' },
-  DECLINED: { icon: XCircle, cls: 'text-[#DC2626]', label: 'Declined' },
-  SESSION: { icon: MessageSquare, cls: 'text-[#2563EB]', label: 'Session' },
+  GRANTED: { icon: CheckCircle2, cls: 'text-[var(--color-green-600)]', label: 'Granted' },
+  DECLINED: { icon: XCircle, cls: 'text-[var(--md-error)]', label: 'Declined' },
+  SESSION: { icon: MessageSquare, cls: 'text-[var(--md-primary)]', label: 'Session' },
   CLOSED: { icon: CheckCircle2, cls: 'text-zinc-400', label: 'Closed' },
 };
 
@@ -64,7 +64,7 @@ function HealthBadge({ health }: { health: StartupHealth | null }) {
       <span className="font-semibold text-sm text-zinc-900">{health.total}</span>
       <Badge className={`${BAND_STYLE[health.band]} text-[10px]`}>{health.band.replace('_', ' ')}</Badge>
       {health.delta !== null && health.delta !== 0 && (
-        <span className={`text-[11px] ${health.delta > 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'}`}>
+        <span className={`text-[11px] ${health.delta > 0 ? 'text-[var(--color-green-600)]' : 'text-[var(--md-error)]'}`}>
           {health.delta > 0 ? '▲' : '▼'} {Math.abs(health.delta)}
         </span>
       )}
@@ -120,12 +120,12 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
   const allOpen = visible.length > 0 && visible.every((r) => expanded[r.startup.id]);
 
   return (
-    <Card className="shadow-xs border border-[#E4E4E7] bg-white rounded-2xl overflow-hidden">
-      <CardHeader className="border-b border-[#E4E4E7] pb-4 space-y-4">
+    <Card className="shadow-xs border border-[var(--md-outline-variant)] bg-white rounded-2xl overflow-hidden">
+      <CardHeader className="border-b border-[var(--md-outline-variant)] pb-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <CardTitle className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-[#2563EB]" />
+              <Activity className="h-5 w-5 text-[var(--md-primary)]" />
               Portfolio Oversight
             </CardTitle>
             <p className="text-xs text-zinc-500 mt-0.5">Health and red flags for every startup you head.</p>
@@ -167,7 +167,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
         </div>
       </CardHeader>
 
-      <CardContent className="p-0 divide-y divide-[#E4E4E7]">
+      <CardContent className="p-0 divide-y divide-[var(--md-outline-variant)]">
         {visible.length === 0 && <div className="p-6 text-center text-xs text-zinc-400">No startups match this filter.</div>}
         {visible.map((r) => {
           const open = !!expanded[r.startup.id];
@@ -192,12 +192,12 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                 </div>
                 <div>
                   {r.flags.length ? (
-                    <Badge className="bg-[#DC2626] text-white text-[10px] gap-1">
+                    <Badge className="bg-[var(--md-error)] text-white text-[10px] gap-1">
                       <AlertTriangle className="h-3 w-3" />
                       {r.flags.length} flag{r.flags.length > 1 ? 's' : ''}
                     </Badge>
                   ) : (
-                    <span className="text-xs text-[#16A34A] font-semibold">No flags</span>
+                    <span className="text-xs text-[var(--color-green-600)] font-semibold">No flags</span>
                   )}
                 </div>
               </button>
@@ -205,7 +205,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
               {open && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 px-4 pb-4 pt-1 bg-zinc-50/60">
                   {/* Health */}
-                  <section className="bg-white border border-[#E4E4E7] rounded-xl p-3 space-y-2">
+                  <section className="bg-white border border-[var(--md-outline-variant)] rounded-xl p-3 space-y-2">
                     <h4 className="text-xs font-bold uppercase tracking-wide text-zinc-500 flex items-center gap-1.5">
                       <HeartPulse className="h-3.5 w-3.5" /> Startup health
                     </h4>
@@ -219,12 +219,12 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                       <p className="text-[11px] text-zinc-500">No approved assessment or FITT 6-month review yet.</p>
                     )}
                     {r.health?.concerns && (
-                      <p className="text-xs text-zinc-700 bg-[#F4F4F5] rounded-lg p-2">
+                      <p className="text-xs text-zinc-700 bg-[var(--md-surface-container)] rounded-lg p-2">
                         <b>Concerns:</b> {r.health.concerns}
                       </p>
                     )}
                     {activity.length > 0 && (
-                      <div className="pt-2 border-t border-[#E4E4E7] space-y-1.5">
+                      <div className="pt-2 border-t border-[var(--md-outline-variant)] space-y-1.5">
                         <div className="text-[11px] font-semibold text-zinc-500">Recent activity</div>
                         {activity.map((a) => (
                           <div key={a.id} className="text-[11px] text-zinc-700">
@@ -235,23 +235,23 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                     )}
                     <Link
                       href={`/startups/${r.startup.id}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] hover:underline pt-1"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--md-primary)] hover:underline pt-1"
                     >
                       Open startup <ExternalLink className="h-3 w-3" />
                     </Link>
                   </section>
 
                   {/* Red flags */}
-                  <section className="lg:col-span-2 bg-white border border-[#E4E4E7] rounded-xl p-3 space-y-2">
+                  <section className="lg:col-span-2 bg-white border border-[var(--md-outline-variant)] rounded-xl p-3 space-y-2">
                     <h4 className="text-xs font-bold uppercase tracking-wide text-zinc-500 flex items-center gap-1.5">
                       <AlertTriangle className="h-3.5 w-3.5" /> Red flags ({r.flags.length})
                     </h4>
-                    {r.flags.length === 0 && <p className="text-xs text-[#16A34A]">No active red flags.</p>}
+                    {r.flags.length === 0 && <p className="text-xs text-[var(--color-green-600)]">No active red flags.</p>}
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
                       {r.flags.map((f, i) => (
                         <li key={i} className="text-xs flex items-start gap-1.5">
                           <span
-                            className={`mt-1 h-1.5 w-1.5 rounded-full shrink-0 ${f.critical ? 'bg-[#DC2626]' : 'bg-[#D97706]'}`}
+                            className={`mt-1 h-1.5 w-1.5 rounded-full shrink-0 ${f.critical ? 'bg-[var(--md-error)]' : 'bg-[var(--color-amber-600)]'}`}
                           />
                           <div>
                             <span className="text-zinc-900 font-medium">{f.text}</span>
@@ -306,12 +306,12 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
   );
 
   return (
-    <Card className="shadow-xs border border-[#E4E4E7] bg-white rounded-2xl overflow-hidden">
-      <CardHeader className="border-b border-[#E4E4E7] pb-4 space-y-4">
+    <Card className="shadow-xs border border-[var(--md-outline-variant)] bg-white rounded-2xl overflow-hidden">
+      <CardHeader className="border-b border-[var(--md-outline-variant)] pb-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <CardTitle className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-              <Users className="h-5 w-5 text-[#2563EB]" />
+              <Users className="h-5 w-5 text-[var(--md-primary)]" />
               Mentor Activity
             </CardTitle>
             <p className="text-xs text-zinc-500 mt-0.5">
@@ -322,7 +322,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
             <select
               value={startupId}
               onChange={(e) => setStartupId(e.target.value)}
-              className="h-7 rounded-md border border-[#E4E4E7] bg-white px-2 text-xs text-zinc-700"
+              className="h-7 rounded-md border border-[var(--md-outline-variant)] bg-white px-2 text-xs text-zinc-700"
               aria-label="Filter by startup"
             >
               <option value="ALL">All startups</option>
@@ -335,7 +335,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as 'ALL' | MentorEventKind)}
-              className="h-7 rounded-md border border-[#E4E4E7] bg-white px-2 text-xs text-zinc-700"
+              className="h-7 rounded-md border border-[var(--md-outline-variant)] bg-white px-2 text-xs text-zinc-700"
               aria-label="Filter by event type"
             >
               <option value="ALL">All events</option>
@@ -370,7 +370,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
               : 'No activity matches these filters.'}
           </div>
         ) : (
-          <ol className="divide-y divide-[#E4E4E7]">
+          <ol className="divide-y divide-[var(--md-outline-variant)]">
             {visible.map((e) => {
               const { icon: Icon, cls, label } = EVENT_STYLE[e.kind];
               return (
@@ -380,7 +380,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                       <Link
                         href={`/startups/${e.startup.id}`}
-                        className="text-xs font-semibold text-zinc-900 hover:text-[#2563EB] hover:underline"
+                        className="text-xs font-semibold text-zinc-900 hover:text-[var(--md-primary)] hover:underline"
                       >
                         {e.startup.name}
                       </Link>
@@ -416,14 +416,14 @@ function Stat({
   tone: 'red' | 'amber' | 'blue' | 'green' | 'zinc';
 }) {
   const color = {
-    red: 'text-[#DC2626]',
-    amber: 'text-[#D97706]',
-    blue: 'text-[#2563EB]',
-    green: 'text-[#16A34A]',
+    red: 'text-[var(--md-error)]',
+    amber: 'text-[var(--color-amber-600)]',
+    blue: 'text-[var(--md-primary)]',
+    green: 'text-[var(--color-green-600)]',
     zinc: 'text-zinc-900',
   }[tone];
   return (
-    <div className="border border-[#E4E4E7] rounded-xl px-3 py-2.5">
+    <div className="border border-[var(--md-outline-variant)] rounded-xl px-3 py-2.5">
       <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
         <Icon className="h-3.5 w-3.5" />
         {label}

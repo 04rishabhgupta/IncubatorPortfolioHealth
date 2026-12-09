@@ -186,9 +186,9 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
               display: 'inline-flex',
               alignItems: 'center',
               gap: '6px',
-              background: '#F1F5F9',
-              color: '#334155',
-              border: '1px solid #CBD5E1',
+              background: '#eef0ff',
+              color: '#434655',
+              border: '1px solid #c3c6d7',
               padding: '7px 14px',
               borderRadius: '8px',
               fontSize: '12px',
@@ -199,7 +199,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
             {recomputingAi ? (
               <RefreshCw style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} />
             ) : (
-              <Cpu style={{ width: 14, height: 14, color: '#4F46E5' }} />
+              <Cpu style={{ width: 14, height: 14, color: '#4d44e3' }} />
             )}
             {recomputingAi ? 'Recomputing AI...' : 'Re-run Deep AI Diagnostics'}
           </button>
@@ -207,17 +207,17 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
       </div>
 
       {/* Top Investibility Hero */}
-      <div className={styles.card} style={{ background: 'linear-gradient(135deg, #2563EB 0%, #4F46E5 100%)', color: '#fff', border: 'none', padding: '24px' }}>
+      <div className={styles.card} style={{ background: 'linear-gradient(135deg, #0053db 0%, #4d44e3 100%)', color: '#fff', border: 'none', padding: '24px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles style={{ width: '20px', height: '20px', color: '#93C5FD' }} />
-              <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 700, color: '#BFDBFE' }}>
+              <Sparkles style={{ width: '20px', height: '20px', color: '#b4c5ff' }} />
+              <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 700, color: '#dbe1ff' }}>
                 AI Investibility Evaluation
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginTop: '6px' }}>
-              <span style={{ fontSize: '42px', fontWeight: 900, lineHeight: 1 }}>{investibility.total}/100</span>
+              <span style={{ fontSize: '42px', fontWeight: 500, lineHeight: 1 }}>{investibility.total}/100</span>
               <span
                 style={{
                   background: 'var(--strong)',
@@ -225,7 +225,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
                   padding: '4px 10px',
                   borderRadius: '20px',
                   fontSize: '14px',
-                  fontWeight: 800,
+                  fontWeight: 500,
                 }}
               >
                 Grade {investibility.grade}
@@ -276,7 +276,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
                   key={idx}
                   style={{
                     background: 'var(--danger-bg)',
-                    border: '1px solid #F5C2C7',
+                    border: '1px solid #ffdad6',
                     borderRadius: '8px',
                     padding: '10px 12px',
                     fontSize: '12px',
@@ -307,7 +307,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
                 key={idx}
                 style={{
                   background: 'var(--ok-bg)',
-                  border: '1px solid #C3E6CB',
+                  border: '1px solid #7ffc97',
                   borderRadius: '8px',
                   padding: '10px 12px',
                   fontSize: '12px',
@@ -353,7 +353,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
                   lineHeight: 1.4,
                 }}
               >
-                <span style={{ color: 'var(--strong)', fontWeight: 800 }}>•</span>
+                <span style={{ color: 'var(--strong)', fontWeight: 500 }}>•</span>
                 <span>{item}</span>
               </li>
             ))}

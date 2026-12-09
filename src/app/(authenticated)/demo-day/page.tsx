@@ -158,7 +158,7 @@ export default function DemoDayPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-blue-900 via-indigo-900 to-slate-900 p-6 md:p-8 rounded-2xl text-white shadow-lg">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-blue-900 p-6 md:p-8 rounded-2xl text-white shadow-lg">
         <div className="space-y-2 max-w-2xl">
           <div className="flex items-center gap-2.5">
             <span className="p-2 bg-blue-500/20 rounded-xl backdrop-blur-xs border border-blue-400/30">
@@ -168,7 +168,7 @@ export default function DemoDayPage() {
               Investor Connect & Syndicate Showcase
             </Badge>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Demo Day & Pitching</h1>
+          <h1 className="text-2xl md:text-3xl font-normal">Demo Day & Pitching</h1>
           <p className="text-sm text-slate-300 leading-relaxed">
             Connect incubation cohort startups directly with venture capital, angel syndicates, and institutional funds. Track pitch pipelines, due diligence, and scheduled demo days.
           </p>
@@ -243,8 +243,8 @@ export default function DemoDayPage() {
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'pipeline' | 'events' | 'investors')} className="space-y-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-gray-200 pb-3">
-          <TabsList className="bg-gray-100 p-1 rounded-xl">
-            <TabsTrigger value="pipeline" className="rounded-lg text-xs font-semibold px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-xs flex items-center gap-2">
+          <TabsList className="">
+            <TabsTrigger value="pipeline" className="flex items-center gap-2">
               <TrendingUp className="h-3.5 w-3.5" />
               Pitch Pipeline & Introductions
               {pitchConnections.length > 0 && (
@@ -253,7 +253,7 @@ export default function DemoDayPage() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="events" className="rounded-lg text-xs font-semibold px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-xs flex items-center gap-2">
+            <TabsTrigger value="events" className="flex items-center gap-2">
               <Presentation className="h-3.5 w-3.5" />
               Demo Day Events
               {demoDays.length > 0 && (
@@ -262,7 +262,7 @@ export default function DemoDayPage() {
                 </span>
               )}
             </TabsTrigger>
-            <TabsTrigger value="investors" className="rounded-lg text-xs font-semibold px-4 py-2 data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-xs flex items-center gap-2">
+            <TabsTrigger value="investors" className="flex items-center gap-2">
               <Briefcase className="h-3.5 w-3.5" />
               Investor & VC Directory
               {investors.length > 0 && (
@@ -305,9 +305,9 @@ export default function DemoDayPage() {
               <button
                 key={f.id}
                 onClick={() => setStatusFilter(f.id)}
-                className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
+                className={`md-state text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
                   statusFilter === f.id
-                    ? 'bg-blue-600 text-white shadow-2xs'
+                    ? 'bg-md-primary text-md-on-primary shadow-2xs'
                     : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
@@ -322,7 +322,7 @@ export default function DemoDayPage() {
                 <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
                   <Presentation className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">No Pitch Connections Found</h3>
+                <h3 className="text-base font-medium text-gray-900">No Pitch Connections Found</h3>
                 <p className="text-xs text-gray-500">
                   {searchQuery || statusFilter !== 'ALL'
                     ? 'No connections match the selected filters. Try clearing filters or search query.'
@@ -354,7 +354,7 @@ export default function DemoDayPage() {
               </div>
             </Card>
           ) : (
-            <Card className="shadow-2xs border border-[#E4E4E7] overflow-hidden">
+            <Card className="shadow-2xs border border-[var(--md-outline-variant)] overflow-hidden">
               <Table>
                 <TableHeader className="bg-gray-50/75">
                   <TableRow>
@@ -495,7 +495,7 @@ export default function DemoDayPage() {
         <TabsContent value="events" className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-gray-900">Scheduled Demo Day Showcases</h2>
+              <h2 className="text-sm font-normal text-gray-900">Scheduled Demo Day Showcases</h2>
               <p className="text-xs text-gray-500">
                 Incubator-curated pitch days connecting startups with participating investors
               </p>
@@ -517,7 +517,7 @@ export default function DemoDayPage() {
                 <div className="w-12 h-12 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
                   <Calendar className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">No Demo Days Scheduled</h3>
+                <h3 className="text-base font-medium text-gray-900">No Demo Days Scheduled</h3>
                 <p className="text-xs text-gray-500">
                   Organize an annual or quarterly cohort showcase. Select participating ventures and invite investors from the directory.
                 </p>
@@ -537,6 +537,8 @@ export default function DemoDayPage() {
               {demoDays.map((event) => {
                 const participatingStartups = startups.filter((s) => event.startupIds.includes(s.id));
                 const participatingInvestors = investors.filter((i) => event.investorIds.includes(i.id));
+                const lineup = event.pitchLineup?.length ? event.pitchLineup : participatingStartups.map((s) => s.name);
+                const investorCount = event.attendingInvestors ?? participatingInvestors.length;
 
                 return (
                   <Card key={event.id} className="border border-gray-200 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
@@ -570,27 +572,27 @@ export default function DemoDayPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Building2 className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                          <span>{participatingStartups.length} Pitching Startups</span>
+                          <span>{lineup.length} Pitching Startups</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Users className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
-                          <span>{participatingInvestors.length} Attending Investors</span>
+                          <span>{investorCount} Attending Investors</span>
                         </div>
                       </div>
 
                       {/* Startups Lineup Preview */}
-                      {participatingStartups.length > 0 && (
+                      {lineup.length > 0 && (
                         <div className="space-y-1">
                           <p className="text-[11px] font-semibold text-gray-700">Pitch Lineup:</p>
                           <div className="flex flex-wrap gap-1">
-                            {participatingStartups.slice(0, 4).map((s) => (
-                              <Badge key={s.id} variant="secondary" className="text-[10px] px-1.5 py-0">
-                                {s.name}
+                            {lineup.slice(0, 4).map((name) => (
+                              <Badge key={name} variant="secondary" className="text-[10px] px-1.5 py-0">
+                                {name}
                               </Badge>
                             ))}
-                            {participatingStartups.length > 4 && (
+                            {lineup.length > 4 && (
                               <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                +{participatingStartups.length - 4} more
+                                +{lineup.length - 4} more
                               </Badge>
                             )}
                           </div>
@@ -663,7 +665,7 @@ export default function DemoDayPage() {
                 <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                   <Briefcase className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-bold text-gray-900">No Investors Found</h3>
+                <h3 className="text-base font-medium text-gray-900">No Investors Found</h3>
                 <p className="text-xs text-gray-500">
                   {searchQuery || typeFilter !== 'ALL'
                     ? 'No investors match your search criteria. Try clearing search filters.'

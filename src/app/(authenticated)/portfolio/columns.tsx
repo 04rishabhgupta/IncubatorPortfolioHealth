@@ -111,18 +111,18 @@ export const columns: ColumnDef<PortfolioRow>[] = [
       if (!h) return '-';
       const bg =
         h.band === 'HEALTHY'
-          ? 'bg-[#16A34A]'
+          ? 'bg-[var(--color-green-600)]'
           : h.band === 'WATCH'
-          ? 'bg-[#D97706]'
+          ? 'bg-[var(--color-amber-600)]'
           : h.band === 'AT_RISK'
-          ? 'bg-[#EA580C]'
-          : 'bg-[#DC2626]';
+          ? 'bg-[var(--color-orange-600)]'
+          : 'bg-[var(--md-error)]';
       return (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <span className="font-semibold w-6">{h.total}</span>
           <Badge className={`${bg} text-white`}>{h.band}</Badge>
           {h.delta !== null && (
-            <span className={`text-xs w-8 ${h.delta >= 0 ? 'text-[#16A34A]' : 'text-[#DC2626]'}`}>
+            <span className={`text-xs w-8 ${h.delta >= 0 ? 'text-[var(--color-green-600)]' : 'text-[var(--md-error)]'}`}>
               {h.delta > 0 ? '▲' : '▼'} {Math.abs(h.delta)}
             </span>
           )}
@@ -143,10 +143,10 @@ export const columns: ColumnDef<PortfolioRow>[] = [
       if (!inv) return '-';
       const bg =
         inv.grade === 'A+' || inv.grade === 'A'
-          ? 'bg-[#16A34A]'
+          ? 'bg-[var(--color-green-600)]'
           : inv.grade === 'B'
-          ? 'bg-[#D97706]'
-          : 'bg-[#DC2626]';
+          ? 'bg-[var(--color-amber-600)]'
+          : 'bg-[var(--md-error)]';
       return (
         <div className="flex items-center gap-2 whitespace-nowrap">
           <span className="font-bold text-sm">{inv.total}/100</span>
@@ -161,10 +161,10 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     cell: ({ row }) => {
       const flags = row.original.redFlags || [];
       if (flags.length === 0) {
-        return <span className="text-xs text-[#16A34A] font-semibold">0 Flags</span>;
+        return <span className="text-xs text-[var(--color-green-600)] font-semibold">0 Flags</span>;
       }
       return (
-        <Badge className="bg-[#DC2626] text-white text-[10px] gap-1 shadow-2xs" title={flags.join('; ')}>
+        <Badge className="bg-[var(--md-error)] text-white text-[10px] gap-1 shadow-2xs" title={flags.join('; ')}>
           <AlertTriangle className="h-3 w-3" />
           {flags.length} Flag{flags.length > 1 ? 's' : ''}
         </Badge>
@@ -229,7 +229,7 @@ export const columns: ColumnDef<PortfolioRow>[] = [
             <Button
               variant="ghost"
               size="sm"
-              className="h-7 px-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-50"
+              className="h-7 px-2 text-xs font-semibold text-[var(--md-primary)] hover:bg-blue-50"
             >
               View
             </Button>
@@ -249,7 +249,7 @@ export const columns: ColumnDef<PortfolioRow>[] = [
               variant="ghost"
               size="sm"
               onClick={() => row.original.onDownload?.(s)}
-              className="h-7 px-2 text-xs text-zinc-600 hover:text-[#2563EB] hover:bg-blue-50"
+              className="h-7 px-2 text-xs text-zinc-600 hover:text-[var(--md-primary)] hover:bg-blue-50"
               title="Download Excel Template / Backup"
             >
               <Download className="h-3.5 w-3.5" />
