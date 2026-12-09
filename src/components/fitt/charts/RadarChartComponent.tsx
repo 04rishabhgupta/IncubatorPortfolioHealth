@@ -29,8 +29,8 @@ export function RadarChartComponent({
   data,
   title,
   height = 280,
-  color = '#0053db',
-  fillColor = '#487cff',
+  color = '#163c6a',
+  fillColor = '#3e5f90',
 }: RadarChartProps) {
   return (
     <div className="w-full flex flex-col items-center">
@@ -42,16 +42,16 @@ export function RadarChartComponent({
       <div style={{ width: '100%', height }} className="relative">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
-            <PolarGrid stroke="#dfe1f4" strokeDasharray="3 3" />
+            <PolarGrid stroke="#dde3ea" strokeDasharray="3 3" />
             <PolarAngleAxis
               dataKey="dimension"
-              tick={{ fill: '#171b28', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#161c21', fontSize: 11, fontWeight: 500 }}
             />
             <PolarRadiusAxis
               angle={90}
               domain={[0, Math.max(...data.map(d => d.fullMark || 5))]}
-              tick={{ fill: '#808393', fontSize: 10 }}
-              stroke="#dfe1f4"
+              tick={{ fill: '#7e858b', fontSize: 10 }}
+              stroke="#dde3ea"
             />
             <Tooltip
               content={({ active, payload }) => {

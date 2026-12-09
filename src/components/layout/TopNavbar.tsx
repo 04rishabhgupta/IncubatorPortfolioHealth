@@ -233,7 +233,7 @@ export function TopNavbar() {
         FO
       </div>
       <div className="min-w-0">
-        <span className="block text-base font-medium tracking-[0.009em] text-md-on-surface leading-6">Folio OS</span>
+        <span className="block font-heading text-base font-semibold tracking-[0.009em] text-md-on-surface leading-6">Folio OS</span>
         <span className="block text-xs tracking-[0.033em] text-md-on-surface-variant leading-4">Enterprise Portal</span>
       </div>
     </Link>
@@ -296,7 +296,7 @@ export function TopNavbar() {
           >
             <Menu className="h-6 w-6" />
           </button>
-          <span className="lg:hidden text-[1.375rem] leading-7 text-md-on-surface truncate">Folio OS</span>
+          <span className="lg:hidden font-heading text-[1.375rem] leading-7 font-semibold text-md-on-surface truncate">Folio OS</span>
 
           {/* M3 Search bar */}
           <div ref={searchRef} className="relative hidden md:block flex-1 max-w-[560px]">
@@ -388,7 +388,7 @@ export function TopNavbar() {
               {notifOpen && (
                 <div className="absolute right-0 mt-2 w-[22rem] sm:w-[26rem] rounded-xl bg-md-surface-container shadow-md z-50 overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
                   <div className="px-4 pt-4 pb-2 flex items-center justify-between">
-                    <span className="text-[1.375rem] leading-7 text-md-on-surface">Notifications</span>
+                    <span className="font-heading text-[1.375rem] leading-7 font-medium text-md-on-surface">Notifications</span>
                     {unreadCount > 0 && (
                       <button
                         onClick={markAllNotificationsRead}

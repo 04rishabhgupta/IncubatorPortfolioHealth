@@ -137,7 +137,7 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
               label: `${b.ordinal}. ${b.stage}`,
               value: b.score,
               max: b.max,
-              color: '#ba1a1a',
+              color: '#bb152c',
               badge: 'Bottleneck',
             }))}
             height={150}

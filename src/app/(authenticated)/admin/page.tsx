@@ -218,7 +218,7 @@ export default function AdminOverview() {
   const healthOverTimeConfig = {
     'Portfolio Head 1': {
       label: 'Portfolio Head 1',
-      color: '#0053db',
+      color: '#163c6a',
     },
     'Portfolio Head 2': {
       label: 'Portfolio Head 2',
@@ -226,7 +226,7 @@ export default function AdminOverview() {
     },
     'Portfolio Head 3': {
       label: 'Portfolio Head 3',
-      color: '#018fb0',
+      color: '#5c8c8e',
     },
   } satisfies ChartConfig;
 
@@ -245,7 +245,7 @@ export default function AdminOverview() {
     },
     CRITICAL: {
       label: 'Critical',
-      color: '#ba1a1a',
+      color: '#bb152c',
     },
   } satisfies ChartConfig;
 
@@ -467,15 +467,15 @@ export default function AdminOverview() {
                 <ReferenceArea y1={75} y2={100} fill="#006e2d" fillOpacity={0.06} />
                 <ReferenceArea y1={55} y2={75} fill="#904d00" fillOpacity={0.06} />
                 <ReferenceArea y1={35} y2={55} fill="#a73a00" fillOpacity={0.06} />
-                <ReferenceArea y1={0} y2={35} fill="#ba1a1a" fillOpacity={0.06} />
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dfe1f4" />
+                <ReferenceArea y1={0} y2={35} fill="#bb152c" fillOpacity={0.06} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde3ea" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Line type="monotone" dataKey="Portfolio Head 1" stroke="#0053db" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Portfolio Head 1" stroke="#163c6a" strokeWidth={2.5} dot={{ r: 3 }} />
                 <Line type="monotone" dataKey="Portfolio Head 2" stroke="#732ee4" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Portfolio Head 3" stroke="#018fb0" strokeWidth={2.5} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="Portfolio Head 3" stroke="#5c8c8e" strokeWidth={2.5} dot={{ r: 3 }} />
               </LineChart>
             </ChartContainer>
           </CardContent>
@@ -496,7 +496,7 @@ export default function AdminOverview() {
           <CardContent className="p-5 pt-4">
             <ChartContainer config={bandDistributionConfig} className="h-64 w-full">
               <BarChart data={bandDistributionData} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dfe1f4" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde3ea" />
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <ChartTooltip content={<ChartTooltipContent />} />
@@ -504,7 +504,7 @@ export default function AdminOverview() {
                 <Bar dataKey="HEALTHY" stackId="a" fill="#006e2d" radius={[0, 0, 0, 0]} />
                 <Bar dataKey="WATCH" stackId="a" fill="#904d00" radius={[0, 0, 0, 0]} />
                 <Bar dataKey="AT_RISK" stackId="a" fill="#a73a00" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="CRITICAL" stackId="a" fill="#ba1a1a" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="CRITICAL" stackId="a" fill="#bb152c" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ChartContainer>
           </CardContent>

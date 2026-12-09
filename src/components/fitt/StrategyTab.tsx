@@ -52,7 +52,7 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
               label: `${i + 1}. ${v.stage}`,
               value: v.score,
               max: v.max,
-              color: v.bottleneck ? '#ba1a1a' : (v.score >= 4 ? '#006e2d' : '#904d00'),
+              color: v.bottleneck ? '#bb152c' : (v.score >= 4 ? '#006e2d' : '#904d00'),
               badge: v.bottleneck ? 'Bottleneck' : undefined,
             }))}
             height={220}

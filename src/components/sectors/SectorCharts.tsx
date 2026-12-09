@@ -16,15 +16,15 @@ import { useSectorFeed } from '@/components/sectors/SectorUI';
 
 /*
  * Colours come from the Folio OS palette (same hexes used across the app):
- *   red #ba1a1a (critical / high impact) · blue-600 #0053db (primary) · amber #904d00 (watch / medium)
+ *   red #bb152c (critical / high impact) · blue-600 #163c6a (primary) · amber #904d00 (watch / medium)
  * Validated with the dataviz palette validator (light surface): all checks pass when stacked in the
  * order High → Opportunity → Medium, which keeps red and amber from touching. Every chart also has a
  * legend and a table view.
  */
-export const IMPACT_COLORS = { High: '#ba1a1a', Opportunity: '#0053db', Medium: '#904d00' } as const;
-const SERIES_BLUE = '#0053db';
-const GRID = '#dfe1f4';
-const AXIS_TICK = { fontSize: 11, fill: '#808393' };
+export const IMPACT_COLORS = { High: '#bb152c', Opportunity: '#163c6a', Medium: '#904d00' } as const;
+const SERIES_BLUE = '#163c6a';
+const GRID = '#dde3ea';
+const AXIS_TICK = { fontSize: 11, fill: '#7e858b' };
 
 const impactConfig = {
   High: { label: 'High impact', color: IMPACT_COLORS.High },
@@ -132,7 +132,7 @@ export function HeadlineVolumeChart({ sector }: { sector: Sector }) {
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={6} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={{ fill: '#eef0ff' }} content={<ChartTooltipContent hideIndicator />} />
+            <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent hideIndicator />} />
             <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} maxBarSize={14} />
           </BarChart>
         </ChartContainer>
@@ -185,7 +185,7 @@ export function RegulatoryCalendarChart({ upcoming, today }: { upcoming: ScoredR
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={0} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={{ fill: '#eef0ff' }} content={<ChartTooltipContent />} />
+            <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent />} />
             <ChartLegend content={<ChartLegendContent className="text-zinc-700" />} />
             {IMPACT_KEYS.map((k, i) => (
               <Bar
@@ -225,13 +225,13 @@ export function PortfolioHealthChart({ data }: { data: { name: string; health: n
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis type="category" dataKey="name" width={140} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-          <ChartTooltip cursor={{ fill: '#eef0ff' }} content={<ChartTooltipContent hideIndicator />} />
+          <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent hideIndicator />} />
           <Bar
             dataKey="health"
             fill="var(--color-health)"
             radius={[0, 4, 4, 0]}
             maxBarSize={20}
-            label={{ position: 'right', fontSize: 11, fill: '#434655' }}
+            label={{ position: 'right', fontSize: 11, fill: '#41484d' }}
           />
         </BarChart>
       </ChartContainer>
@@ -276,13 +276,13 @@ export function CoverageByTopicChart({ sector }: { sector: Sector }) {
             <CartesianGrid horizontal={false} stroke={GRID} />
             <XAxis type="number" allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="topic" width={84} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={{ fill: '#eef0ff' }} content={<ChartTooltipContent hideIndicator />} />
+            <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent hideIndicator />} />
             <Bar
               dataKey="headlines"
               fill="var(--color-headlines)"
               radius={[0, 4, 4, 0]}
               maxBarSize={22}
-              label={{ position: 'right', fontSize: 11, fill: '#434655' }}
+              label={{ position: 'right', fontSize: 11, fill: '#41484d' }}
             />
           </BarChart>
         </ChartContainer>

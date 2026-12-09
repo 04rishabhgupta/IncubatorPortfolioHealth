@@ -39,11 +39,11 @@ export function ShinyButton({ children, onClick, className = "" }: ShinyButtonPr
         }
 
         .shiny-cta {
-          --shiny-cta-bg: #0053db;
-          --shiny-cta-bg-subtle: #003ea8;
+          --shiny-cta-bg: #163c6a;
+          --shiny-cta-bg-subtle: #04305f;
           --shiny-cta-fg: #ffffff;
-          --shiny-cta-highlight: #b4c5ff;
-          --shiny-cta-highlight-subtle: #eef0ff;
+          --shiny-cta-highlight: #a7c8ff;
+          --shiny-cta-highlight-subtle: #ebf1f8;
           --animation: gradient-angle linear infinite;
           --duration: 3s;
           --shadow-size: 2px;

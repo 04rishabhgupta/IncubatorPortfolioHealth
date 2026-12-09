@@ -394,9 +394,9 @@ export function SettingsTab({
                 fontWeight: 600,
                 padding: '3px 10px',
                 borderRadius: 999,
-                background: linkStatus.hasActiveLink ? '#c5ffc8' : linkStatus.isRevoked ? '#ffedea' : '#ffede3',
-                color: linkStatus.hasActiveLink ? '#005320' : linkStatus.isRevoked ? '#93000a' : '#6e3900',
-                border: `1px solid ${linkStatus.hasActiveLink ? '#62df7d' : linkStatus.isRevoked ? '#ffb4ab' : '#ffdcc3'}`,
+                background: linkStatus.hasActiveLink ? '#c5ffc8' : linkStatus.isRevoked ? '#ffedeb' : '#ffede3',
+                color: linkStatus.hasActiveLink ? '#005320' : linkStatus.isRevoked ? '#92001c' : '#6e3900',
+                border: `1px solid ${linkStatus.hasActiveLink ? '#62df7d' : linkStatus.isRevoked ? '#ffb3b1' : '#ffdcc3'}`,
               }}
             >
               {linkStatus.hasActiveLink
@@ -548,9 +548,9 @@ export function SettingsTab({
               fontWeight: 600,
               padding: '3px 10px',
               borderRadius: 999,
-              background: startup.excelAuditPath ? '#c5ffc8' : '#eef0ff',
-              color: startup.excelAuditPath ? '#005320' : '#808393',
-              border: `1px solid ${startup.excelAuditPath ? '#62df7d' : '#c3c6d7'}`,
+              background: startup.excelAuditPath ? '#c5ffc8' : '#ebf1f8',
+              color: startup.excelAuditPath ? '#005320' : '#7e858b',
+              border: `1px solid ${startup.excelAuditPath ? '#62df7d' : '#c1c7ce'}`,
             }}
           >
             {startup.excelAuditPath ? 'Audit File Archived' : 'No Audit File Stored'}

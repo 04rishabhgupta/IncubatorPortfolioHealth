@@ -14,15 +14,15 @@
   --strong: #006e2d;
   --moderate: #904d00;
   --watch: #a73a00;
-  --weak: #ba1a1a;
-  --grey: #808393;
+  --weak: #bb152c;
+  --grey: #7e858b;
   --warn-bg: #ffede3;
   --warn-line: #ffdcc3;
   --warn-text: #6e3900;
-  --danger-bg: #ffedea;
+  --danger-bg: #ffedeb;
   --ok-bg: #c5ffc8;
-  --info-bg: #faf8ff;
-  --info-text: #003ea8;
+  --info-bg: #f6faff;
+  --info-text: #04305f;
 
   font-family: var(--font-roboto);
   color: var(--text);
@@ -43,6 +43,7 @@
 }
 
 .lbl {
+  font-family: var(--font-montserrat);
   font-size: 16px;
   line-height: 24px;
   font-weight: 500;
@@ -313,6 +314,7 @@
 }
 
 .naH {
+  font-family: var(--font-montserrat);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -487,7 +489,7 @@
   text-transform: none;
   letter-spacing: .007em;
   color: var(--text-2);
-  background: #faf8ff;
+  background: #f6faff;
   padding: 8px 10px;
   border-bottom: 1px solid var(--line);
 }
@@ -551,7 +553,7 @@
 }
 
 .col {
-  background: #faf8ff;
+  background: #f6faff;
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 12px;
@@ -595,7 +597,7 @@
 .btn:focus-visible,
 .x:focus-visible,
 .dtabs button:focus-visible {
-  outline: 2px solid #003ea8;
+  outline: 2px solid #04305f;
   outline-offset: 2px;
 }
 
@@ -645,7 +647,7 @@
 .tchipOk { background: var(--ok-bg); color: var(--strong); }
 .tchipHold { background: var(--danger-bg); color: var(--weak); }
 
-.stPending { background: #a7aabb; }
+.stPending { background: #a5acb2; }
 .stIn { background: var(--warn); }
 .stDone { background: var(--strong); }
 
@@ -764,7 +766,7 @@
 }
 
 .kv div {
-  background: #faf8ff;
+  background: #f6faff;
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;
@@ -859,7 +861,7 @@
 }
 
 .confirm {
-  background: #faf8ff;
+  background: #f6faff;
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 12px;
@@ -946,7 +948,7 @@
 .setgrid input:disabled,
 .setgrid select:disabled,
 .select:disabled {
-  background: #faf8ff;
+  background: #f6faff;
   border-color: transparent;
   color: var(--text);
   opacity: 1;
@@ -956,7 +958,7 @@
 .setgrid input:focus,
 .setgrid select:focus,
 .delbox input:focus {
-  outline: 2px solid #003ea8;
+  outline: 2px solid #04305f;
   outline-offset: 0;
 }
 
@@ -975,7 +977,7 @@
 }
 
 .danger {
-  border-color: #ffdad6;
+  border-color: #ffdad8;
 }
 
 .dangerbtn {
