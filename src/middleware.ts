@@ -50,6 +50,21 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Admin pages are for admins only: anyone else is sent to their portfolio.
+  if (user && (pathname === '/admin' || pathname.startsWith('/admin/'))) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle();
+    if (profile?.role !== 'ADMIN') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/portfolio';
+      url.search = '';
+      return NextResponse.redirect(url);
+    }
+  }
+
   // If user is already logged in and visiting /login, redirect to /portfolio
   if (user && pathname === '/login') {
     const url = request.nextUrl.clone();

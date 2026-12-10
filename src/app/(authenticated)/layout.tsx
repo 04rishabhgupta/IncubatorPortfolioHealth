@@ -3,7 +3,7 @@
 import { useStore } from '@/store';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
 
@@ -24,6 +24,7 @@ const CRUMBS: [RegExp, string][] = [
 export default function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const { currentUser, users, hydrate, isHydrated } = useStore();
   const pathname = usePathname();
+  const router = useRouter();
   const crumb = CRUMBS.find(([re]) => re.test(pathname))?.[1];
 
   // Render only after mount: the store is browser-side state, so server-rendering
@@ -36,7 +37,15 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
   }, [hydrate]);
 
   const activeUser = currentUser || users[0];
-  if (!mounted || (!isHydrated && !currentUser)) {
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+  const blockedFromAdmin = isAdminRoute && isHydrated && activeUser?.role !== 'ADMIN';
+
+  // Client-side backup for the middleware guard: non-admins never see admin pages.
+  useEffect(() => {
+    if (blockedFromAdmin) router.replace('/portfolio');
+  }, [blockedFromAdmin, router]);
+
+  if (!mounted || (!isHydrated && !currentUser) || (isAdminRoute && !isHydrated) || blockedFromAdmin) {
     return (
       <div className="min-h-screen bg-md-surface flex items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">

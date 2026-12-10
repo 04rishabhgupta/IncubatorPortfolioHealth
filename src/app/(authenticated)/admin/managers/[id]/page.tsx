@@ -338,7 +338,7 @@ export default function ManagerDrillDown() {
           </CardHeader>
           <CardContent className="px-4 pb-1 pt-0">
             <DataTable
-              columns={columns.filter((c) => c.header !== 'Portfolio Head')}
+              columns={columns.filter((c) => !('accessorKey' in c && c.accessorKey === 'managerId'))}
               data={tableData}
               showExport={true}
               onExport={handleExport}

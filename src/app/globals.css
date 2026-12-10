@@ -389,6 +389,17 @@
 }
 
 @layer components {
+  /* Empty states inside a sideways-scrolling table: size to the visible area and pin
+     to its left edge, so a wide table on a phone never pushes the message off-screen. */
+  [data-slot="table-container"] {
+    container-type: inline-size;
+  }
+  [data-slot="table-container"] [data-slot="empty-state"] {
+    position: sticky;
+    left: 0;
+    width: 100cqw;
+  }
+
 /* M3 state layer: hover 8%, focus/pressed 10% of the content colour */
 .md-state { position: relative; isolation: isolate; }
 .md-state::after {

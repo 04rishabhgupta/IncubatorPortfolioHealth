@@ -280,8 +280,9 @@ function PortfolioContent() {
         <CardContent className="px-4 pb-1 pt-0">
           <DataTable
             columns={columns.filter((c) => {
-              if (c.header === 'Portfolio head') return currentUser.role === 'ADMIN';
-              if (c.header === 'Portfolio manager')
+              const key = 'accessorKey' in c ? c.accessorKey : undefined;
+              if (key === 'managerId') return currentUser.role === 'ADMIN';
+              if (key === 'associateId')
                 return currentUser.role === 'ADMIN' || currentUser.role === 'INVESTMENT_MANAGER';
               return true;
             })}

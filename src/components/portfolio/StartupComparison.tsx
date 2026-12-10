@@ -78,7 +78,14 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
       ? initialSelectedIds.slice(0, 4)
       : availableStartups.slice(0, Math.min(3, availableStartups.length)).map((s) => s.id);
 
-  const [selectedIds, setSelectedIds] = useState<string[]>(defaultSelection);
+  const [pickedIds, setSelectedIds] = useState<string[]>(defaultSelection);
+
+  // The startup list can arrive after first render (store hydration swaps seed data for
+  // live rows), which would leave the initial picks pointing at nothing. Keep only picks
+  // that still exist, and fall back to the default selection when none do.
+  const availableIds = new Set(availableStartups.map((s) => s.id));
+  const stillValid = pickedIds.filter((id) => availableIds.has(id));
+  const selectedIds = stillValid.length > 0 ? stillValid : defaultSelection.filter((id) => availableIds.has(id));
 
   const toggleStartup = (id: string) => {
     if (selectedIds.includes(id)) {

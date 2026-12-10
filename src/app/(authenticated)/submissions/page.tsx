@@ -75,7 +75,12 @@ function CategoryTag({ type }: { type: string }) {
 }
 
 export default function SubmissionsPage() {
-  const { currentUser, startups, submissions, dataRequests, updateSubmission, addDataRequest } = useStore();
+  const { currentUser, users, startups, submissions, dataRequests, updateSubmission, addDataRequest } = useStore();
+  const reviewerName = (id?: string) => {
+    if (!id) return 'Associate review';
+    const u = users.find((x) => x.id === id);
+    return u ? u.label || u.email : 'Unknown reviewer';
+  };
   const [activeTab, setActiveTab] = useState<'pending' | 'accepted' | 'requests'>('pending');
   const [requestModalOpen, setRequestModalOpen] = useState(false);
 
@@ -351,7 +356,7 @@ export default function SubmissionsPage() {
                         <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
                         <TableCell className="tabular-nums text-[#475467]">{sub.submittedOn}</TableCell>
                         <TableCell className="font-medium text-[#101828]">{req?.title || 'Operating Metrics'}</TableCell>
-                        <TableCell className="text-[13px] text-[#475467]">{sub.reviewedBy || 'Associate Review'}</TableCell>
+                        <TableCell className="text-[13px] text-[#475467]">{reviewerName(sub.reviewedBy)}</TableCell>
                         <TableCell>
                           <TonePill tone="emerald" dot>
                             Verified

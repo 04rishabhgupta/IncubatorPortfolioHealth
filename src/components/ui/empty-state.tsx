@@ -22,6 +22,7 @@ export function EmptyState({ title, hint, icon = Inbox, tone = 'ocean', action, 
   const compact = size === 'compact';
   return (
     <div
+      data-slot="empty-state"
       className={cn(
         'flex flex-col items-center justify-center text-center',
         compact ? 'gap-2 px-4 py-8' : 'gap-3 px-6 py-12',
