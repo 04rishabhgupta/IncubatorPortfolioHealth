@@ -23,8 +23,9 @@ import {
 } from '@/components/ui/table';
 
 import { Button } from '@/components/ui/button';
-import { Search, Upload } from 'lucide-react';
+import { Inbox, Search, SearchX, Upload } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/ui/empty-state';
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -59,33 +60,33 @@ export function DataTable<TData, TValue>({
     },
   });
 
+  const query = (table.getColumn('name')?.getFilterValue() as string) ?? '';
+
   return (
     <div>
-      <div className="flex items-center justify-between gap-3 py-4">
-        <div className="relative w-full max-w-sm">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
-        <Input
-          placeholder="Search startups…"
-          value={(table.getColumn('name')?.getFilterValue() as string) ?? ''}
-          onChange={(event) =>
-            table.getColumn('name')?.setFilterValue(event.target.value)
-          }
-          className="pl-10"
-        />
+      <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <Input
+            placeholder="Search startups…"
+            value={query}
+            onChange={(event) =>
+              table.getColumn('name')?.setFilterValue(event.target.value)
+            }
+            className="h-10 border-[#E4E7EC] bg-[#F9FAFB] pl-10 focus-visible:bg-white"
+          />
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-2">
           {showExport && onExport && (
-            <Button onClick={() => onExport(table.getFilteredRowModel().rows.map(r => r.original))} className="h-11 gap-2.5 rounded-full pl-1.5 pr-5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
-                <Upload className="h-4 w-4" />
-              </span>
+            <Button onClick={() => onExport(table.getFilteredRowModel().rows.map(r => r.original))} className="h-10 gap-2 px-4">
+              <Upload className="h-4 w-4" aria-hidden />
               Export
             </Button>
           )}
           {/* We will add more custom dropdown filters here based on the requirement */}
         </div>
       </div>
-      <div className="overflow-hidden bg-md-surface-container-lowest">
+      <div className="overflow-hidden">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -120,9 +121,14 @@ export function DataTable<TData, TValue>({
                 </TableRow>
               ))
             ) : (
-              <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={columns.length} className="whitespace-normal p-0">
+                  <EmptyState
+                    size="compact"
+                    icon={query ? SearchX : Inbox}
+                    title="No results"
+                    hint={query ? `Nothing matches “${query}”. Try another name.` : 'There is nothing to show here yet.'}
+                  />
                 </TableCell>
               </TableRow>
             )}

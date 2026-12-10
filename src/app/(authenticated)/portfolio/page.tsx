@@ -10,7 +10,10 @@ import { getStartupHealth, getStartupRedFlags } from '@/lib/oversight';
 import { AdminOversight, MentorActivity } from '@/components/portfolio/AdminOversight';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
+import { TONES, TonePill, ToneAvatar, ToneIcon, type AccentTone } from '@/lib/tones';
+import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { DataTable } from '@/components/ui/data-table';
 import { columns, PortfolioRow } from './columns';
@@ -20,7 +23,7 @@ import { generateStartupExcel } from '@/lib/excelService';
 import { ConnectStartupModal } from '@/components/demoday/ConnectStartupModal';
 import { Startup } from '@/types';
 import { toast } from 'sonner';
-import { Send, Sparkles, ArrowLeft, Building2 } from 'lucide-react';
+import { Send, Sparkles, Building2, ShieldAlert, Scale, Users } from 'lucide-react';
 import { generateInsights } from '@/lib/insights';
 import { regulatory as seedRegulatory } from '@/data/seed/regulatory';
 
@@ -95,21 +98,11 @@ function PortfolioContent() {
   if (tab === 'compare') {
     return (
       <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
-              Startup Benchmarking
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-              Side-by-side comparative analysis of portfolio startups across valuation, health, runway, and TRL.
-            </p>
-          </div>
-          <Link href="/portfolio">
-            <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold">
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Directory
-            </Button>
-          </Link>
-        </div>
+        <PageHeader
+          back={{ href: '/portfolio', label: 'Back to directory' }}
+          title="Startup Benchmarking"
+          subtitle="Side-by-side comparative analysis of portfolio startups across valuation, health, runway, and TRL."
+        />
         <StartupComparison availableStartups={startups} />
       </div>
     );
@@ -120,79 +113,85 @@ function PortfolioContent() {
     const activeRegulatory = regulatoryItems && regulatoryItems.length > 0 ? regulatoryItems : seedRegulatory;
     const insights = generateInsights(startups, activeRegulatory, metrics, assessments, mentors, mentorMatches, TODAY);
 
+    const insightStyle: Record<string, { tone: AccentTone; icon: typeof Users }> = {
+      PORTFOLIO_RISK: { tone: 'rose', icon: ShieldAlert },
+      REGULATORY: { tone: 'amber', icon: Scale },
+      MENTOR_RECOMMENDATION: { tone: 'violet', icon: Users },
+    };
+
     return (
       <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
-              AI Diagnostics & Risk Signals
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-              Automated venture diagnostics, regulatory mandates, and risk intelligence feed.
-            </p>
-          </div>
-          <Link href="/portfolio">
-            <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold">
-              <ArrowLeft className="h-3.5 w-3.5" /> Back to Directory
-            </Button>
-          </Link>
-        </div>
+        <PageHeader
+          back={{ href: '/portfolio', label: 'Back to directory' }}
+          title="AI Diagnostics & Risk Signals"
+          subtitle="Automated venture diagnostics, regulatory mandates, and risk intelligence feed."
+        />
 
-        <div className="space-y-4">
-          <div className="flex items-center justify-between bg-blue-50/60 border border-blue-100 rounded-xl px-4 py-2.5 text-xs text-blue-900">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-blue-600" />
+        <div className="space-y-5">
+          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--tint-violet-ring)] bg-[linear-gradient(135deg,var(--tint-violet-bg)_0%,#FFFFFF_75%)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className={cn('flex items-center gap-3 text-[13px] leading-5', TONES.violet.text)}>
+              <ToneIcon tone="violet" icon={Sparkles} gradient size="sm" />
               <span>
-                <b>AI Diagnostics & Regulatory Intelligence Feed:</b> Grounded in database-synced regulatory mandates and portfolio performance.
+                <b className="font-semibold">AI Diagnostics & Regulatory Intelligence Feed:</b> Grounded in database-synced regulatory mandates and portfolio performance.
               </span>
             </div>
-            <Badge variant="outline" className="text-[10px] bg-white border-blue-200 text-blue-700 font-medium">
+            <TonePill tone="emerald" dot className="self-start sm:self-auto">
               Database Feed Active
-            </Badge>
+            </TonePill>
           </div>
+          {insights.length === 0 && (
+            <EmptyState
+              framed
+              icon={Sparkles}
+              tone="violet"
+              title="No signals right now"
+              hint="Regulatory, risk and mentor diagnostics for your startups will appear here."
+            />
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {insights.map((ins) => (
-              <Card key={ins.id} className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
-                <CardHeader className="pb-2 bg-[var(--md-surface-container)] flex flex-row items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Badge
-                      className={`text-[10px] ${
-                        ins.category === 'PORTFOLIO_RISK'
-                          ? 'bg-[var(--md-error)] text-white'
-                          : ins.category === 'REGULATORY'
-                          ? 'bg-[var(--color-orange-600)] text-white'
-                          : 'bg-[var(--md-primary)] text-white'
-                      }`}
-                    >
-                      {ins.category.replace(/_/g, ' ')}
-                    </Badge>
-                  </div>
-                  <span className="text-[11px] text-zinc-500 font-medium">
-                    {ins.startupsAffected.length} Startup{ins.startupsAffected.length > 1 ? 's' : ''} Affected
-                  </span>
-                </CardHeader>
-                <CardContent className="p-4 space-y-2">
-                  <div className="font-bold text-sm text-zinc-900">{ins.title}</div>
-                  <div className="bg-[var(--md-surface-container)] p-2.5 rounded-lg text-xs text-zinc-700">
-                    <b className="text-zinc-900">Why it matters:</b> {ins.whyItMatters}
-                  </div>
-                  <div className="flex flex-wrap gap-1 mt-2">
-                    {ins.startupsAffected.map((s) => (
-                      <Link key={s.id} href={`/startups/${s.id}`}>
-                        <Badge variant="outline" className="text-[10px] hover:bg-blue-50 cursor-pointer">
+            {insights.map((ins) => {
+              const { tone, icon: Icon } = insightStyle[ins.category] ?? { tone: 'ocean' as AccentTone, icon: Sparkles };
+              return (
+                <Card key={ins.id} tone={tone} accent>
+                  <CardHeader className="gap-3">
+                    <div className="flex items-center justify-between gap-3">
+                      <TonePill tone={tone} dot className="capitalize">
+                        {ins.category.replace(/_/g, ' ').toLowerCase()}
+                      </TonePill>
+                      <span className="text-xs font-medium text-[#667085]">
+                        {ins.startupsAffected.length} Startup{ins.startupsAffected.length > 1 ? 's' : ''} Affected
+                      </span>
+                    </div>
+                    <CardTitle className="text-[0.9375rem] leading-snug">
+                      <Icon />
+                      {ins.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="flex flex-1 flex-col gap-3">
+                    <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3 text-[13px] leading-relaxed text-[#475467]">
+                      <b className="font-semibold text-[#101828]">Why it matters:</b> {ins.whyItMatters}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ins.startupsAffected.map((s) => (
+                        <Link
+                          key={s.id}
+                          href={`/startups/${s.id}`}
+                          className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-white pl-0.5 pr-2.5 text-xs font-medium text-[#344054] transition-colors hover:border-[#D0D5DD] hover:text-[#101828]"
+                        >
+                          <ToneAvatar name={s.name} size="xs" />
                           {s.name}
-                        </Badge>
-                      </Link>
-                    ))}
-                  </div>
-                  <div className="pt-2 flex justify-end">
-                    <Button variant="outline" size="sm" className="text-xs text-[var(--md-primary)] border-[var(--md-primary)] hover:bg-blue-50">
-                      {ins.suggestedAction.label}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mt-auto flex justify-end pt-1">
+                      <Button variant="outline" size="sm">
+                        {ins.suggestedAction.label}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -250,42 +249,35 @@ function PortfolioContent() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
-            Startup Directory
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            Active portfolio startups with real-time health, investibility rating, red flag detection, and action tools.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
+      <PageHeader
+        title="Startup Directory"
+        subtitle="Active portfolio startups with real-time health, investibility rating, red flag detection, and action tools."
+        actions={
           <Button
-            size="sm"
             onClick={() => {
               setSelectedStartupId(undefined);
               setConnectModalOpen(true);
             }}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5"
+            className="h-10 gap-2 px-4"
           >
-            <Send className="h-3.5 w-3.5" />
+            <Send className="h-4 w-4" />
             Pitch to VC
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Startup Directory Table */}
-      <Card className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
-        <CardHeader className="flex flex-row items-center justify-between pb-0">
+      <Card tone="ocean" className="gap-0">
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>
             <Building2 />
             Active cohort
-            <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-semibold text-[#344054]">{startups.length} startups</span>
+            <TonePill tone="ocean" className="tabular-nums">
+              {startups.length} startups
+            </TonePill>
           </CardTitle>
         </CardHeader>
-        <CardContent className="px-4 pb-3 pt-0">
+        <CardContent className="px-4 pb-1 pt-0">
           <DataTable
             columns={columns.filter((c) => {
               if (c.header === 'Portfolio head') return currentUser.role === 'ADMIN';
@@ -326,7 +318,7 @@ function PortfolioContent() {
 
 export default function PortfolioDashboard() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-zinc-400">Loading Startup Directory...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-[#98A2B3]">Loading Startup Directory...</div>}>
       <PortfolioContent />
     </Suspense>
   );

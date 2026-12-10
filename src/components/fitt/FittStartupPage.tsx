@@ -66,7 +66,7 @@ export function FittStartupPage({ startup, currentUser }: { startup: Startup; cu
 
       <div className={styles.tabs}>
         {TABS.map(t => (
-          <button key={t.key} className={cx(styles.tab, tab === t.key && styles.tabOn)} onClick={() => setTab(t.key)}>{t.label}</button>
+          <button key={t.key} className={cx(styles.tab, tab === t.key && styles.tabOn)} data-label={t.label} onClick={() => setTab(t.key)}>{t.label}</button>
         ))}
       </div>
 

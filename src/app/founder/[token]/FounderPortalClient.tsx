@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardAction, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,6 +24,10 @@ import {
   confirmFounderMilestonesAction,
 } from '@/app/actions/founder';
 import { uploadMilestoneEvidenceAction } from '@/app/actions/storage';
+import { cn } from '@/lib/utils';
+import { TONES, TonePill, ToneAvatar, ToneIcon, bandTone, statusTone, type AccentTone } from '@/lib/tones';
+import { StatCard } from '@/components/ui/stat-card';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Activity,
   CheckCircle2,
@@ -306,260 +309,213 @@ export function FounderPortalClient({
     }
   };
 
+  const healthTone = latestAss ? bandTone(latestAss.band) : 'neutral';
+
   return (
-    <div className="min-h-screen bg-[var(--md-surface-container-low)] text-zinc-900 pb-16 antialiased">
+    <div className="folio-canvas min-h-screen pb-16 text-[#101828] antialiased">
       {/* Top Banner */}
-      <div className="bg-white border-b border-zinc-200/80 sticky top-0 z-30 shadow-xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-md-primary flex items-center justify-center text-white font-black text-lg shadow-sm shadow-blue-500/20">
-              {startup.name.charAt(0)}
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-zinc-950">
-                  {startup.name}
-                </h1>
-                <Badge
-                  variant="outline"
-                  className="bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold text-xs flex items-center gap-1 py-0.5"
-                >
-                  <ShieldCheck className="w-3 h-3 text-emerald-600" />
+      <div className="sticky top-0 z-30 border-b border-[#EEF0F3] bg-white/85 shadow-[0_8px_24px_-20px_rgb(16_24_40/0.35)] backdrop-blur-xl">
+        <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-hero)]" />
+        <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <ToneAvatar name={startup.name} size="lg" square className="shadow-[var(--shadow-tone)]" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                <h1 className="font-heading text-xl font-semibold tracking-[-0.03em] text-[#101828] sm:text-2xl">{startup.name}</h1>
+                <TonePill tone="emerald">
+                  <ShieldCheck className="h-3 w-3" aria-hidden />
                   Verified Founder Access
-                </Badge>
+                </TonePill>
               </div>
-              <p className="text-xs text-zinc-500 line-clamp-1 mt-0.5">{startup.oneLiner}</p>
+              <p className="mt-0.5 line-clamp-1 text-[13px] text-[#667085]">{startup.oneLiner}</p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <Badge
-              variant="secondary"
-              className="bg-zinc-100 text-zinc-700 hover:bg-zinc-100 font-medium text-xs px-2.5 py-1"
-            >
+            <TonePill tone="neutral" className="py-1">
               Stage: {startup.stage.replace('_', ' ')}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="bg-blue-50 border-blue-200 text-blue-700 font-semibold text-xs px-2.5 py-1"
-            >
+            </TonePill>
+            <TonePill tone="ocean" className="py-1">
               TRL {startup.trl}
-            </Badge>
+            </TonePill>
           </div>
         </div>
       </div>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+      <main className="mx-auto max-w-6xl space-y-7 px-4 pt-8 sm:px-6">
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-500">
-                  Operating Runway
-                </span>
-                <Flame className={`w-4 h-4 ${runway < 3 ? 'text-red-500' : 'text-amber-500'}`} />
-              </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span
-                  className={`text-2xl sm:text-3xl font-black font-mono tracking-tight ${
-                    runway < 3 ? 'text-red-600' : 'text-zinc-900'
-                  }`}
-                >
-                  {runway.toFixed(1)}
-                </span>
-                <span className="text-xs text-zinc-500 font-medium">months</span>
-              </div>
-              <p className="text-[11px] text-zinc-400 mt-1">Based on reported cash & burn</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-500">
-                  Portfolio Health
-                </span>
-                <Activity className="w-4 h-4 text-blue-500" />
-              </div>
-              <div className="mt-2">
-                {latestAss ? (
-                  <Badge
-                    className={`text-sm px-2.5 py-0.5 font-bold ${
-                      latestAss.band === 'HEALTHY'
-                        ? 'bg-emerald-100 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
-                        : latestAss.band === 'WATCH'
-                        ? 'bg-amber-100 text-amber-800 border-amber-200 hover:bg-amber-100'
-                        : latestAss.band === 'AT_RISK'
-                        ? 'bg-orange-100 text-orange-800 border-orange-200 hover:bg-orange-100'
-                        : 'bg-red-100 text-red-800 border-red-200 hover:bg-red-100'
-                    }`}
-                  >
-                    {latestAss.band.replace('_', ' ')}
-                  </Badge>
-                ) : (
-                  <span className="text-sm font-semibold text-zinc-400">Pending Review</span>
-                )}
-              </div>
-              <p className="text-[11px] text-zinc-400 mt-1.5">Latest approved assessment</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-500">
-                  Milestones
-                </span>
-                <Target className="w-4 h-4 text-emerald-500" />
-              </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-zinc-900">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            tone={runway < 3 ? 'rose' : 'amber'}
+            icon={Flame}
+            title="Operating Runway"
+            value={
+              <>
+                {runway.toFixed(1)}
+                <span className="ml-1.5 text-sm font-medium tracking-normal opacity-80">months</span>
+              </>
+            }
+            subtitle="Based on reported cash & burn"
+          />
+          <StatCard
+            tone={healthTone === 'neutral' ? undefined : (healthTone as AccentTone)}
+            icon={Activity}
+            title="Portfolio Health"
+            value={latestAss ? latestAss.band.charAt(0) + latestAss.band.slice(1).toLowerCase().replace('_', ' ') : '—'}
+            subtitle="Latest approved assessment"
+            emptyHint="Pending Review"
+          />
+          <StatCard
+            tone="emerald"
+            icon={Target}
+            title="Milestones"
+            value={
+              milestones.length === 0 ? (
+                0
+              ) : (
+                <>
                   {completedMilestonesCount}
-                </span>
-                <span className="text-sm text-zinc-400 tabular-nums">/ {milestones.length}</span>
-              </div>
-              <p className="text-[11px] text-zinc-400 mt-1">Completed targets</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
-            <CardContent className="p-4 sm:p-5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-zinc-500">
-                  Active Mentors
-                </span>
-                <Users className="w-4 h-4 text-indigo-500" />
-              </div>
-              <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-zinc-900">
+                  <span className="ml-1 text-xl font-medium opacity-75">/ {milestones.length}</span>
+                </>
+              )
+            }
+            progress={milestones.length ? (completedMilestonesCount / milestones.length) * 100 : undefined}
+            subtitle="Completed targets"
+          />
+          <StatCard
+            tone="violet"
+            icon={Users}
+            title="Active Mentors"
+            value={
+              initialMentorMatches.length === 0 ? (
+                0
+              ) : (
+                <>
                   {initialMentorMatches.length}
-                </span>
-                <span className="text-xs text-zinc-500 font-medium">mentors matched</span>
-              </div>
-              <p className="text-[11px] text-zinc-400 mt-1">FITT Mentor Connect</p>
-            </CardContent>
-          </Card>
+                  <span className="ml-1.5 text-sm font-medium tracking-normal opacity-80">mentors matched</span>
+                </>
+              )
+            }
+            subtitle="FITT Mentor Connect"
+            emptyHint="No mentors matched yet"
+          />
         </div>
 
         {/* Action Items */}
         {initialActionItems.length > 0 && (
-          <Card className="border-amber-200 bg-amber-50/30 shadow-2xs">
-            <CardHeader className="border-amber-200/60 pb-3">
-              <div className="flex items-center gap-2">
-                <Compass className="w-5 h-5 text-amber-700" />
-                <CardTitle className="text-zinc-950 text-base font-bold">
-                  Recommended Action Items
-                </CardTitle>
+          <section className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--tint-amber-ring)] bg-[linear-gradient(180deg,#FFFBEB_0%,#FFFFFF_70%)] p-5 shadow-[var(--shadow-card)] sm:p-6">
+            <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-amber)]" />
+            <div className="flex items-center gap-3">
+              <ToneIcon tone="amber" icon={Compass} gradient />
+              <div className="min-w-0">
+                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">Recommended Action Items</h2>
+                <p className="text-[0.8125rem] text-[#667085]">Key interventions and priorities shared by your incubator investment team.</p>
               </div>
-              <CardDescription className="text-zinc-600 text-xs">
-                Key interventions and priorities shared by your incubator investment team.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="pt-4 space-y-3">
+            </div>
+            <div className="mt-5 space-y-3">
               {initialActionItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-amber-200/80 rounded-[var(--card-radius)] p-4 hover:border-amber-300 transition-colors shadow-[var(--shadow-card)]"
+                  className="rounded-2xl border border-[#FDE68A]/70 bg-white p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--tint-amber-ring)]"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <h3 className="font-semibold text-sm text-zinc-950 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  <div className="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-[#F59E0B]" aria-hidden />
                       {item.title}
                     </h3>
-                    <Badge variant="outline" className="text-[11px] tabular-nums text-zinc-500 self-start sm:self-auto">
+                    <TonePill tone="neutral" className="self-start tabular-nums sm:self-auto">
                       Shared {item.sharedOn}
-                    </Badge>
+                    </TonePill>
                   </div>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-zinc-600 mt-2 bg-zinc-50/70 p-3 rounded-lg border border-zinc-100">
-                    <div>
-                      <span className="font-bold text-zinc-800 block mb-0.5">Root Cause:</span>
+                  <div className="grid grid-cols-1 gap-3 text-xs leading-5 text-[#475467] md:grid-cols-3">
+                    <div className="rounded-xl bg-[#F9FAFB] p-3 ring-1 ring-inset ring-[#EEF0F3]">
+                      <span className="mb-1 block font-semibold text-[#344054]">Root Cause:</span>
                       {item.cause}
                     </div>
-                    <div>
-                      <span className="font-bold text-zinc-800 block mb-0.5">Potential Impact:</span>
+                    <div className="rounded-xl bg-[var(--tint-amber-bg)] p-3 ring-1 ring-inset ring-[var(--tint-amber-ring)]">
+                      <span className="mb-1 block font-semibold text-[var(--tint-amber-fg)]">Potential Impact:</span>
                       {item.effect}
                     </div>
-                    <div>
-                      <span className="font-bold text-zinc-800 block mb-0.5">Recommended Fix:</span>
+                    <div className="rounded-xl bg-[var(--tint-emerald-bg)] p-3 ring-1 ring-inset ring-[var(--tint-emerald-ring)]">
+                      <span className="mb-1 block font-semibold text-[var(--tint-emerald-fg)]">Recommended Fix:</span>
                       {item.fix}
                     </div>
                   </div>
                   {item.note && (
-                    <p className="text-xs text-zinc-500 italic mt-2 pl-2 border-l-2 border-amber-300">
-                      &ldquo;{item.note}&rdquo;
-                    </p>
+                    <p className="mt-3 border-l-2 border-[#F59E0B] pl-3 text-xs italic text-[#667085]">&ldquo;{item.note}&rdquo;</p>
                   )}
                 </div>
               ))}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         )}
 
         {/* 2-Column Section: Data Requests & Milestones */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
           {/* Data Requests */}
-          <Card className="border-zinc-200 bg-white shadow-2xs">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <FileText className="w-5 h-5 text-blue-600" />
-                  <CardTitle className="text-zinc-950 text-base font-bold">Data Requests</CardTitle>
-                </div>
-                {openRequests.length > 0 && (
-                  <Badge className="bg-blue-600 text-white text-xs font-semibold px-2 py-0.5">
+          <Card tone="ocean" accent>
+            <CardHeader>
+              <CardTitle>
+                <FileText />
+                Data Requests
+              </CardTitle>
+              <CardDescription>Submit requested monthly reporting and operating metrics to your investment team.</CardDescription>
+              {openRequests.length > 0 && (
+                <CardAction>
+                  <TonePill tone="amber" dot className="tabular-nums">
                     {openRequests.length} Pending
-                  </Badge>
-                )}
-              </div>
-              <CardDescription className="text-xs text-zinc-500">
-                Submit requested monthly reporting and operating metrics to your investment team.
-              </CardDescription>
+                  </TonePill>
+                </CardAction>
+              )}
             </CardHeader>
 
-            <CardContent className="p-4 sm:p-6 space-y-5">
+            <CardContent className="space-y-4">
               {openRequests.length === 0 ? (
-                <div className="text-center py-12 px-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                  <h4 className="text-sm font-bold text-zinc-800">You are all caught up!</h4>
-                  <p className="text-xs text-zinc-500 mt-1 max-w-sm mx-auto">
-                    There are no open data requests pending your response. New requests will appear here.
-                  </p>
-                </div>
+                <EmptyState
+                  framed
+                  size="compact"
+                  icon={CheckCircle2}
+                  tone="emerald"
+                  title="You are all caught up!"
+                  hint="There are no open data requests pending your response. New requests will appear here."
+                />
               ) : (
                 openRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 sm:p-5 bg-white space-y-4 hover:border-zinc-300 transition-colors shadow-[var(--shadow-card)]"
+                    className="space-y-4 rounded-2xl border border-[#EEF0F3] bg-white p-4 transition-colors hover:border-[#E4E7EC] sm:p-5"
                   >
-                    <div className="flex justify-between items-start gap-3">
-                      <div>
-                        <h4 className="font-bold text-sm text-zinc-950">{req.title}</h4>
-                        {req.message && <p className="text-xs text-zinc-500 mt-0.5">{req.message}</p>}
-                        <div className="flex items-center gap-2 mt-2 text-xs">
-                          <span className="text-zinc-400 flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5" /> Due date:
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-semibold text-[#101828]">{req.title}</h4>
+                        {req.message && <p className="mt-0.5 text-xs leading-5 text-[#667085]">{req.message}</p>}
+                        <div className="mt-2 flex items-center gap-2 text-xs">
+                          <span className="flex items-center gap-1 text-[#98A2B3]">
+                            <Clock className="h-3.5 w-3.5" aria-hidden /> Due date:
                           </span>
-                          <span className="font-bold text-red-600 tabular-nums">{req.dueDate}</span>
+                          <span className="font-semibold tabular-nums text-[var(--tint-rose-fg)]">{req.dueDate}</span>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-[11px] font-semibold bg-zinc-50 text-zinc-700">
-                        {req.type.replace('_', ' ')}
-                      </Badge>
+                      <div className="flex shrink-0 flex-col items-end gap-1.5">
+                        <TonePill tone="neutral" className="text-[11px]">
+                          {req.type.replace('_', ' ')}
+                        </TonePill>
+                        <TonePill tone={statusTone(req.status)} dot className="text-[11px]">
+                          {req.status.charAt(0) + req.status.slice(1).toLowerCase()}
+                        </TonePill>
+                      </div>
                     </div>
 
                     {/* Monthly Financials Form */}
                     {req.type === 'MONTHLY_FINANCIALS' && (
-                      <div className="space-y-3 pt-2 border-t border-zinc-100">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-3 border-t border-[#F0F2F5] pt-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-zinc-700">
-                              Cash Balance (₹)
-                            </Label>
+                            <Label className={FIELD_LABEL}>Cash Balance (₹)</Label>
                             <Input
                               type="number"
                               placeholder="e.g. 5000000"
-                              className="h-9 text-xs tabular-nums"
+                              className={FIELD}
                               value={finForms[req.id]?.cashBalance || ''}
                               onChange={(e) =>
                                 setFinForms((prev) => ({
@@ -573,13 +529,11 @@ export function FounderPortalClient({
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-zinc-700">
-                              Monthly Revenue (₹)
-                            </Label>
+                            <Label className={FIELD_LABEL}>Monthly Revenue (₹)</Label>
                             <Input
                               type="number"
                               placeholder="e.g. 250000"
-                              className="h-9 text-xs tabular-nums"
+                              className={FIELD}
                               value={finForms[req.id]?.monthlyRevenue || ''}
                               onChange={(e) =>
                                 setFinForms((prev) => ({
@@ -594,11 +548,12 @@ export function FounderPortalClient({
                           </div>
                         </div>
                         <Button
-                          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs h-9 mt-1 flex items-center justify-center gap-1.5"
+                          variant="ocean"
+                          className="mt-1 w-full font-semibold"
                           disabled={submittingReqId === req.id}
                           onClick={() => handleFinancialSubmit(req)}
                         >
-                          <Send className="w-3.5 h-3.5" />
+                          <Send className="h-4 w-4" />
                           {submittingReqId === req.id ? 'Submitting...' : 'Submit Financials'}
                         </Button>
                       </div>
@@ -606,16 +561,14 @@ export function FounderPortalClient({
 
                     {/* Traction Form */}
                     {req.type === 'TRACTION' && (
-                      <div className="space-y-3 pt-2 border-t border-zinc-100">
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="space-y-3 border-t border-[#F0F2F5] pt-4">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <div className="space-y-1.5">
-                            <Label className="text-[11px] font-bold text-zinc-700">
-                              Conversations
-                            </Label>
+                            <Label className={FIELD_LABEL}>Conversations</Label>
                             <Input
                               type="number"
                               placeholder="e.g. 25"
-                              className="h-9 text-xs tabular-nums"
+                              className={FIELD}
                               value={tracForms[req.id]?.customerConversations || ''}
                               onChange={(e) =>
                                 setTracForms((prev) => ({
@@ -630,13 +583,11 @@ export function FounderPortalClient({
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <Label className="text-[11px] font-bold text-zinc-700">
-                              Active Pilots
-                            </Label>
+                            <Label className={FIELD_LABEL}>Active Pilots</Label>
                             <Input
                               type="number"
                               placeholder="e.g. 3"
-                              className="h-9 text-xs tabular-nums"
+                              className={FIELD}
                               value={tracForms[req.id]?.pilots || ''}
                               onChange={(e) =>
                                 setTracForms((prev) => ({
@@ -651,13 +602,11 @@ export function FounderPortalClient({
                             />
                           </div>
                           <div className="space-y-1.5">
-                            <Label className="text-[11px] font-bold text-zinc-700">
-                              Customers
-                            </Label>
+                            <Label className={FIELD_LABEL}>Customers</Label>
                             <Input
                               type="number"
                               placeholder="e.g. 1"
-                              className="h-9 text-xs tabular-nums"
+                              className={FIELD}
                               value={tracForms[req.id]?.payingCustomers || ''}
                               onChange={(e) =>
                                 setTracForms((prev) => ({
@@ -673,11 +622,12 @@ export function FounderPortalClient({
                           </div>
                         </div>
                         <Button
-                          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs h-9 mt-1 flex items-center justify-center gap-1.5"
+                          variant="ocean"
+                          className="mt-1 w-full font-semibold"
                           disabled={submittingReqId === req.id}
                           onClick={() => handleTractionSubmit(req)}
                         >
-                          <TrendingUp className="w-3.5 h-3.5" />
+                          <TrendingUp className="h-4 w-4" />
                           {submittingReqId === req.id ? 'Submitting...' : 'Submit Traction Data'}
                         </Button>
                       </div>
@@ -685,17 +635,18 @@ export function FounderPortalClient({
 
                     {/* Milestone Status Form */}
                     {req.type === 'MILESTONE_STATUS' && (
-                      <div className="space-y-3 pt-2 border-t border-zinc-100">
-                        <p className="text-xs text-zinc-600">
+                      <div className="space-y-3 border-t border-[#F0F2F5] pt-4">
+                        <p className="text-xs leading-5 text-[#475467]">
                           Please review and adjust your progress in the Milestones section. When your milestone
                           progress reflects current execution, click below to confirm.
                         </p>
                         <Button
-                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs h-9 flex items-center justify-center gap-1.5"
+                          variant="emerald"
+                          className="w-full font-semibold"
                           disabled={submittingReqId === req.id}
                           onClick={() => handleConfirmMilestones(req)}
                         >
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <CheckCircle2 className="h-4 w-4" />
                           {submittingReqId === req.id ? 'Confirming...' : 'Confirm Milestones Updated'}
                         </Button>
                       </div>
@@ -707,163 +658,155 @@ export function FounderPortalClient({
           </Card>
 
           {/* Milestones Section */}
-          <Card className="border-zinc-200 bg-white shadow-2xs">
-            <CardHeader className="pb-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Target className="w-5 h-5 text-indigo-600" />
-                  <CardTitle className="text-zinc-950 text-base font-bold">Milestones Progress</CardTitle>
-                </div>
-                <Badge variant="outline" className="text-xs tabular-nums text-zinc-600">
+          <Card tone="emerald" accent>
+            <CardHeader>
+              <CardTitle>
+                <Target />
+                Milestones Progress
+              </CardTitle>
+              <CardDescription>Update progress percentages and statuses directly on your incubator milestones.</CardDescription>
+              <CardAction>
+                <TonePill tone={milestones.length && completedMilestonesCount === milestones.length ? 'emerald' : 'neutral'} className="tabular-nums">
                   {completedMilestonesCount} / {milestones.length} Completed
-                </Badge>
-              </div>
-              <CardDescription className="text-xs text-zinc-500">
-                Update progress percentages and statuses directly on your incubator milestones.
-              </CardDescription>
+                </TonePill>
+              </CardAction>
             </CardHeader>
 
-            <CardContent className="p-4 sm:p-6 space-y-4">
+            <CardContent className="space-y-4">
               {milestones.length === 0 ? (
-                <div className="text-center py-12 px-4 rounded-xl border border-dashed border-zinc-200 bg-zinc-50/50">
-                  <p className="text-xs text-zinc-500">No active milestones configured for this startup.</p>
-                </div>
+                <EmptyState framed size="compact" icon={Target} tone="neutral" title="No active milestones configured for this startup." />
               ) : (
-                milestones.map((m) => (
-                  <div
-                    key={m.id}
-                    className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white space-y-3 hover:border-zinc-300 transition-colors shadow-[var(--shadow-card)]"
-                  >
-                    <div className="flex justify-between items-start gap-2">
-                      <div>
-                        <h4 className="font-bold text-sm text-zinc-950 leading-snug">{m.title}</h4>
-                        <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1 tabular-nums">
-                          <span>Target: {m.targetDate}</span>
-                          {m.revisedDate && <span className="text-amber-600 font-semibold">Revised: {m.revisedDate}</span>}
-                        </div>
-                      </div>
-                      <Badge variant="secondary" className="text-[11px] bg-zinc-100 text-zinc-700">
-                        {m.category}
-                      </Badge>
-                    </div>
-
-                    {/* Progress slider / % indicator */}
-                    <div className="space-y-1">
-                      <div className="flex justify-between text-xs text-zinc-500 tabular-nums">
-                        <span>Progress</span>
-                        <span className="font-bold text-zinc-800">{m.percentComplete}%</span>
-                      </div>
-                      <div className="w-full bg-zinc-100 rounded-full h-2 overflow-hidden">
-                        <div
-                          className={`h-full transition-all duration-300 rounded-full ${
-                            m.status === 'COMPLETED'
-                              ? 'bg-emerald-500'
-                              : m.status === 'AT_RISK'
-                              ? 'bg-orange-500'
-                              : m.status === 'DELAYED'
-                              ? 'bg-red-500'
-                              : 'bg-blue-600'
-                          }`}
-                          style={{ width: `${m.percentComplete}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Status & % Controls */}
-                    <div className="grid grid-cols-2 gap-2 pt-1">
-                      <div>
-                        <Label className="text-[11px] font-bold text-zinc-600 block mb-1">Status</Label>
-                        <Select
-                          value={m.status}
-                          onValueChange={(val) => handleMilestoneStatusChange(m, val as MilestoneStatus)}
-                        >
-                          <SelectTrigger className="h-8 text-xs border-zinc-200">
-                            <SelectValue placeholder="Status" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="NOT_STARTED">Not Started</SelectItem>
-                            <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                            <SelectItem value="DELAYED">Delayed</SelectItem>
-                            <SelectItem value="AT_RISK">At Risk</SelectItem>
-                            <SelectItem value="COMPLETED">Completed</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div>
-                        <Label className="text-[11px] font-bold text-zinc-600 block mb-1">
-                          Completion %
-                        </Label>
-                        <div className="flex items-center gap-1.5">
-                          <Input
-                            type="number"
-                            min={0}
-                            max={100}
-                            className="h-8 text-xs tabular-nums border-zinc-200"
-                            value={m.percentComplete}
-                            onChange={(e) => handleMilestonePercentChange(m, Number(e.target.value))}
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Delay reason if delayed or at risk */}
-                    {['DELAYED', 'AT_RISK'].includes(m.status) && (
-                      <div className="pt-1 space-y-1">
-                        <Label className="text-[11px] font-bold text-amber-700">
-                          Reason for Delay / Roadblocks
-                        </Label>
-                        <Input
-                          placeholder="Explain challenges or delays for your incubator mentor..."
-                          className="h-8 text-xs border-amber-200 bg-amber-50/20 focus:border-amber-400"
-                          defaultValue={m.delayReason || ''}
-                          onBlur={(e) => handleMilestoneDelayReasonBlur(m, e.target.value)}
-                        />
-                      </div>
-                    )}
-
-                    {/* Evidence Attachment Section */}
-                    <div className="pt-2 border-t border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <Paperclip className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                        {m.evidenceLink ? (
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
-                              <FileCheck className="w-3 h-3 text-emerald-600" />
-                              Evidence Attached
-                            </span>
-                            <a
-                              href={m.evidenceLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-[11px] text-blue-600 hover:text-blue-700 hover:underline flex items-center gap-0.5 font-medium"
-                            >
-                              View file <ExternalLink className="w-2.5 h-2.5" />
-                            </a>
+                milestones.map((m) => {
+                  const mTone = statusTone(m.status);
+                  return (
+                    <div
+                      key={m.id}
+                      className="space-y-4 rounded-2xl border border-[#EEF0F3] bg-white p-4 transition-colors hover:border-[#E4E7EC]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <h4 className="text-sm font-semibold leading-snug text-[#101828]">{m.title}</h4>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums text-[#667085]">
+                            <span>Target: {m.targetDate}</span>
+                            {m.revisedDate && <span className="font-semibold text-[var(--tint-amber-fg)]">Revised: {m.revisedDate}</span>}
                           </div>
-                        ) : (
-                          <span className="text-[11px] text-zinc-400 italic">No evidence file attached yet</span>
-                        )}
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1.5">
+                          <TonePill tone={mTone} dot className="text-[11px]">
+                            {MILESTONE_STATUS_LABEL[m.status] ?? m.status}
+                          </TonePill>
+                          <TonePill tone="neutral" className="text-[11px]">
+                            {m.category}
+                          </TonePill>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-2">
-                        <label className="cursor-pointer">
-                          <input
-                            type="file"
-                            className="hidden"
-                            disabled={uploadingEvidenceId === m.id}
-                            accept=".pdf,.png,.jpg,.jpeg,.xlsx,.doc,.docx"
-                            onChange={(e) => handleEvidenceUpload(m, e)}
+                      {/* Progress slider / % indicator */}
+                      <div className="space-y-1.5">
+                        <div className="flex justify-between text-xs tabular-nums text-[#667085]">
+                          <span>Progress</span>
+                          <span className={cn('font-semibold', mTone === 'neutral' ? 'text-[#344054]' : TONES[mTone].text)}>{m.percentComplete}%</span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
+                          <div
+                            className={cn('h-full rounded-full transition-all duration-300', mTone === 'neutral' ? 'bg-[#98A2B3]' : TONES[mTone].grad)}
+                            style={{ width: `${m.percentComplete}%` }}
                           />
-                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-700 hover:text-zinc-900 bg-zinc-100 hover:bg-zinc-200 px-2.5 py-1 rounded-md border border-zinc-200 transition-colors">
-                            <Paperclip className="w-3 h-3" />
-                            {uploadingEvidenceId === m.id ? 'Uploading...' : m.evidenceLink ? 'Replace File' : 'Upload Evidence'}
-                          </span>
-                        </label>
+                        </div>
+                      </div>
+
+                      {/* Status & % Controls */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label className={cn(FIELD_LABEL, 'mb-1.5 block')}>Status</Label>
+                          <Select
+                            value={m.status}
+                            onValueChange={(val) => handleMilestoneStatusChange(m, val as MilestoneStatus)}
+                          >
+                            <SelectTrigger className="w-full rounded-xl border-[#D0D5DD] text-sm data-[size=default]:h-10">
+                              <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="NOT_STARTED">Not Started</SelectItem>
+                              <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                              <SelectItem value="DELAYED">Delayed</SelectItem>
+                              <SelectItem value="AT_RISK">At Risk</SelectItem>
+                              <SelectItem value="COMPLETED">Completed</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <Label className={cn(FIELD_LABEL, 'mb-1.5 block')}>Completion %</Label>
+                          <div className="flex items-center gap-1.5">
+                            <Input
+                              type="number"
+                              min={0}
+                              max={100}
+                              className={FIELD}
+                              value={m.percentComplete}
+                              onChange={(e) => handleMilestonePercentChange(m, Number(e.target.value))}
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Delay reason if delayed or at risk */}
+                      {['DELAYED', 'AT_RISK'].includes(m.status) && (
+                        <div className="space-y-1.5 rounded-xl bg-[var(--tint-amber-bg)] p-3 ring-1 ring-inset ring-[var(--tint-amber-ring)]">
+                          <Label className="text-xs font-semibold text-[var(--tint-amber-fg)]">Reason for Delay / Roadblocks</Label>
+                          <Input
+                            placeholder="Explain challenges or delays for your incubator mentor..."
+                            className={cn(FIELD, 'border-[var(--tint-amber-ring)] focus-visible:border-[#D97706]')}
+                            defaultValue={m.delayReason || ''}
+                            onBlur={(e) => handleMilestoneDelayReasonBlur(m, e.target.value)}
+                          />
+                        </div>
+                      )}
+
+                      {/* Evidence Attachment Section */}
+                      <div className="flex flex-col justify-between gap-2 border-t border-[#F0F2F5] pt-3 text-xs sm:flex-row sm:items-center">
+                        <div className="flex items-center gap-2">
+                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden />
+                          {m.evidenceLink ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <TonePill tone="emerald" className="text-[11px]">
+                                <FileCheck className="h-3 w-3" aria-hidden />
+                                Evidence Attached
+                              </TonePill>
+                              <a
+                                href={m.evidenceLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-0.5 rounded text-[11px] font-semibold text-[var(--tint-ocean-fg)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
+                              >
+                                View file <ExternalLink className="h-2.5 w-2.5" aria-hidden />
+                              </a>
+                            </div>
+                          ) : (
+                            <span className="text-[11px] italic text-[#98A2B3]">No evidence file attached yet</span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <label className="cursor-pointer">
+                            <input
+                              type="file"
+                              className="peer sr-only"
+                              disabled={uploadingEvidenceId === m.id}
+                              accept=".pdf,.png,.jpg,.jpeg,.xlsx,.doc,.docx"
+                              onChange={(e) => handleEvidenceUpload(m, e)}
+                            />
+                            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-white px-3 text-[11px] font-semibold text-[#344054] transition-colors hover:border-[#D0D5DD] hover:bg-[#F9FAFB] hover:text-[#101828] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--tint-ocean-ring)]">
+                              <Paperclip className="h-3 w-3" aria-hidden />
+                              {uploadingEvidenceId === m.id ? 'Uploading...' : m.evidenceLink ? 'Replace File' : 'Upload Evidence'}
+                            </span>
+                          </label>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </CardContent>
           </Card>
@@ -872,3 +815,14 @@ export function FounderPortalClient({
     </div>
   );
 }
+
+const FIELD_LABEL = 'text-[13px] font-medium text-[#344054]';
+const FIELD = 'h-10 rounded-xl border-[#D0D5DD] text-sm tabular-nums';
+
+const MILESTONE_STATUS_LABEL: Record<string, string> = {
+  NOT_STARTED: 'Not Started',
+  IN_PROGRESS: 'In Progress',
+  DELAYED: 'Delayed',
+  AT_RISK: 'At Risk',
+  COMPLETED: 'Completed',
+};

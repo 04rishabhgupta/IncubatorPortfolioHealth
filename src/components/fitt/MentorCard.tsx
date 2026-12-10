@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { FittSupportTask, Mentor } from '@/types';
 import styles from './fitt.module.css';
 import { cx, initials } from './helpers';
+import { ToneAvatar } from '@/lib/tones';
 
 const FIT_LABEL: Record<string, string> = { h: 'Strong fit', m: 'Partial fit', l: 'Weak fit' };
 const FIT_CLASS: Record<string, string> = { h: styles.fitH, m: styles.fitM, l: styles.fitL };
@@ -67,7 +68,7 @@ export function MentorCard({
 
   return (
     <div className={cx(styles.mc, best && !full && styles.mcBest)}>
-      <span className={styles.av} style={{ width: 38, height: 38, fontSize: 13 }}>{initials(mentor.name)}</span>
+      <ToneAvatar name={mentor.name} initials={initials(mentor.name)} size="md" />
       <div className={styles.mi}>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <b>{mentor.name}</b>
@@ -81,7 +82,7 @@ export function MentorCard({
 
         {formOpen && (
           <div className={cx(styles.confirm, styles.shareOn)} style={{ display: 'block' }}>
-            <div style={{ fontSize: 13, fontWeight: 600 }}>Request {mentor.name}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#101828' }}>Request {mentor.name}</div>
             {fixedTaskN ? (
               <div className={styles.note}>For #{fixedTaskN} {fixedTaskTitle}</div>
             ) : (

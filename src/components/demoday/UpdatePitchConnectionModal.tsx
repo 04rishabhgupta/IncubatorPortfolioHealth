@@ -2,11 +2,11 @@
 
 import { useState, useEffect } from 'react';
 import { useStore } from '@/store';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
 import { PitchConnection, PitchConnectionStatus } from '@/types';
-import { X, CheckCircle, Star } from 'lucide-react';
+import { CheckCircle, Star, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface UpdatePitchConnectionModalProps {
@@ -87,129 +87,131 @@ export function UpdatePitchConnectionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-4.5 bg-md-primary text-white flex items-center justify-between shrink-0">
-          <div>
-            <h2 className="text-base font-bold">Update Pitch Progress</h2>
-            <p className="text-xs text-white/80">
-              {startup?.name || 'Startup'} ↔ {investor?.firm || 'Investor'} ({round})
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+    <div className={modalStyles.overlay}>
+      <div role="dialog" aria-modal="true" aria-labelledby="up-title" className={cn(modalStyles.panel, 'max-w-lg')}>
+        <ModalHeader
+          icon={TrendingUp}
+          tone="ocean"
+          title={<span id="up-title">Update Pitch Progress</span>}
+          subtitle={`${startup?.name || 'Startup'} ↔ ${investor?.firm || 'Investor'} (${round})`}
+          onClose={onClose}
+        />
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
-          {/* Status Select */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">Pipeline Stage *</Label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as PitchConnectionStatus)}
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 font-medium"
-            >
-              {STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label} — {opt.desc}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Investor Interest Rating */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">Investor Interest Rating</Label>
-            <div className="flex items-center gap-1.5 pt-0.5">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  type="button"
-                  key={star}
-                  onClick={() => setRating(star === rating ? 0 : star)}
-                  className="p-1 text-amber-400 hover:scale-110 transition-transform"
-                >
-                  <Star
-                    className={`h-5 w-5 ${
-                      star <= rating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'
-                    }`}
-                  />
-                </button>
-              ))}
-              <span className="text-xs text-gray-500 ml-2">
-                {rating === 0
-                  ? 'Unrated'
-                  : rating === 5
-                  ? 'Very High Interest'
-                  : rating === 4
-                  ? 'High Interest'
-                  : rating === 3
-                  ? 'Moderate Interest'
-                  : 'Low Interest'}
-              </span>
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className={cn(modalStyles.body, 'space-y-4')}>
+            {/* Status Select */}
+            <div>
+              <label htmlFor="up-stage" className={modalStyles.label}>
+                Pipeline Stage *
+              </label>
+              <select
+                id="up-stage"
+                value={status}
+                onChange={(e) => setStatus(e.target.value as PitchConnectionStatus)}
+                className={cn(modalStyles.field, 'font-medium')}
+              >
+                {STATUS_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label} — {opt.desc}
+                  </option>
+                ))}
+              </select>
             </div>
-          </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700">Target Round</Label>
-              <Input
-                value={round}
-                onChange={(e) => setRound(e.target.value)}
-                placeholder="Seed"
-                className="text-sm"
+            {/* Investor Interest Rating */}
+            <div>
+              <p className={modalStyles.label}>Investor Interest Rating</p>
+              <div className="flex items-center gap-1 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] px-2 py-1.5">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    type="button"
+                    key={star}
+                    aria-label={`${star} star${star > 1 ? 's' : ''}`}
+                    aria-pressed={star <= rating}
+                    onClick={() => setRating(star === rating ? 0 : star)}
+                    className="rounded-lg p-1 transition-transform hover:scale-110"
+                  >
+                    <Star className={cn('h-5 w-5', star <= rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#D0D5DD]')} />
+                  </button>
+                ))}
+                <span className="ml-2 text-xs font-medium text-[#667085]">
+                  {rating === 0
+                    ? 'Unrated'
+                    : rating === 5
+                    ? 'Very High Interest'
+                    : rating === 4
+                    ? 'High Interest'
+                    : rating === 3
+                    ? 'Moderate Interest'
+                    : 'Low Interest'}
+                </span>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="up-round" className={modalStyles.label}>
+                  Target Round
+                </label>
+                <input
+                  id="up-round"
+                  value={round}
+                  onChange={(e) => setRound(e.target.value)}
+                  placeholder="Seed"
+                  className={modalStyles.field}
+                />
+              </div>
+              <div>
+                <label htmlFor="up-ask" className={modalStyles.label}>
+                  Ask Amount
+                </label>
+                <input
+                  id="up-ask"
+                  value={askAmount}
+                  onChange={(e) => setAskAmount(e.target.value)}
+                  placeholder="₹2.5 Cr"
+                  className={modalStyles.field}
+                />
+              </div>
+            </div>
+
+            {/* Next Action */}
+            <div>
+              <label htmlFor="up-next" className={modalStyles.label}>
+                Next Action Item
+              </label>
+              <input
+                id="up-next"
+                value={nextAction}
+                onChange={(e) => setNextAction(e.target.value)}
+                placeholder="e.g. Schedule tech deep-dive call with CTO next Tuesday"
+                className={modalStyles.field}
               />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700">Ask Amount</Label>
-              <Input
-                value={askAmount}
-                onChange={(e) => setAskAmount(e.target.value)}
-                placeholder="₹2.5 Cr"
-                className="text-sm"
+
+            {/* Notes */}
+            <div>
+              <label htmlFor="up-notes" className={modalStyles.label}>
+                Feedback &amp; Meeting Notes
+              </label>
+              <textarea
+                id="up-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                placeholder="Partner comments, valuation expectations, due diligence questions..."
+                className={cn(modalStyles.textarea, 'resize-none')}
               />
             </div>
-          </div>
-
-          {/* Next Action */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">Next Action Item</Label>
-            <Input
-              value={nextAction}
-              onChange={(e) => setNextAction(e.target.value)}
-              placeholder="e.g. Schedule tech deep-dive call with CTO next Tuesday"
-              className="text-sm"
-            />
-          </div>
-
-          {/* Notes */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">Feedback & Meeting Notes</Label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-              placeholder="Partner comments, valuation expectations, due diligence questions..."
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 resize-none text-gray-900"
-            />
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+          <div className={modalStyles.footer}>
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={submitting}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-1.5"
-            >
-              <CheckCircle className="h-4 w-4" />
+            <Button type="submit" disabled={submitting}>
+              <CheckCircle />
               {submitting ? 'Updating...' : 'Save Updates'}
             </Button>
           </div>

@@ -159,7 +159,7 @@ export function StatCard({
               <Icon className="h-[18px] w-[18px]" />
             </span>
           )}
-          <span className={cn('truncate font-medium', filled ? 'text-white/90' : 'text-[#475467]')}>{title}</span>
+          <span className={cn('line-clamp-2 font-medium leading-snug', filled ? 'text-white/90' : 'text-[#475467]')}>{title}</span>
         </p>
         {deltaText && diff !== 0 ? (
           <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', deltaClass)} title="vs last month">

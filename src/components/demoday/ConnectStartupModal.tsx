@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { useStore } from '@/store';
 import { scopeStartups } from '@/lib/rbac';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
 import { PitchConnectionStatus } from '@/types';
-import { X, Send, Presentation, Building2, User, Link as LinkIcon, DollarSign } from 'lucide-react';
+import { Send, Presentation, Building2, User, Link as LinkIcon, DollarSign } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ConnectStartupModalProps {
@@ -100,180 +100,170 @@ export function ConnectStartupModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-4.5 bg-md-primary text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl backdrop-blur-xs">
-              <Presentation className="h-5 w-5 text-white" />
-            </div>
+    <div className={modalStyles.overlay}>
+      <div role="dialog" aria-modal="true" aria-labelledby="cs-title" className={cn(modalStyles.panel, 'max-w-xl')}>
+        <ModalHeader
+          icon={Presentation}
+          tone="amber"
+          title={<span id="cs-title">Connect Startup to Investor / VC</span>}
+          subtitle="Facilitate demo day pitch introduction or direct syndicate connection"
+          onClose={onClose}
+        />
+
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className={cn(modalStyles.body, 'space-y-4')}>
+            {/* Startup Selector */}
             <div>
-              <h2 className="text-base font-bold">Connect Startup to Investor / VC</h2>
-              <p className="text-xs text-white/80">
-                Facilitate demo day pitch introduction or direct syndicate connection
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4.5 overflow-y-auto flex-1">
-          {/* Startup Selector */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-              <Building2 className="h-3.5 w-3.5 text-blue-600" />
-              Startup to Pitch
-            </Label>
-            {accessibleStartups.length === 0 ? (
-              <p className="text-xs text-amber-600 bg-amber-50 p-2.5 rounded-lg border border-amber-200">
-                No active startups available in your scope.
-              </p>
-            ) : (
-              <select
-                value={startupId}
-                onChange={(e) => setStartupId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 font-medium"
-                required
-              >
-                <option value="">Select a Startup...</option>
-                {accessibleStartups.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.name} ({s.sector.replace('_', ' ')}) - {s.stage.replace('_', ' ')}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          {/* Investor Selector */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5 text-indigo-600" />
-              Target Investor / VC Firm
-            </Label>
-            {investors.length === 0 ? (
-              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900 space-y-1">
-                <p className="font-semibold">No Investors in Directory yet</p>
-                <p className="text-blue-700">
-                  You can register investors in the Investor Directory tab or add one now.
+              <label htmlFor="cs-startup" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                <Building2 className="h-3.5 w-3.5 text-[var(--tint-ocean-fg)]" aria-hidden />
+                Startup to Pitch
+              </label>
+              {accessibleStartups.length === 0 ? (
+                <p className="rounded-xl border border-[var(--tint-amber-ring)] bg-[var(--tint-amber-bg)] p-3 text-xs text-[var(--tint-amber-fg)]">
+                  No active startups available in your scope.
                 </p>
+              ) : (
+                <select
+                  id="cs-startup"
+                  value={startupId}
+                  onChange={(e) => setStartupId(e.target.value)}
+                  className={cn(modalStyles.field, 'font-medium')}
+                  required
+                >
+                  <option value="">Select a Startup...</option>
+                  {accessibleStartups.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.sector.replace('_', ' ')}) - {s.stage.replace('_', ' ')}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {/* Investor Selector */}
+            <div>
+              <label htmlFor="cs-investor" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                <User className="h-3.5 w-3.5 text-[var(--tint-violet-fg)]" aria-hidden />
+                Target Investor / VC Firm
+              </label>
+              {investors.length === 0 ? (
+                <div className="space-y-1 rounded-xl border border-[var(--tint-ocean-ring)] bg-[var(--tint-ocean-bg)] p-3 text-xs text-[var(--tint-ocean-fg)]">
+                  <p className="font-semibold">No Investors in Directory yet</p>
+                  <p>You can register investors in the Investor Directory tab or add one now.</p>
+                </div>
+              ) : (
+                <select
+                  id="cs-investor"
+                  value={investorId}
+                  onChange={(e) => setInvestorId(e.target.value)}
+                  className={cn(modalStyles.field, 'font-medium')}
+                  required
+                >
+                  <option value="">Select an Investor / Fund...</option>
+                  {investors.map((inv) => (
+                    <option key={inv.id} value={inv.id}>
+                      {inv.firm} - {inv.name} ({inv.type.replace('_', ' ')}) • {inv.ticketSize}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+
+            {/* Optional Demo Day Event */}
+            {demoDays.length > 0 && (
+              <div>
+                <label htmlFor="cs-demoday" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                  <Presentation className="h-3.5 w-3.5 text-[var(--tint-amber-fg)]" aria-hidden />
+                  Associate with Demo Day (Optional)
+                </label>
+                <select
+                  id="cs-demoday"
+                  value={demoDayId}
+                  onChange={(e) => setDemoDayId(e.target.value)}
+                  className={modalStyles.field}
+                >
+                  <option value="">Direct Introduction (Not linked to event)</option>
+                  {demoDays.map((dd) => (
+                    <option key={dd.id} value={dd.id}>
+                      {dd.title} ({dd.date} - {dd.cohort})
+                    </option>
+                  ))}
+                </select>
               </div>
-            ) : (
-              <select
-                value={investorId}
-                onChange={(e) => setInvestorId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 font-medium"
-                required
-              >
-                <option value="">Select an Investor / Fund...</option>
-                {investors.map((inv) => (
-                  <option key={inv.id} value={inv.id}>
-                    {inv.firm} - {inv.name} ({inv.type.replace('_', ' ')}) • {inv.ticketSize}
-                  </option>
-                ))}
-              </select>
             )}
-          </div>
 
-          {/* Optional Demo Day Event */}
-          {demoDays.length > 0 && (
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-                <Presentation className="h-3.5 w-3.5 text-violet-600" />
-                Associate with Demo Day (Optional)
-              </Label>
-              <select
-                value={demoDayId}
-                onChange={(e) => setDemoDayId(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Direct Introduction (Not linked to event)</option>
-                {demoDays.map((dd) => (
-                  <option key={dd.id} value={dd.id}>
-                    {dd.title} ({dd.date} - {dd.cohort})
-                  </option>
-                ))}
-              </select>
+            {/* Round & Ask Amount */}
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label htmlFor="cs-round" className={modalStyles.label}>
+                  Target Round
+                </label>
+                <select id="cs-round" value={round} onChange={(e) => setRound(e.target.value)} className={modalStyles.field}>
+                  {ROUNDS.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="cs-ask" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                  <DollarSign className="h-3.5 w-3.5 text-[var(--tint-emerald-fg)]" aria-hidden />
+                  Ask Amount
+                </label>
+                <input
+                  id="cs-ask"
+                  value={askAmount}
+                  onChange={(e) => setAskAmount(e.target.value)}
+                  placeholder="e.g. ₹2.5 Cr"
+                  className={cn(modalStyles.field, 'font-medium')}
+                  required
+                />
+              </div>
             </div>
-          )}
 
-          {/* Round & Ask Amount */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700">Target Round</Label>
-              <select
-                value={round}
-                onChange={(e) => setRound(e.target.value)}
-                className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-              >
-                {ROUNDS.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
+            {/* Pitch Deck URL */}
+            <div>
+              <label htmlFor="cs-deck" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                <LinkIcon className="h-3.5 w-3.5 text-[#667085]" aria-hidden />
+                Pitch Deck or Data Room Link (Optional)
+              </label>
+              <input
+                id="cs-deck"
+                value={pitchDeckUrl}
+                onChange={(e) => setPitchDeckUrl(e.target.value)}
+                placeholder="https://docsend.com/... or Google Drive URL"
+                className={modalStyles.field}
+              />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-                <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
-                Ask Amount
-              </Label>
-              <Input
-                value={askAmount}
-                onChange={(e) => setAskAmount(e.target.value)}
-                placeholder="e.g. ₹2.5 Cr"
-                className="text-sm font-medium"
-                required
+
+            {/* Notes / Context */}
+            <div>
+              <label htmlFor="cs-notes" className={modalStyles.label}>
+                Introduction Context &amp; Highlights
+              </label>
+              <textarea
+                id="cs-notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                placeholder="Thesis alignment, key metrics, IP highlights, or reasons why this startup is a strong fit for this VC..."
+                className={cn(modalStyles.textarea, 'resize-none')}
               />
             </div>
           </div>
 
-          {/* Pitch Deck URL */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1.5">
-              <LinkIcon className="h-3.5 w-3.5 text-gray-500" />
-              Pitch Deck or Data Room Link (Optional)
-            </Label>
-            <Input
-              value={pitchDeckUrl}
-              onChange={(e) => setPitchDeckUrl(e.target.value)}
-              placeholder="https://docsend.com/... or Google Drive URL"
-              className="text-sm"
-            />
-          </div>
-
-          {/* Notes / Context */}
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">
-              Introduction Context & Highlights
-            </Label>
-            <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              rows={3}
-              placeholder="Thesis alignment, key metrics, IP highlights, or reasons why this startup is a strong fit for this VC..."
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 resize-none text-gray-900"
-            />
-          </div>
-
           {/* Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+          <div className={modalStyles.footer}>
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
             <Button
               type="submit"
+              variant="amber"
               disabled={submitting || accessibleStartups.length === 0 || investors.length === 0}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold flex items-center gap-2"
             >
-              <Send className="h-4 w-4" />
+              <Send />
               {submitting ? 'Connecting...' : 'Create Pitch Connection'}
             </Button>
           </div>

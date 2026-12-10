@@ -3,12 +3,16 @@
 import { useState } from 'react';
 import { useStore } from '@/store';
 import { scopeStartups } from '@/lib/rbac';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
 import { DemoDayEvent } from '@/types';
-import { X, Calendar, Presentation, MapPin, Clock, Building2, Users } from 'lucide-react';
+import { Calendar, Presentation, MapPin, Clock, Building2, Users } from 'lucide-react';
 import { toast } from 'sonner';
+
+const pickList = 'max-h-40 space-y-0.5 overflow-y-auto rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-1.5';
+const pickRow =
+  'flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors hover:bg-white has-[:checked]:bg-white has-[:checked]:shadow-[0_1px_2px_rgb(16_24_40/0.06)]';
 
 interface ScheduleDemoDayModalProps {
   isOpen: boolean;
@@ -97,195 +101,181 @@ export function ScheduleDemoDayModal({ isOpen, onClose }: ScheduleDemoDayModalPr
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-4.5 bg-violet-600 text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-xl backdrop-blur-xs">
-              <Presentation className="h-5 w-5 text-white" />
-            </div>
+    <div className={modalStyles.overlay}>
+      <div role="dialog" aria-modal="true" aria-labelledby="sd-title" className={cn(modalStyles.panel, 'max-w-2xl')}>
+        <ModalHeader
+          icon={Presentation}
+          tone="amber"
+          title={<span id="sd-title">Schedule Demo Day &amp; Pitch Event</span>}
+          subtitle="Organize an investor showcase event with startup pitches and VC speed-networking"
+          onClose={onClose}
+        />
+
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className={cn(modalStyles.body, 'space-y-4')}>
             <div>
-              <h2 className="text-base font-bold">Schedule Demo Day & Pitch Event</h2>
-              <p className="text-xs text-white/80">
-                Organize an investor showcase event with startup pitches and VC speed-networking
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">Demo Day Event Title *</Label>
-            <Input
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. FITT DeepTech & AI Demo Day 2026"
-              className="text-sm font-medium"
-              required
-            />
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-                <Calendar className="h-3.5 w-3.5 text-violet-600" />
-                Event Date *
-              </Label>
-              <Input
-                type="date"
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                className="text-sm"
+              <label htmlFor="sd-event-title" className={modalStyles.label}>
+                Demo Day Event Title *
+              </label>
+              <input
+                id="sd-event-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. FITT DeepTech & AI Demo Day 2026"
+                className={cn(modalStyles.field, 'font-medium')}
                 required
               />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-violet-600" />
-                Event Time
-              </Label>
-              <Input
-                value={time}
-                onChange={(e) => setTime(e.target.value)}
-                placeholder="10:00 AM - 1:00 PM IST"
-                className="text-sm"
-              />
-            </div>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-violet-600" />
-                Venue / Platform
-              </Label>
-              <Input
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="IIT Delhi / Virtual Broadcast"
-                className="text-sm"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-gray-700">Cohort / Batch</Label>
-              <Input
-                value={cohort}
-                onChange={(e) => setCohort(e.target.value)}
-                placeholder="Cohort 8 - Autumn 2026"
-                className="text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-gray-700">Agenda & Description</Label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              rows={2}
-              className="w-full px-3 py-2 text-sm bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 resize-none text-gray-900"
-            />
-          </div>
-
-          {/* Startups selection */}
-          <div className="space-y-2 pt-1">
-            <Label className="text-xs font-semibold text-gray-700 flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5 text-blue-600" />
-                Pitching Startups ({selectedStartupIds.length} selected)
-              </span>
-              <span className="text-[11px] text-gray-500 font-normal">
-                Click to include in lineup
-              </span>
-            </Label>
-            {accessibleStartups.length === 0 ? (
-              <p className="text-xs text-gray-500">No startups in scope.</p>
-            ) : (
-              <div className="max-h-36 overflow-y-auto border border-gray-200 rounded-lg p-2 space-y-1 bg-gray-50/50">
-                {accessibleStartups.map((s) => {
-                  const checked = selectedStartupIds.includes(s.id);
-                  return (
-                    <label
-                      key={s.id}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-white text-xs cursor-pointer select-none"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleStartup(s.id)}
-                        className="rounded-xs text-violet-600 focus:ring-violet-500"
-                      />
-                      <span className="font-medium text-gray-800">{s.name}</span>
-                      <span className="text-[10px] text-gray-500">
-                        • {s.sector.replace('_', ' ')} • {s.stage.replace('_', ' ')}
-                      </span>
-                    </label>
-                  );
-                })}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="sd-date" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                  <Calendar className="h-3.5 w-3.5 text-[var(--tint-amber-fg)]" aria-hidden />
+                  Event Date *
+                </label>
+                <input
+                  id="sd-date"
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  className={modalStyles.field}
+                  required
+                />
               </div>
-            )}
-          </div>
-
-          {/* Investors selection */}
-          <div className="space-y-2 pt-1">
-            <Label className="text-xs font-semibold text-gray-700 flex items-center justify-between">
-              <span className="flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-indigo-600" />
-                Invited Investors / VCs ({selectedInvestorIds.length} selected)
-              </span>
-              <span className="text-[11px] text-gray-500 font-normal">
-                Click to invite
-              </span>
-            </Label>
-            {investors.length === 0 ? (
-              <p className="text-xs text-amber-700 bg-amber-50 p-2 rounded-lg border border-amber-200">
-                No investors in directory yet. You can invite investors later after scheduling.
-              </p>
-            ) : (
-              <div className="max-h-36 overflow-y-auto border border-gray-200 rounded-lg p-2 space-y-1 bg-gray-50/50">
-                {investors.map((inv) => {
-                  const checked = selectedInvestorIds.includes(inv.id);
-                  return (
-                    <label
-                      key={inv.id}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-white text-xs cursor-pointer select-none"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleInvestor(inv.id)}
-                        className="rounded-xs text-violet-600 focus:ring-violet-500"
-                      />
-                      <span className="font-medium text-gray-800">{inv.firm}</span>
-                      <span className="text-[10px] text-gray-500">
-                        ({inv.name} • {inv.ticketSize})
-                      </span>
-                    </label>
-                  );
-                })}
+              <div>
+                <label htmlFor="sd-time" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                  <Clock className="h-3.5 w-3.5 text-[var(--tint-amber-fg)]" aria-hidden />
+                  Event Time
+                </label>
+                <input
+                  id="sd-time"
+                  value={time}
+                  onChange={(e) => setTime(e.target.value)}
+                  placeholder="10:00 AM - 1:00 PM IST"
+                  className={modalStyles.field}
+                />
               </div>
-            )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="sd-venue" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
+                  <MapPin className="h-3.5 w-3.5 text-[var(--tint-amber-fg)]" aria-hidden />
+                  Venue / Platform
+                </label>
+                <input
+                  id="sd-venue"
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="IIT Delhi / Virtual Broadcast"
+                  className={modalStyles.field}
+                />
+              </div>
+              <div>
+                <label htmlFor="sd-cohort" className={modalStyles.label}>
+                  Cohort / Batch
+                </label>
+                <input
+                  id="sd-cohort"
+                  value={cohort}
+                  onChange={(e) => setCohort(e.target.value)}
+                  placeholder="Cohort 8 - Autumn 2026"
+                  className={modalStyles.field}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="sd-description" className={modalStyles.label}>
+                Agenda &amp; Description
+              </label>
+              <textarea
+                id="sd-description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={2}
+                className={cn(modalStyles.textarea, 'resize-none')}
+              />
+            </div>
+
+            {/* Startups selection */}
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#344054]">
+                  <Building2 className="h-3.5 w-3.5 text-[var(--tint-ocean-fg)]" aria-hidden />
+                  Pitching Startups ({selectedStartupIds.length} selected)
+                </span>
+                <span className="text-[11px] text-[#98A2B3]">Click to include in lineup</span>
+              </div>
+              {accessibleStartups.length === 0 ? (
+                <p className="text-xs text-[#667085]">No startups in scope.</p>
+              ) : (
+                <div className={pickList}>
+                  {accessibleStartups.map((s) => {
+                    const checked = selectedStartupIds.includes(s.id);
+                    return (
+                      <label key={s.id} className={pickRow}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleStartup(s.id)}
+                          className="h-4 w-4 shrink-0 rounded accent-[#D97706]"
+                        />
+                        <span className="font-medium text-[#101828]">{s.name}</span>
+                        <span className="truncate text-xs text-[#667085]">
+                          • {s.sector.replace('_', ' ')} • {s.stage.replace('_', ' ')}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Investors selection */}
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-3">
+                <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#344054]">
+                  <Users className="h-3.5 w-3.5 text-[var(--tint-violet-fg)]" aria-hidden />
+                  Invited Investors / VCs ({selectedInvestorIds.length} selected)
+                </span>
+                <span className="text-[11px] text-[#98A2B3]">Click to invite</span>
+              </div>
+              {investors.length === 0 ? (
+                <p className="rounded-xl border border-[var(--tint-amber-ring)] bg-[var(--tint-amber-bg)] p-3 text-xs text-[var(--tint-amber-fg)]">
+                  No investors in directory yet. You can invite investors later after scheduling.
+                </p>
+              ) : (
+                <div className={pickList}>
+                  {investors.map((inv) => {
+                    const checked = selectedInvestorIds.includes(inv.id);
+                    return (
+                      <label key={inv.id} className={pickRow}>
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleInvestor(inv.id)}
+                          className="h-4 w-4 shrink-0 rounded accent-[#D97706]"
+                        />
+                        <span className="font-medium text-[#101828]">{inv.firm}</span>
+                        <span className="truncate text-xs text-[#667085]">
+                          ({inv.name} • {inv.ticketSize})
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
           </div>
 
           {/* Footer Buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+          <div className={modalStyles.footer}>
             <Button type="button" variant="outline" onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              disabled={submitting || !title.trim()}
-              className="bg-violet-600 hover:bg-violet-700 text-white font-semibold flex items-center gap-1.5"
-            >
-              <Presentation className="h-4 w-4" />
+            <Button type="submit" variant="amber" disabled={submitting || !title.trim()}>
+              <Presentation />
               {submitting ? 'Scheduling...' : 'Schedule Event'}
             </Button>
           </div>

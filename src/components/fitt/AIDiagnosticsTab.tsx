@@ -9,7 +9,10 @@ import { cx } from './helpers';
 import { computeInvestibilityScore, generateAIAnalysis, detectRedFlags } from '@/lib/aiAnalysis';
 import { uploadAuditExcelAction } from '@/app/actions/storage';
 import { recomputeStartupAiAnalysisAction } from '@/app/actions/aiAnalysis';
-import { Sparkles, ShieldAlert, AlertTriangle, CheckCircle, Award, FileSpreadsheet, Upload, Download, RefreshCw, Cpu } from 'lucide-react';
+import { Sparkles, ShieldAlert, AlertTriangle, CheckCircle, Award, FileSpreadsheet, FileText, ListChecks, Upload, Download, RefreshCw, Cpu } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ToneIcon } from '@/lib/tones';
+import { SectionTitle } from './SectionTitle';
 import { toast } from 'sonner';
 
 export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metrics?: MonthlyMetrics[] }) {
@@ -106,33 +109,28 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
     }
   };
 
+  const subScores: [string, number, number][] = [
+    ['Team', b.teamScore, 20],
+    ['Market', b.marketScore, 25],
+    ['Technology & IP', b.technologyScore, 20],
+    ['Traction', b.tractionScore, 15],
+  ];
+
   return (
     <section className={styles.panel}>
       {/* Live Excel Sync & Recalculation Bar */}
-      <div
-        className={styles.card}
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px',
-          padding: '14px 20px',
-          marginBottom: '16px',
-          borderLeft: '4px solid var(--brand)',
-        }}
-      >
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <FileSpreadsheet style={{ width: '18px', height: '18px', color: 'var(--brand)' }} />
-            <b style={{ fontSize: '13px', color: 'var(--brand)' }}>Live Excel Sync & AI Diagnostic Recalculation</b>
+      <div className={cx(styles.card, 'flex flex-wrap items-center justify-between gap-4')}>
+        <div className="flex min-w-0 flex-1 basis-[320px] items-center gap-3">
+          <ToneIcon tone="violet" icon={FileSpreadsheet} gradient size="sm" />
+          <div className="min-w-0">
+            <b className="block font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">Live Excel Sync & AI Diagnostic Recalculation</b>
+            <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#667085]">
+              Upload or update any parameter sheet (.xlsx) to automatically refresh investibility scores, red flags, and metrics in real-time.
+            </p>
           </div>
-          <p style={{ fontSize: '12px', color: 'var(--text-2)', marginTop: '2px', marginBottom: 0 }}>
-            Upload or update any parameter sheet (.xlsx) to automatically refresh investibility scores, red flags, and metrics in real-time.
-          </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+        <div className="flex flex-wrap items-center gap-2">
           <input
             ref={fileInputRef}
             type="file"
@@ -140,119 +138,60 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
             onChange={handleExcelUpload}
             style={{ display: 'none' }}
           />
-          <button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={syncing}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: 'var(--brand)',
-              color: '#fff',
-              border: 'none',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            {syncing ? <RefreshCw style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} /> : <Upload style={{ width: 14, height: 14 }} />}
+          <Button size="sm" variant="violet" onClick={() => fileInputRef.current?.click()} disabled={syncing}>
+            {syncing ? <RefreshCw className="animate-spin" /> : <Upload />}
             {syncing ? 'Re-analyzing Excel...' : 'Upload Updated Excel (.xlsx)'}
-          </button>
-          <button
-            onClick={handleExportExcel}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: '#fff',
-              color: 'var(--brand)',
-              border: '1px solid var(--border)',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <Download style={{ width: 14, height: 14 }} />
+          </Button>
+          <Button size="sm" variant="outline" onClick={handleExportExcel}>
+            <Download />
             Export Current Sheet
-          </button>
-          <button
-            onClick={handleRecomputeAi}
-            disabled={recomputingAi}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              background: '#ebf1f8',
-              color: '#41484d',
-              border: '1px solid #c1c7ce',
-              padding: '7px 14px',
-              borderRadius: '8px',
-              fontSize: '12px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            {recomputingAi ? (
-              <RefreshCw style={{ width: 14, height: 14, animation: 'spin 1s linear infinite' }} />
-            ) : (
-              <Cpu style={{ width: 14, height: 14, color: '#2b6485' }} />
-            )}
+          </Button>
+          <Button size="sm" variant="outline" onClick={handleRecomputeAi} disabled={recomputingAi}>
+            {recomputingAi ? <RefreshCw className="animate-spin" /> : <Cpu className="text-[#7C3AED]" />}
             {recomputingAi ? 'Recomputing AI...' : 'Re-run Deep AI Diagnostics'}
-          </button>
+          </Button>
         </div>
       </div>
 
       {/* Top Investibility Hero */}
-      <div className={styles.card} style={{ background: 'linear-gradient(135deg, #163c6a 0%, #2b6485 100%)', color: '#fff', border: 'none', padding: '24px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Sparkles style={{ width: '20px', height: '20px', color: '#a7c8ff' }} />
-              <span style={{ textTransform: 'uppercase', letterSpacing: '.06em', fontSize: '11px', fontWeight: 700, color: '#d5e3ff' }}>
-                AI Investibility Evaluation
+      <div className="relative isolate overflow-hidden rounded-[var(--card-radius)] bg-[image:var(--grad-violet)] p-6 text-white shadow-[0_20px_40px_-24px_rgb(91_33_182/0.7)] sm:p-7">
+        <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/4 -z-10 h-64 w-64 rounded-full bg-[#0EA5E9]/25 blur-3xl" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 -z-10 opacity-25"
+          style={{
+            backgroundImage: 'radial-gradient(rgb(255 255 255 / 0.45) 1px, transparent 1px)',
+            backgroundSize: '16px 16px',
+            maskImage: 'linear-gradient(to left, black, transparent 65%)',
+            WebkitMaskImage: 'linear-gradient(to left, black, transparent 65%)',
+          }}
+        />
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="min-w-0 max-w-[640px] flex-1 basis-[300px]">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15 ring-1 ring-inset ring-white/25 backdrop-blur-sm">
+                <Sparkles className="h-4 w-4" aria-hidden />
               </span>
+              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85">AI Investibility Evaluation</span>
             </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginTop: '6px' }}>
-              <span style={{ fontSize: '42px', fontWeight: 500, lineHeight: 1 }}>{investibility.total}/100</span>
-              <span
-                style={{
-                  background: 'var(--strong)',
-                  color: '#fff',
-                  padding: '4px 10px',
-                  borderRadius: '20px',
-                  fontSize: '14px',
-                  fontWeight: 500,
-                }}
-              >
-                Grade {investibility.grade}
-              </span>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <span className="font-heading text-[2.75rem] font-semibold leading-none tracking-[-0.04em] tabular-nums">{investibility.total}/100</span>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold ring-1 ring-inset ring-white/30">Grade {investibility.grade}</span>
             </div>
-            <p style={{ marginTop: '10px', fontSize: '13px', color: 'rgba(255, 255, 255, .85)', maxWidth: '640px', lineHeight: 1.5 }}>
-              {investibility.recommendation}
-            </p>
+            <p className="mt-3 text-[13.5px] leading-relaxed text-white/85">{investibility.recommendation}</p>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', minWidth: '240px' }}>
-            <div style={{ background: 'rgba(255, 255, 255, .1)', padding: '8px 12px', borderRadius: '8px' }}>
-              <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, .7)', display: 'block' }}>Team</span>
-              <b style={{ fontSize: '16px' }}>{b.teamScore}/20</b>
-            </div>
-            <div style={{ background: 'rgba(255, 255, 255, .1)', padding: '8px 12px', borderRadius: '8px' }}>
-              <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, .7)', display: 'block' }}>Market</span>
-              <b style={{ fontSize: '16px' }}>{b.marketScore}/25</b>
-            </div>
-            <div style={{ background: 'rgba(255, 255, 255, .1)', padding: '8px 12px', borderRadius: '8px' }}>
-              <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, .7)', display: 'block' }}>Technology & IP</span>
-              <b style={{ fontSize: '16px' }}>{b.technologyScore}/20</b>
-            </div>
-            <div style={{ background: 'rgba(255, 255, 255, .1)', padding: '8px 12px', borderRadius: '8px' }}>
-              <span style={{ fontSize: '11px', color: 'rgba(255, 255, 255, .7)', display: 'block' }}>Traction</span>
-              <b style={{ fontSize: '16px' }}>{b.tractionScore}/15</b>
-            </div>
+          <div className="grid w-full grid-cols-2 gap-2.5 sm:w-auto sm:min-w-[300px]">
+            {subScores.map(([label, score, max]) => (
+              <div key={label} className="rounded-2xl bg-white/[0.12] px-3.5 py-3 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
+                <span className="block text-[11px] font-medium text-white/75">{label}</span>
+                <b className="font-heading text-lg font-semibold tabular-nums">{score}/{max}</b>
+                <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/20">
+                  <span className="block h-full rounded-full bg-white" style={{ width: `${Math.max(0, Math.min(100, (score / max) * 100))}%` }} />
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -260,34 +199,20 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
       {/* Grid: Red Flags vs Strengths */}
       <div className={cx(styles.grid, styles.g2)}>
         {/* Red flags */}
-        <div className={styles.card} style={{ borderLeft: '4px solid var(--weak)' }}>
-          <p className={styles.lbl} style={{ color: 'var(--weak)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <ShieldAlert style={{ width: '16px', height: '16px' }} />
-            Active AI Red Flags ({redFlags.length})
-          </p>
+        <div className={styles.card}>
+          <SectionTitle icon={ShieldAlert} tone="rose">Active AI Red Flags ({redFlags.length})</SectionTitle>
           {redFlags.length === 0 ? (
-            <div style={{ padding: '12px', background: 'var(--ok-bg)', borderRadius: '8px', color: 'var(--strong)', fontSize: '13px' }}>
+            <div className="rounded-xl bg-[var(--tint-emerald-bg)] px-3 py-2.5 text-[13px] text-[var(--tint-emerald-fg)] ring-1 ring-inset ring-[var(--tint-emerald-ring)]">
               No critical red flags currently flagged by the diagnostic system.
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+            <div className="flex flex-col gap-2">
               {redFlags.map((flag, idx) => (
                 <div
                   key={idx}
-                  style={{
-                    background: 'var(--danger-bg)',
-                    border: '1px solid #ffdad8',
-                    borderRadius: '8px',
-                    padding: '10px 12px',
-                    fontSize: '12px',
-                    color: 'var(--weak)',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '8px',
-                    lineHeight: 1.4,
-                  }}
+                  className="flex items-start gap-2.5 rounded-xl bg-[var(--tint-rose-bg)] px-3 py-2.5 text-[12.5px] leading-snug text-[var(--tint-rose-fg)] ring-1 ring-inset ring-[var(--tint-rose-ring)]"
                 >
-                  <AlertTriangle style={{ width: '14px', height: '14px', flexShrink: 0, marginTop: '2px' }} />
+                  <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
                   <span>{flag}</span>
                 </div>
               ))}
@@ -296,29 +221,15 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
         </div>
 
         {/* Strengths & Competitive Moats */}
-        <div className={styles.card} style={{ borderLeft: '4px solid var(--strong)' }}>
-          <p className={styles.lbl} style={{ color: 'var(--strong)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Award style={{ width: '16px', height: '16px' }} />
-            Core Strengths & Competitive Moats
-          </p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '10px' }}>
+        <div className={styles.card}>
+          <SectionTitle icon={Award} tone="emerald">Core Strengths & Competitive Moats</SectionTitle>
+          <div className="flex flex-col gap-2">
             {investibility.strengths.map((str, idx) => (
               <div
                 key={idx}
-                style={{
-                  background: 'var(--ok-bg)',
-                  border: '1px solid #a8eff2',
-                  borderRadius: '8px',
-                  padding: '10px 12px',
-                  fontSize: '12px',
-                  color: 'var(--strong)',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px',
-                  lineHeight: 1.4,
-                }}
+                className="flex items-start gap-2.5 rounded-xl bg-[var(--tint-emerald-bg)] px-3 py-2.5 text-[12.5px] leading-snug text-[var(--tint-emerald-fg)] ring-1 ring-inset ring-[var(--tint-emerald-ring)]"
               >
-                <CheckCircle style={{ width: '14px', height: '14px', flexShrink: 0, marginTop: '2px' }} />
+                <CheckCircle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span>{str}</span>
               </div>
             ))}
@@ -329,31 +240,19 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
       {/* Automated Thesis & Recommended Actions */}
       <div className={cx(styles.grid, styles.g2e)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Automated Investment Thesis</p>
-          <p style={{ fontSize: '13px', lineHeight: 1.6, color: 'var(--text)', marginTop: '8px' }}>
-            {aiAnalysis.thesis}
-          </p>
-          <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px solid var(--line)', fontSize: '12px', color: 'var(--text-2)' }}>
-            Last evaluated on: <b>{aiAnalysis.lastAnalyzed}</b> by Folio OS Deeptech Diagnostic Engine
+          <SectionTitle icon={FileText} tone="violet">Automated Investment Thesis</SectionTitle>
+          <p className="text-[13.5px] leading-relaxed text-[#344054]">{aiAnalysis.thesis}</p>
+          <div className="mt-4 border-t border-[#F0F2F5] pt-3 text-xs text-[#667085]">
+            Last evaluated on: <b className="font-semibold text-[#344054]">{aiAnalysis.lastAnalyzed}</b> by Folio OS Deeptech Diagnostic Engine
           </div>
         </div>
 
         <div className={styles.card}>
-          <p className={styles.lbl}>Recommended PM / Associate Action Plan</p>
-          <ul style={{ listStyle: 'none', padding: 0, margin: '8px 0 0 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <SectionTitle icon={ListChecks} tone="violet">Recommended PM / Associate Action Plan</SectionTitle>
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
             {aiAnalysis.actionItems.map((item, idx) => (
-              <li
-                key={idx}
-                style={{
-                  fontSize: '12px',
-                  color: 'var(--text)',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '8px',
-                  lineHeight: 1.4,
-                }}
-              >
-                <span style={{ color: 'var(--strong)', fontWeight: 500 }}>•</span>
+              <li key={idx} className="flex items-start gap-2.5 text-[13px] leading-snug text-[#344054]">
+                <span aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#8B5CF6] ring-[3px] ring-[var(--tint-violet-bg)]" />
                 <span>{item}</span>
               </li>
             ))}

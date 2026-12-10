@@ -6,6 +6,8 @@ import { useStore } from '@/store';
 import { TODAY } from '@/lib/clock';
 import styles from './fitt.module.css';
 import { cx } from './helpers';
+import { AlertCircle } from 'lucide-react';
+import { ToneIcon } from '@/lib/tones';
 
 export function NeedsAttention({ startupId, tracker, founderName, actor }: { startupId: string; tracker: FittTracker; founderName: string; actor: string }) {
   const addFounderActionItems = useStore(s => s.addFounderActionItems);
@@ -51,7 +53,7 @@ export function NeedsAttention({ startupId, tracker, founderName, actor }: { sta
   return (
     <div className={styles.na}>
       <div className={styles.naH}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 16h.01" /></svg>
+        <ToneIcon tone="rose" icon={AlertCircle} gradient size="sm" />
         Needs attention · {items.length}
       </div>
       <div className={cx(styles.naGrid, styles.naGridHead)}>
@@ -69,13 +71,13 @@ export function NeedsAttention({ startupId, tracker, founderName, actor }: { sta
         </div>
       ))}
       <div className={styles.naFoot}>
-        <span style={{ fontSize: 12, color: 'var(--warn-text)' }}>Checked on {tracker.checkedOn}</span>
+        <span className={styles.naChecked}>Checked on {tracker.checkedOn}</span>
         <button className={cx(styles.btn, styles.btnPrimary)} onClick={handleShareClick}>Share with founder</button>
       </div>
 
       {open && (
         <div className={cx(styles.share, styles.shareOn, styles.card)}>
-          <div style={{ fontWeight: 600 }}>Share with {founderName}</div>
+          <div className="font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">Share with {founderName}</div>
           <div className={styles.note} style={{ marginBottom: 6 }}>Pick what the founder sees. Cause, effect and fix go with each item.</div>
           {items.map(item => (
             <label key={item.key}>

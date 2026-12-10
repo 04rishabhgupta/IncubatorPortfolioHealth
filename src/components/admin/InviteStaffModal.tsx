@@ -15,7 +15,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Role } from '@/types';
+import { cn } from '@/lib/utils';
+import { TONES, ToneIcon } from '@/lib/tones';
+import { modalStyles } from '@/components/ui/modal-chrome';
 import { UserPlus, Loader2, Shield, Briefcase, UserCheck, AlertCircle } from 'lucide-react';
+
+/** Role option tones match the role pills on the Users page: manager emerald, head violet, admin amber. */
+const ROLE_ACTIVE = {
+  emerald: 'border-transparent bg-[var(--tint-emerald-bg)] text-[var(--tint-emerald-fg)] ring-2 ring-[#10B981]',
+  violet: 'border-transparent bg-[var(--tint-violet-bg)] text-[var(--tint-violet-fg)] ring-2 ring-[#8B5CF6]',
+  amber: 'border-transparent bg-[var(--tint-amber-bg)] text-[var(--tint-amber-fg)] ring-2 ring-[#F59E0B]',
+} as const;
+
+const roleOption = (active: boolean, tone: keyof typeof ROLE_ACTIVE) =>
+  cn(
+    'flex flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-xs transition-[background-color,border-color,box-shadow,color]',
+    active ? cn(ROLE_ACTIVE[tone], 'font-semibold') : 'border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:bg-[#F9FAFB]'
+  );
+
+const fieldLabel = 'text-[13px] font-medium leading-5 text-[#344054]';
 
 interface InviteStaffModalProps {
   open: boolean;
@@ -83,31 +101,27 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md bg-white border border-border shadow-xl">
-        <DialogHeader>
-          <div className="flex items-center gap-2.5 text-primary mb-1">
-            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-              <UserPlus className="w-4 h-4 text-primary" />
-            </div>
-            <DialogTitle className="text-lg font-bold text-foreground">
-              Invite Incubator Staff Member
-            </DialogTitle>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="flex-row items-start gap-3 pr-8">
+          <ToneIcon tone="ocean" icon={UserPlus} gradient />
+          <div className="min-w-0 space-y-1">
+            <DialogTitle>Invite Incubator Staff Member</DialogTitle>
+            <DialogDescription className="text-[13px] leading-5 tracking-normal text-[#667085]">
+              Invite a new team member to IIT Delhi FITT Folio OS. They will receive an email invitation to set up their account.
+            </DialogDescription>
           </div>
-          <DialogDescription className="text-xs text-muted-foreground">
-            Invite a new team member to IIT Delhi FITT Folio OS. They will receive an email invitation to set up their account.
-          </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
+        <form onSubmit={handleSubmit} className="space-y-4 pt-1">
           {errorMsg && (
-            <div className="flex items-start gap-2 p-3 text-xs bg-red-50 text-red-700 border border-red-200 rounded-lg">
+            <div className={cn('flex items-start gap-2 rounded-xl p-3 text-xs', TONES.rose.soft, TONES.rose.ring)}>
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="staff-email" className="text-xs font-semibold text-muted-foreground">
+            <Label htmlFor="staff-email" className={fieldLabel}>
               Official Email
             </Label>
             <Input
@@ -117,13 +131,13 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={submitting}
-              className="text-sm"
+              className={modalStyles.field}
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="staff-name" className="text-xs font-semibold text-muted-foreground">
+            <Label htmlFor="staff-name" className={fieldLabel}>
               Full Name &amp; Title
             </Label>
             <Input
@@ -133,26 +147,23 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               disabled={submitting}
-              className="text-sm"
+              className={modalStyles.field}
               required
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground">
+            <Label className={fieldLabel}>
               Governance Role
             </Label>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               <button
                 type="button"
                 onClick={() => setRole('INVESTMENT_ASSOCIATE')}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-lg border text-xs transition-all ${
-                  role === 'INVESTMENT_ASSOCIATE'
-                    ? 'border-primary bg-primary/5 text-primary font-semibold ring-1 ring-primary'
-                    : 'border-border text-muted-foreground hover:bg-muted/50'
-                }`}
+                aria-pressed={role === 'INVESTMENT_ASSOCIATE'}
+                className={roleOption(role === 'INVESTMENT_ASSOCIATE', 'emerald')}
               >
-                <UserCheck className="w-4 h-4 mb-1" />
+                <ToneIcon tone="emerald" icon={UserCheck} size="sm" gradient={role === 'INVESTMENT_ASSOCIATE'} />
                 <span className="text-[11px] leading-tight text-center">Portfolio Manager</span>
               </button>
 
@@ -162,13 +173,10 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
                   setRole('INVESTMENT_MANAGER');
                   setManagerId('');
                 }}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-lg border text-xs transition-all ${
-                  role === 'INVESTMENT_MANAGER'
-                    ? 'border-purple-600 bg-purple-50 text-purple-700 font-semibold ring-1 ring-purple-600'
-                    : 'border-border text-muted-foreground hover:bg-muted/50'
-                }`}
+                aria-pressed={role === 'INVESTMENT_MANAGER'}
+                className={roleOption(role === 'INVESTMENT_MANAGER', 'violet')}
               >
-                <Briefcase className="w-4 h-4 mb-1" />
+                <ToneIcon tone="violet" icon={Briefcase} size="sm" gradient={role === 'INVESTMENT_MANAGER'} />
                 <span className="text-[11px] leading-tight text-center">Portfolio Head</span>
               </button>
 
@@ -178,13 +186,10 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
                   setRole('ADMIN');
                   setManagerId('');
                 }}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-lg border text-xs transition-all ${
-                  role === 'ADMIN'
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold ring-1 ring-blue-600'
-                    : 'border-border text-muted-foreground hover:bg-muted/50'
-                }`}
+                aria-pressed={role === 'ADMIN'}
+                className={roleOption(role === 'ADMIN', 'amber')}
               >
-                <Shield className="w-4 h-4 mb-1" />
+                <ToneIcon tone="amber" icon={Shield} size="sm" gradient={role === 'ADMIN'} />
                 <span className="text-[11px] leading-tight text-center">Administrator</span>
               </button>
             </div>
@@ -192,15 +197,15 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
 
           {role === 'INVESTMENT_ASSOCIATE' && (
             <div className="space-y-1.5 animate-in fade-in-50 duration-150">
-              <Label htmlFor="staff-manager" className="text-xs font-semibold text-muted-foreground">
-                Supervising Portfolio Head <span className="text-red-500">*</span>
+              <Label htmlFor="staff-manager" className={fieldLabel}>
+                Supervising Portfolio Head <span className={TONES.rose.text}>*</span>
               </Label>
               <select
                 id="staff-manager"
                 value={managerId}
                 onChange={(e) => setManagerId(e.target.value)}
                 disabled={submitting}
-                className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-2xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                className={modalStyles.field}
                 required
               >
                 <option value="">Select a supervising Portfolio Head...</option>
@@ -210,17 +215,16 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-[11px] leading-4 text-[#667085]">
                 Required by FITT governance: Every venture manager must report to a designated Portfolio Head.
               </p>
             </div>
           )}
 
-          <DialogFooter className="pt-2 gap-2">
+          <DialogFooter className="-mx-6 -mb-6 mt-2 border-t border-[#F0F2F5] bg-[#FAFBFC] px-6 py-4">
             <Button
               type="button"
               variant="outline"
-              size="sm"
               onClick={() => onOpenChange(false)}
               disabled={submitting}
             >
@@ -228,18 +232,17 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
             </Button>
             <Button
               type="submit"
-              size="sm"
               disabled={submitting}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="gap-2 px-4"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Sending Invite…
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-3.5 h-3.5 mr-1.5" />
+                  <UserPlus className="h-4 w-4" />
                   Send Invitation
                 </>
               )}

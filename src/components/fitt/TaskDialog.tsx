@@ -7,6 +7,7 @@ import { FittSupportTask, FittTracker, Mentor, MentorMatch, MentorRequest } from
 import styles from './fitt.module.css';
 import { cx, statusDotClass } from './helpers';
 import { DialogChrome } from './DialogChrome';
+import { ClipboardList } from 'lucide-react';
 import { MentorCard } from './MentorCard';
 import { mentorLoad, requestedForTask, requestsForStartup } from './mentorData';
 
@@ -58,7 +59,9 @@ export function TaskDialog({
     <DialogChrome
       kicker={`Support log #${task.n} · ${task.type}`}
       title={task.title}
-      meta={<span className={styles.pill} style={{ background: 'var(--muted)' }}><span className={cx(styles.dot, statusDotClass(task.status))} style={{ display: 'inline-block', marginRight: 6 }} />{task.status}</span>}
+      icon={ClipboardList}
+      tone="ocean"
+      meta={<span className={styles.pill} style={{ background: 'var(--tint-neutral-bg)', color: 'var(--tint-neutral-fg)', boxShadow: 'inset 0 0 0 1px var(--tint-neutral-ring)' }}><span className={cx(styles.dot, statusDotClass(task.status))} style={{ display: 'inline-block' }} />{task.status}</span>}
       tabs={<>
         <button role="tab" className={tab === 'details' ? styles.dtabOn : undefined} aria-selected={tab === 'details'} onClick={() => setTab('details')}>Details</button>
         <button role="tab" className={tab === 'mentors' ? styles.dtabOn : undefined} aria-selected={tab === 'mentors'} onClick={() => setTab('mentors')}>Connect mentor ({suggestions.length})</button>
@@ -83,7 +86,7 @@ export function TaskDialog({
                 ? taskConns.map(c => `${mentors.find(m => m.id === c.mentorId)?.name} · requested ${c.createdOn}`).join(', ')
                 : 'No mentor connected.'}
             </p>
-            <button className={cx(styles.btn, styles.btnPrimary)} style={{ marginTop: 10 }} onClick={() => setTab('mentors')}>Connect mentor</button>
+            <button className={cx(styles.btn, styles.btnPrimary)} style={{ marginTop: 12 }} onClick={() => setTab('mentors')}>Connect mentor</button>
           </div>
         </>
       ) : (

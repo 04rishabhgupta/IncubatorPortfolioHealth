@@ -1,9 +1,11 @@
 'use client';
 
 import { useStore } from '@/store';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
+import { TonePill, ToneAvatar, type AccentTone } from '@/lib/tones';
 import {
   Table,
   TableBody,
@@ -16,6 +18,20 @@ import { Users, Shield, Briefcase, UserCheck, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { InviteStaffModal } from '@/components/admin/InviteStaffModal';
 import { useState } from 'react';
+import type { Role } from '@/types';
+
+/** One tone per role, shared by the KPI cards, role pills and the invite modal. */
+const ROLE_TONE: Record<Role, AccentTone> = {
+  ADMIN: 'amber',
+  INVESTMENT_MANAGER: 'violet',
+  INVESTMENT_ASSOCIATE: 'emerald',
+};
+
+/** "Portfolio Head 1" -> "PH1", "Portfolio Manager 3" -> "PM3"; other names use ToneAvatar's own initials. */
+const roleInitials = (label: string) => {
+  const m = label.match(/^Portfolio (Head|Manager) (\S+)$/);
+  return m ? `P${m[1][0]}${m[2]}` : undefined;
+};
 
 export default function AdminUsersPage() {
   const { users, currentUser } = useStore();
@@ -28,31 +44,23 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-border gap-4">
-        <div>
-          <h1 className="heading-display text-foreground" style={{ fontSize: 'var(--type-display)' }}>
-            Users & Governance
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Incubator team hierarchy, portfolio head jurisdictions, and portfolio manager venture assignments.
-          </p>
-        </div>
-        {isAdmin && (
-          <Button
-            onClick={() => setInviteModalOpen(true)}
-            size="sm"
-            className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-2xs gap-1.5 self-start sm:self-auto"
-          >
-            <UserPlus className="w-4 h-4" />
-            <span>Invite Team Member</span>
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Users & Governance"
+        subtitle="Incubator team hierarchy, portfolio head jurisdictions, and portfolio manager venture assignments."
+        actions={
+          isAdmin && (
+            <Button onClick={() => setInviteModalOpen(true)} className="h-10 gap-2 px-4">
+              <UserPlus className="h-4 w-4" />
+              <span>Invite Team Member</span>
+            </Button>
+          )
+        }
+      />
 
       {/* Role Distribution Metric Strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          tone="ocean"
           title="Total Users"
           value={users.length}
           icon={Users}
@@ -60,6 +68,7 @@ export default function AdminUsersPage() {
           subtitle="IIT Delhi FITT"
         />
         <StatCard
+          tone={ROLE_TONE.ADMIN}
           title="Admins"
           value={adminCount}
           icon={Shield}
@@ -67,71 +76,86 @@ export default function AdminUsersPage() {
           subtitle="supervisors"
         />
         <StatCard
+          tone={ROLE_TONE.INVESTMENT_MANAGER}
           title="Portfolio Heads"
           value={imCount}
           icon={Briefcase}
           trend="~ Deal leads"
           subtitle="portfolio supervisors"
+          emptyHint="No portfolio heads yet"
+          emptyAction={isAdmin ? { label: 'Invite one', onClick: () => setInviteModalOpen(true) } : undefined}
         />
         <StatCard
+          tone={ROLE_TONE.INVESTMENT_ASSOCIATE}
           title="Portfolio Managers"
           value={iaCount}
           icon={UserCheck}
           trend="~ Operations"
           subtitle="venture managers"
+          emptyHint="No portfolio managers yet"
+          emptyAction={isAdmin ? { label: 'Invite one', onClick: () => setInviteModalOpen(true) } : undefined}
         />
       </div>
 
       {/* Users Table */}
-      <Card className="shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5">
-          <CardTitle className="text-base font-bold tracking-tight">Active Team Directory</CardTitle>
-          <CardDescription className="text-xs">Role based access levels and reporting hierarchy across IIT Delhi FITT.</CardDescription>
+      <Card tone="ocean" className="gap-0 pb-2">
+        <CardHeader className="pb-4">
+          <CardTitle>
+            <Users />
+            <span className="min-w-0">
+              <span className="block">Active Team Directory</span>
+              <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+                Role based access levels and reporting hierarchy across IIT Delhi FITT.
+              </span>
+            </span>
+          </CardTitle>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="px-3">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">User</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Email</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Role</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Direct Portfolio Head</TableHead>
+                <TableHead>User</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Role</TableHead>
+                <TableHead>Direct Portfolio Head</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
+              {users.length === 0 && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={4} className="whitespace-normal p-0">
+                    <EmptyState size="compact" icon={Users} title="No team members yet" hint="Invited staff will appear here once they join." />
+                  </TableCell>
+                </TableRow>
+              )}
               {users.map((u) => {
                 const mgr = u.managerId ? users.find((m) => m.id === u.managerId) : null;
                 return (
-                  <TableRow key={u.id} className="hover:bg-muted/50">
-                    <TableCell className="px-5 py-3.5 font-semibold text-foreground flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs">
-                        {u.label.charAt(0)}
+                  <TableRow key={u.id}>
+                    <TableCell className="py-3.5">
+                      <div className="flex items-center gap-3">
+                        <ToneAvatar name={u.label} initials={roleInitials(u.label)} />
+                        <span className="font-semibold text-[#101828]">{u.label}</span>
                       </div>
-                      <span>{u.label}</span>
                     </TableCell>
-                    <TableCell className="px-5 py-3.5 tabular-nums text-xs text-muted-foreground">{u.email}</TableCell>
-                    <TableCell className="px-5 py-3.5">
-                      <Badge
-                        className={`text-[10px] font-semibold ${
-                          u.role === 'ADMIN'
-                            ? 'bg-primary text-primary-foreground'
-                            : u.role === 'INVESTMENT_MANAGER'
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-secondary text-secondary-foreground'
-                        }`}
-                      >
+                    <TableCell className="py-3.5 text-[13px] tabular-nums text-[#667085]">{u.email}</TableCell>
+                    <TableCell className="py-3.5">
+                      <TonePill tone={ROLE_TONE[u.role]} dot>
                         {u.role === 'ADMIN'
                           ? 'Admin'
                           : u.role === 'INVESTMENT_MANAGER'
                           ? 'Portfolio Head'
                           : 'Portfolio Manager'}
-                      </Badge>
+                      </TonePill>
                     </TableCell>
-                    <TableCell className="px-5 py-3.5 text-muted-foreground font-medium">
+                    <TableCell className="py-3.5">
                       {mgr ? (
-                        <span className="text-foreground font-medium">{mgr.label}</span>
+                        <span className="flex items-center gap-2 font-medium text-[#344054]">
+                          <ToneAvatar name={mgr.label} initials={roleInitials(mgr.label)} size="xs" />
+                          {mgr.label}
+                        </span>
                       ) : (
-                        <span className="text-muted-foreground/60">—</span>
+                        <span className="text-[#98A2B3]">—</span>
                       )}
                     </TableCell>
                   </TableRow>
@@ -149,4 +173,3 @@ export default function AdminUsersPage() {
     </div>
   );
 }
-

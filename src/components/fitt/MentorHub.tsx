@@ -7,6 +7,8 @@ import { FittTracker, Mentor, MentorMatch, MentorRequest } from '@/types';
 import styles from './fitt.module.css';
 import { initials } from './helpers';
 import { DialogChrome } from './DialogChrome';
+import { Users } from 'lucide-react';
+import { ToneAvatar } from '@/lib/tones';
 import { MentorCard } from './MentorCard';
 import { mentorLoad, requestsForStartup } from './mentorData';
 
@@ -67,6 +69,8 @@ export function MentorHub({
     <DialogChrome
       kicker={`Mentor connect · ${startupName}`}
       title="Mentors for open support tasks"
+      icon={Users}
+      tone="violet"
       meta={<span className={styles.note}>Ranked by expertise fit to each task, then availability and capacity.</span>}
       tabs={<>
         <button role="tab" className={tab === 'suggested' ? styles.dtabOn : undefined} aria-selected={tab === 'suggested'} onClick={() => setTab('suggested')}>Suggested</button>
@@ -121,7 +125,7 @@ export function MentorHub({
           if (!mentor || !t) return null;
           return (
             <div className={styles.mc} key={c.id}>
-              <span className={styles.av}>{initials(mentor.name)}</span>
+              <ToneAvatar name={mentor.name} initials={initials(mentor.name)} size="md" />
               <div className={styles.mi}>
                 <b>{mentor.name}</b>
                 <div className={styles.note}>#{t.n} {t.title} &middot; requested {c.createdOn}</div>

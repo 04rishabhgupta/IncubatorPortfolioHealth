@@ -8,7 +8,13 @@ import { TODAY } from '@/lib/clock';
 import { DataTable } from '@/components/ui/data-table';
 import { columns, PortfolioRow } from '@/app/(authenticated)/portfolio/columns';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/stat-card';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
+import { TONES, TonePill, ToneAvatar, scoreTone } from '@/lib/tones';
+import { cn } from '@/lib/utils';
+import { Building2, HeartPulse, Sparkles, IndianRupee, Hourglass, ShieldAlert, UserCheck, UserX } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -22,6 +28,13 @@ import { formatINR } from '@/lib/utils';
 import { Startup } from '@/types';
 import { generateStartupExcel } from '@/lib/excelService';
 import { toast } from 'sonner';
+import Link from 'next/link';
+
+/** "Portfolio Head 1" -> "PH1", "Portfolio Manager 3" -> "PM3"; other names use ToneAvatar's own initials. */
+const roleInitials = (label: string) => {
+  const m = label.match(/^Portfolio (Head|Manager) (\S+)$/);
+  return m ? `P${m[1][0]}${m[2]}` : undefined;
+};
 
 export default function ManagerDrillDown() {
   const params = useParams();
@@ -30,7 +43,20 @@ export default function ManagerDrillDown() {
   const [activeTab, setActiveTab] = useState<'portfolio' | 'associates' | 'compare'>('portfolio');
 
   const manager = users.find((u) => u.id === mgrId);
-  if (!manager) return <div className="p-8 text-center text-red-600 font-bold">Manager not found</div>;
+  if (!manager)
+    return (
+      <EmptyState
+        framed
+        icon={UserX}
+        tone="rose"
+        title="Manager not found"
+        action={
+          <Link href="/admin" className={cn('text-sm font-semibold hover:underline', TONES.ocean.text)}>
+            Back to overview
+          </Link>
+        }
+      />
+    );
 
   const associates = users.filter((u) => u.managerId === mgrId);
   const mStartups = startups.filter((s) => s.managerId === mgrId && !s.archived);
@@ -198,96 +224,119 @@ export default function ManagerDrillDown() {
     document.body.removeChild(link);
   };
 
+  const healthTone = mCount > 0 ? scoreTone(avgHealth) : 'neutral';
+  // getRunwayMonths returns 99 when a startup has no burn data, so a median of 99+ means "unknown".
+  const runwayKnown = mStartups.length > 0 && mMedianRunway < 99;
+
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900">{manager.label} Portfolio</h1>
-            <span className="text-[11px] bg-[var(--md-primary)] text-white px-2.5 py-0.5 rounded-full font-bold">
-              Top-Level View
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            {associates.length} Portfolio Managers • {mStartups.length} Startups • Avg Health: <span className="font-bold text-zinc-900">{avgHealth}</span>
-            <span className={`ml-2 font-bold ${change3m >= 0 ? 'text-[var(--color-green-600)]' : 'text-[var(--md-error)]'}`}>
+      <PageHeader
+        back={{ href: '/admin', label: 'Back to overview' }}
+        eyebrow={
+          <TonePill tone="ocean" dot>
+            Top-Level View
+          </TonePill>
+        }
+        title={
+          <span className="flex items-center gap-3">
+            <ToneAvatar name={manager.label} initials={roleInitials(manager.label)} size="lg" square className="shadow-[var(--shadow-tone)]" />
+            <span className="min-w-0">{manager.label} Portfolio</span>
+          </span>
+        }
+        subtitle={
+          <>
+            {associates.length} Portfolio Managers • {mStartups.length} Startups • Avg Health:{' '}
+            <span className="font-semibold text-[#101828]">{avgHealth}</span>
+            <span className={cn('ml-2 font-semibold', change3m >= 0 ? TONES.emerald.text : TONES.rose.text)}>
               ({change3m > 0 ? '▲' : '▼'} {Math.abs(change3m).toFixed(1)} vs 3m ago)
             </span>
-          </p>
-        </div>
+          </>
+        }
+        actions={
+          <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'portfolio' | 'associates' | 'compare')} className="w-full min-w-0 md:w-auto">
+            <TabsList>
+              <TabsTrigger value="portfolio">
+                Portfolio Table ({mStartups.length})
+              </TabsTrigger>
+              <TabsTrigger value="compare">
+                Compare Startups
+              </TabsTrigger>
+              <TabsTrigger value="associates">
+                Portfolio Managers ({associates.length})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+        }
+      />
 
-        <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'portfolio' | 'associates' | 'compare')} className="w-auto">
-          <TabsList className="">
-            <TabsTrigger value="portfolio" className="">
-              Portfolio Table ({mStartups.length})
-            </TabsTrigger>
-            <TabsTrigger value="compare" className="">
-              Compare Startups
-            </TabsTrigger>
-            <TabsTrigger value="associates" className="">
-              Portfolio Managers ({associates.length})
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
-      </div>
-
-      {/* KPI Cards Strip */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
-        <Card className="shadow-2xs">
-          <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground font-bold">Startups</div>
-            <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight mt-1">{mStartups.length}</div>
-            <span className="text-[11px] text-emerald-600 font-medium block mt-0.5">Active ventures</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-2xs">
-          <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground font-bold">Avg Health</div>
-            <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight mt-1">{avgHealth}</div>
-            <span className="text-[11px] text-muted-foreground font-medium block mt-0.5">0-100 score</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-2xs">
-          <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground font-bold">Investibility</div>
-            <div className="text-2xl font-bold text-emerald-600 tabular-nums tracking-tight mt-1">{avgInvest}/100</div>
-            <span className="text-[11px] text-emerald-600 font-medium block mt-0.5">Grade A</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-2xs">
-          <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground font-bold">Disbursed</div>
-            <div className="text-xl font-bold text-foreground tabular-nums tracking-tight mt-1">{formatINR(totalDisbursed)}</div>
-            <span className="text-[11px] text-muted-foreground font-medium block mt-0.5">Grants</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-2xs">
-          <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground font-bold">Median Runway</div>
-            <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight mt-1">{mMedianRunway.toFixed(1)}m</div>
-            <span className="text-[11px] text-muted-foreground font-medium block mt-0.5">Cash buffer</span>
-          </CardContent>
-        </Card>
-        <Card className="shadow-2xs border-l-4 border-l-destructive">
-          <CardContent className="p-4">
-            <div className="text-[11px] text-destructive font-bold">At Risk / Alerts</div>
-            <div className="text-2xl font-bold text-destructive tabular-nums tracking-tight mt-1">{mAtRisk}</div>
-            <span className="text-[11px] text-destructive font-medium block mt-0.5">Requires review</span>
-          </CardContent>
-        </Card>
+      {/* KPI Cards Strip: one gradient row (headline numbers), then a white secondary row */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard
+          tone="ocean"
+          title="Startups"
+          value={mStartups.length}
+          icon={Building2}
+          subtitle="Active ventures"
+          emptyHint="No ventures assigned yet"
+        />
+        <StatCard
+          tone={healthTone === 'neutral' ? undefined : healthTone}
+          title="Avg Health"
+          value={avgHealth}
+          icon={HeartPulse}
+          subtitle="0-100 score"
+          emptyHint="No approved assessments yet"
+        />
+        <StatCard
+          tone="rose"
+          title="At Risk / Alerts"
+          value={mAtRisk}
+          icon={ShieldAlert}
+          subtitle="Requires review"
+          emptyHint="Nothing needs review"
+        />
+        <StatCard
+          title="Investibility"
+          value={`${avgInvest}/100`}
+          icon={Sparkles}
+          valueClassName={TONES.violet.text}
+          trend="Grade A"
+          trendTone="violet"
+        />
+        <StatCard
+          title="Disbursed"
+          value={formatINR(totalDisbursed)}
+          icon={IndianRupee}
+          valueClassName={totalDisbursed > 0 ? TONES.emerald.text : undefined}
+          subtitle="Grants"
+          emptyHint="No grants disbursed yet"
+        />
+        <StatCard
+          title="Median Runway"
+          value={runwayKnown ? `${mMedianRunway.toFixed(1)}m` : '—'}
+          icon={Hourglass}
+          valueClassName={runwayKnown && mMedianRunway < 6 ? (mMedianRunway < 3 ? TONES.rose.text : TONES.amber.text) : undefined}
+          subtitle="Cash buffer"
+          emptyHint="No runway data yet"
+        />
       </div>
 
       {/* TAB 1: Manager Top-Level Portfolio Table */}
       {activeTab === 'portfolio' && (
-        <Card className="shadow-2xs overflow-hidden">
-          <CardHeader className="p-4 sm:p-5">
-            <CardTitle className="text-base font-bold tracking-tight">
-              {manager.label} Portfolio Companies
+        <Card tone="ocean" className="gap-0">
+          <CardHeader>
+            <CardTitle>
+              <Building2 />
+              <span className="min-w-0">
+                <span className="block">{manager.label} Portfolio Companies</span>
+                <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+                  Comprehensive view of ventures supervised under this portfolio head.
+                </span>
+              </span>
             </CardTitle>
-            <CardDescription className="text-xs">Comprehensive view of ventures supervised under this portfolio head.</CardDescription>
           </CardHeader>
-          <CardContent className="p-4">
+          <CardContent className="px-4 pb-1 pt-0">
             <DataTable
               columns={columns.filter((c) => c.header !== 'Portfolio Head')}
               data={tableData}
@@ -305,36 +354,66 @@ export default function ManagerDrillDown() {
 
       {/* TAB 3: Associates Breakdown */}
       {activeTab === 'associates' && (
-        <Card className="shadow-2xs overflow-hidden">
-          <CardHeader className="p-4 sm:p-5">
-            <CardTitle className="text-base font-bold tracking-tight">Assigned Portfolio Managers</CardTitle>
-            <CardDescription className="text-xs">Portfolio Managers reporting to {manager.label} and their respective portfolio health averages.</CardDescription>
+        <Card tone="emerald" className="gap-0 pb-2">
+          <CardHeader className="pb-4">
+            <CardTitle>
+              <UserCheck />
+              <span className="min-w-0">
+                <span className="block">Assigned Portfolio Managers</span>
+                <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+                  Portfolio Managers reporting to {manager.label} and their respective portfolio health averages.
+                </span>
+              </span>
+            </CardTitle>
           </CardHeader>
-          <CardContent className="p-0">
+          <CardContent className="px-3">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Portfolio Manager</TableHead>
-                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Assigned Startups</TableHead>
-                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Average Health</TableHead>
+                  <TableHead>Portfolio Manager</TableHead>
+                  <TableHead>Assigned Startups</TableHead>
+                  <TableHead>Average Health</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {associateRows.map((row) => (
-                  <TableRow key={row.assoc.id} className="hover:bg-muted/50">
-                    <TableCell className="px-5 py-3.5 font-semibold text-foreground flex items-center gap-2">
-                      <div className="w-6 h-6 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-xs">
-                        {row.assoc.label.charAt(0)}
-                      </div>
-                      <span>{row.assoc.label}</span>
-                    </TableCell>
-                    <TableCell className="px-5 py-3.5 tabular-nums font-bold text-foreground">{row.startupsCount}</TableCell>
-                    <TableCell className="px-5 py-3.5">
-                      <span className="tabular-nums font-bold text-sm text-primary">{row.avgHealth}</span>
-                      <span className="text-muted-foreground">/100</span>
+                {associateRows.length === 0 && (
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={3} className="whitespace-normal p-0">
+                      <EmptyState
+                        size="compact"
+                        icon={UserCheck}
+                        tone="emerald"
+                        title="No portfolio managers assigned"
+                        hint={`Portfolio Managers reporting to ${manager.label} will appear here.`}
+                      />
                     </TableCell>
                   </TableRow>
-                ))}
+                )}
+                {associateRows.map((row) => {
+                  const t = TONES[row.avgHealth > 0 ? scoreTone(row.avgHealth) : 'neutral'];
+                  return (
+                    <TableRow key={row.assoc.id}>
+                      <TableCell className="py-3.5">
+                        <div className="flex items-center gap-3">
+                          <ToneAvatar name={row.assoc.label} initials={roleInitials(row.assoc.label)} />
+                          <span className="font-semibold text-[#101828]">{row.assoc.label}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="py-3.5 font-semibold tabular-nums">{row.startupsCount}</TableCell>
+                      <TableCell className="py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className={cn('w-14 tabular-nums', row.avgHealth > 0 ? 'font-semibold text-[#101828]' : 'text-[#98A2B3]')}>
+                            {row.avgHealth}
+                            <span className="font-normal text-[#98A2B3]">/100</span>
+                          </span>
+                          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-[#EEF1F5]">
+                            <span className={cn('block h-full rounded-full', t.solid)} style={{ width: `${row.avgHealth}%` }} />
+                          </span>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </CardContent>

@@ -185,3 +185,74 @@ export function ToneIcon({
     </span>
   );
 }
+
+const AVATAR_TONES: AccentTone[] = ['ocean', 'violet', 'emerald', 'amber'];
+
+/** Stable decorative tone for a name/id, so the same person or startup gets the same colour everywhere. Never rose (rose means risk). */
+export function hashTone(key: string): AccentTone {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return AVATAR_TONES[(h >>> 0) % AVATAR_TONES.length];
+}
+
+function initialsOf(name: string) {
+  const words = name
+    .replace(/\([^)]*\)/g, ' ') // "(Retd.)"
+    .replace(/\b(Private|Pvt|Limited|Ltd|LLP|Dr|Mr|Mrs|Ms|Prof|Col|Capt|Maj|Gen|Lt|Shri|Smt)\b\.?/gi, ' ')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return '?';
+  return (words.length === 1 ? words[0].slice(0, 2) : words[0][0] + words[1][0]).toUpperCase();
+}
+
+/** Gradient initials avatar for people and startups. `square` for organisations (startups, funds). */
+export function ToneAvatar({
+  name,
+  initials,
+  tone,
+  size = 'md',
+  square = false,
+  className,
+}: {
+  name: string;
+  /** Override the derived initials (e.g. "PH1"). */
+  initials?: string;
+  tone?: Tone;
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  square?: boolean;
+  className?: string;
+}) {
+  const t = TONES[tone ?? hashTone(name)];
+  const box = {
+    xs: 'h-6 w-6 text-[9px]',
+    sm: 'h-7 w-7 text-[10px]',
+    md: 'h-9 w-9 text-xs',
+    lg: 'h-11 w-11 text-sm',
+  }[size];
+  return (
+    <span
+      className={cn(
+        'inline-flex shrink-0 select-none items-center justify-center font-bold text-white',
+        square ? (size === 'lg' ? 'rounded-2xl' : 'rounded-xl') : 'rounded-full',
+        box,
+        t.grad,
+        className,
+      )}
+      aria-hidden
+    >
+      {initials ?? initialsOf(name)}
+    </span>
+  );
+}
+
+/** Filter chip / segmented option. Pair with a `flex flex-wrap gap-1.5` container. */
+export function chipClass(active: boolean) {
+  return cn(
+    'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-[background-color,color,border-color,box-shadow]',
+    active
+      ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)]'
+      : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:text-[#101828]',
+  );
+}

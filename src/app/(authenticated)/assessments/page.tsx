@@ -3,11 +3,15 @@
 import { useState } from 'react';
 import { useStore } from '@/store';
 import { scopeStartups } from '@/lib/rbac';
-import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { BandPill, TONES, TonePill, ToneAvatar, scoreTone, type Tone } from '@/lib/tones';
+import { HealthAssessment } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Table,
   TableBody,
@@ -20,11 +24,30 @@ import Link from 'next/link';
 import {
   Activity,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
   FileEdit,
   ExternalLink,
+  ArrowUpRight,
 } from 'lucide-react';
 import { toast } from 'sonner';
+
+/** Approval workflow → tone. statusTone() alone reads AWAITING_APPROVAL / RETURNED as neutral. */
+const ASSESSMENT_TONE: Record<HealthAssessment['status'], Tone> = {
+  APPROVED: 'emerald',
+  AWAITING_APPROVAL: 'amber',
+  DRAFT: 'ocean',
+  RETURNED: 'rose',
+};
+
+/** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
+function TabCount({ n }: { n: number }) {
+  return (
+    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+      {n}
+    </span>
+  );
+}
 
 export default function AssessmentsPage() {
   const { currentUser, startups, assessments, updateAssessment, users } = useStore();
@@ -70,46 +93,52 @@ export default function AssessmentsPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-border gap-4">
-        <div>
-          <h1 className="heading-display text-foreground">Health Assessments</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Quarterly and monthly venture health scorecards, risk band trajectory, and approval governance.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        title="Health Assessments"
+        subtitle="Quarterly and monthly venture health scorecards, risk band trajectory, and approval governance."
+      />
 
       {/* KPI Stats Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          tone="violet"
           title="Total Assessments"
           value={scopedAssessments.length}
           icon={Activity}
-          trend="~ All evaluations"
+          trend="All evaluations"
+          trendTone="violet"
           subtitle="across ventures"
+          emptyHint="No scorecards prepared yet"
         />
         <StatCard
+          tone="emerald"
           title="Approved Scorecards"
           value={approved.length}
           icon={CheckCircle2}
-          trend={`~ Avg Score: ${avgScore}/100`}
+          trend={`Avg Score: ${avgScore}/100`}
+          trendTone={scoreTone(avgScore)}
           subtitle="finalized"
+          emptyHint="No approved scorecards yet"
         />
         <StatCard
+          tone="amber"
           title="Awaiting Approval"
           value={awaiting.length}
           icon={Clock}
-          trend="~ Pending action"
+          trend="Pending action"
+          trendTone="amber"
           subtitle="submitted by portfolio managers"
-          valueClassName={awaiting.length > 0 ? "text-[#457B9D]" : ""}
+          emptyHint="Nothing waiting for sign-off"
         />
         <StatCard
+          tone="ocean"
           title="Draft In-Progress"
           value={drafts.length}
           icon={FileEdit}
-          trend="~ Open drafts"
+          trend="Open drafts"
+          trendTone="ocean"
           subtitle="in preparation"
+          emptyHint="No drafts in preparation"
         />
       </div>
 
@@ -119,41 +148,44 @@ export default function AssessmentsPage() {
         onValueChange={(v) => setActiveFilter(v as 'ALL' | 'APPROVED' | 'AWAITING_APPROVAL' | 'DRAFT')}
         className="w-full"
       >
-        <TabsList className="">
-          <TabsTrigger value="ALL" className="font-medium">
-            All Cycles ({scopedAssessments.length})
+        <TabsList>
+          <TabsTrigger value="ALL" className="group/tab">
+            All Cycles <TabCount n={scopedAssessments.length} />
           </TabsTrigger>
-          <TabsTrigger value="AWAITING_APPROVAL" className="font-medium">
-            Awaiting Approval ({awaiting.length})
+          <TabsTrigger value="AWAITING_APPROVAL" className="group/tab">
+            Awaiting Approval <TabCount n={awaiting.length} />
           </TabsTrigger>
-          <TabsTrigger value="APPROVED" className="font-medium">
-            Approved ({approved.length})
+          <TabsTrigger value="APPROVED" className="group/tab">
+            Approved <TabCount n={approved.length} />
           </TabsTrigger>
-          <TabsTrigger value="DRAFT" className="font-medium">
-            Drafts ({drafts.length})
+          <TabsTrigger value="DRAFT" className="group/tab">
+            Drafts <TabCount n={drafts.length} />
           </TabsTrigger>
         </TabsList>
       </Tabs>
 
       {/* Table Card */}
-      <Card className="shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 flex items-center justify-between">
-          <div>
-            <CardTitle className="text-base font-bold tracking-tight">Assessment Scorecard Registry</CardTitle>
-            <CardDescription className="text-xs">Continuous quarterly evaluation of technology milestones, operations, and governance.</CardDescription>
-          </div>
+      <Card tone="violet">
+        <CardHeader>
+          <CardTitle>
+            <ClipboardCheck />
+            Assessment Scorecard Registry
+          </CardTitle>
+          <CardDescription className="sm:pl-12">
+            Continuous quarterly evaluation of technology milestones, operations, and governance.
+          </CardDescription>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="px-3">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Assessment Cycle</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Approval Status</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Health Score & Band</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Prepared By</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Approved By</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground text-right">Actions</TableHead>
+                <TableHead>Startup</TableHead>
+                <TableHead>Assessment Cycle</TableHead>
+                <TableHead>Approval Status</TableHead>
+                <TableHead>Health Score &amp; Band</TableHead>
+                <TableHead>Prepared By</TableHead>
+                <TableHead>Approved By</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -163,76 +195,55 @@ export default function AssessmentsPage() {
 
                 const preparer = users.find((u) => u.id === a.preparedBy);
                 const approver = users.find((u) => u.id === a.approvedBy);
+                const scoreT = TONES[scoreTone(a.total)];
 
                 return (
-                  <TableRow key={a.id} className="hover:bg-muted/50">
-                    <TableCell className="px-5 py-3 font-semibold text-foreground">
-                      <Link href={`/startups/${s.id}`} className="text-primary hover:underline flex items-center gap-1">
-                        <span>{s.name}</span>
-                        <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                  <TableRow key={a.id}>
+                    <TableCell className="min-w-[190px] whitespace-normal">
+                      <Link href={`/startups/${s.id}`} className="group/link flex items-center gap-3">
+                        <ToneAvatar name={s.name} size="sm" square />
+                        <span className="font-medium text-[#101828] group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
+                          {s.name}
+                        </span>
+                        <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
                       </Link>
                     </TableCell>
-                    <TableCell className="px-5 py-3 tabular-nums text-xs text-muted-foreground font-medium">{a.month}</TableCell>
-                    <TableCell className="px-5 py-3">
-                      <Badge
-                        variant="outline"
-                        className={`text-[10px] font-semibold ${
-                          a.status === 'APPROVED'
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : a.status === 'AWAITING_APPROVAL'
-                            ? 'bg-amber-50 text-amber-800 border-amber-300'
-                            : 'bg-muted text-muted-foreground'
-                        }`}
-                      >
-                        {a.status.replace(/_/g, ' ')}
-                      </Badge>
+                    <TableCell className="tabular-nums text-[#475467]">{a.month}</TableCell>
+                    <TableCell>
+                      <TonePill tone={ASSESSMENT_TONE[a.status] ?? 'neutral'} dot className="capitalize">
+                        {a.status.replace(/_/g, ' ').toLowerCase()}
+                      </TonePill>
                     </TableCell>
-                    <TableCell className="px-5 py-3">
-                      <div className="flex items-center gap-2">
-                        <span className="tabular-nums font-bold text-sm text-foreground">{a.total}</span>
-                        <Badge
-                          className={`text-[10px] font-bold ${
-                            a.band === 'HEALTHY'
-                              ? 'bg-emerald-600 hover:bg-emerald-600 text-white'
-                              : a.band === 'WATCH'
-                              ? 'bg-amber-500 hover:bg-amber-500 text-white'
-                              : a.band === 'AT_RISK'
-                              ? 'bg-orange-500 hover:bg-orange-500 text-white'
-                              : 'bg-destructive hover:bg-destructive text-destructive-foreground'
-                          }`}
-                        >
-                          {a.band}
-                        </Badge>
-                        {a.delta3m !== null && (
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <span className={cn('w-7 text-sm font-semibold tabular-nums', scoreT.text)}>{a.total}</span>
+                        <span className="hidden h-1.5 w-10 overflow-hidden 2xl:block rounded-full bg-[#EEF1F5]" aria-hidden>
                           <span
-                            className={`text-xs font-mono font-bold ${
-                              a.delta3m >= 0 ? 'text-emerald-600' : 'text-destructive'
-                            }`}
-                          >
+                            className={cn('block h-full rounded-full', scoreT.solid)}
+                            style={{ width: `${Math.max(0, Math.min(100, a.total))}%` }}
+                          />
+                        </span>
+                        <BandPill band={a.band} />
+                        {a.delta3m !== null && (
+                          <TonePill tone={a.delta3m >= 0 ? 'emerald' : 'rose'} className="tabular-nums">
                             {a.delta3m > 0 ? '▲' : '▼'} {Math.abs(a.delta3m)}
-                          </span>
+                          </TonePill>
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="px-5 py-3 text-xs text-muted-foreground">{preparer?.label || 'Staff'}</TableCell>
-                    <TableCell className="px-5 py-3 text-xs text-muted-foreground">{approver?.label || '—'}</TableCell>
-                    <TableCell className="px-5 py-3 text-right">
+                    <TableCell className="whitespace-normal text-[13px] text-[#475467]">{preparer?.label || 'Staff'}</TableCell>
+                    <TableCell className="whitespace-normal text-[13px] text-[#475467]">{approver?.label || '—'}</TableCell>
+                    <TableCell className="text-right">
                       {a.status === 'AWAITING_APPROVAL' && currentUser.role === 'INVESTMENT_MANAGER' ? (
-                        <Button
-                          size="sm"
-                          onClick={() => handleQuickApprove(a.id)}
-                          className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
-                        >
+                        <Button size="xs" variant="emerald" onClick={() => handleQuickApprove(a.id)}>
+                          <CheckCircle2 />
                           Approve
                         </Button>
                       ) : (
                         <Link href={`/startups/${s.id}`}>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 text-xs"
-                          >
+                          <Button variant="outline" size="xs">
                             Inspect
+                            <ArrowUpRight />
                           </Button>
                         </Link>
                       )}
@@ -241,9 +252,15 @@ export default function AssessmentsPage() {
                 );
               })}
               {filteredAssessments.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={7} className="px-5 py-8 text-center text-sm text-muted-foreground">
-                    No assessments matching selected filter.
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={7} className="whitespace-normal p-0">
+                    <EmptyState
+                      size="compact"
+                      tone="violet"
+                      icon={ClipboardCheck}
+                      title="No assessments matching selected filter"
+                      hint="Pick another cycle filter above, or open a startup to prepare its scorecard."
+                    />
                   </TableCell>
                 </TableRow>
               )}

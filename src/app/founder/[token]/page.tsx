@@ -13,6 +13,7 @@ import {
 import { FounderPortalClient } from './FounderPortalClient';
 import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { ToneIcon, TonePill } from '@/lib/tones';
 
 interface PageProps {
   params: Promise<{ token: string }>;
@@ -43,41 +44,37 @@ export default async function FounderPortalPage({ params }: PageProps) {
 
   if (linkError || !link) {
     return (
-      <div className="min-h-screen bg-[var(--md-surface-container-low)] flex flex-col items-center justify-center p-6 text-center antialiased">
-        <div className="max-w-md w-full bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-8 space-y-5 shadow-[var(--shadow-card)]">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center mx-auto text-red-600 shadow-2xs">
-            <ShieldAlert className="w-7 h-7" />
-          </div>
+      <div className="folio-canvas flex min-h-screen flex-col items-center justify-center p-6 text-center antialiased">
+        <div className="relative w-full max-w-md space-y-6 overflow-hidden rounded-[24px] border border-[var(--card-border)] bg-white p-8 shadow-[0_24px_60px_-28px_rgb(16_24_40/0.35)]">
+          {/* Thin risk edge along the top */}
+          <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-rose)]" />
+          <ToneIcon tone="rose" icon={ShieldAlert} gradient size="lg" className="mx-auto h-14 w-14 [&>svg]:h-7 [&>svg]:w-7" />
 
-          <div className="space-y-2">
-            <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full inline-block">
+          <div className="space-y-2.5">
+            <TonePill tone="rose" dot className="text-[11px]">
               Access Restricted
-            </span>
-            <h1 className="text-2xl font-bold text-zinc-950">
-              Invalid or Expired Link
-            </h1>
-            <p className="text-sm text-zinc-500 leading-relaxed">
+            </TonePill>
+            <h1 className="font-heading text-2xl font-semibold tracking-[-0.03em] text-[#101828]">Invalid or Expired Link</h1>
+            <p className="text-sm leading-relaxed text-[#667085]">
               This founder portal magic link is invalid, has expired, or was revoked by incubator
               administration.
             </p>
           </div>
 
-          <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-xs text-zinc-600 text-left space-y-1.5">
-            <p className="font-semibold text-zinc-900">What should I do?</p>
+          <div className="space-y-1.5 rounded-2xl bg-[#F9FAFB] p-4 text-left text-xs leading-5 text-[#475467] ring-1 ring-inset ring-[#EEF0F3]">
+            <p className="font-semibold text-[#101828]">What should I do?</p>
             <p>
               Please contact your assigned Portfolio Manager or Portfolio Head at FITT to request a fresh,
               active founder portal link.
             </p>
           </div>
 
-          <div className="pt-2">
-            <Link
-              href="/login"
-              className="inline-flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs transition-colors shadow-2xs"
-            >
-              <ArrowLeft className="w-4 h-4" /> Return to Staff Login
-            </Link>
-          </div>
+          <Link
+            href="/login"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[image:var(--grad-brand)] px-4 text-sm font-semibold text-white shadow-[0_10px_22px_-12px_rgb(29_53_87/0.8)] transition-shadow hover:shadow-[0_14px_26px_-12px_rgb(29_53_87/0.85)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden /> Return to Staff Login
+          </Link>
         </div>
       </div>
     );

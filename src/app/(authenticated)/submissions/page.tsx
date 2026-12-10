@@ -3,12 +3,13 @@
 import { useState } from 'react';
 import { useStore } from '@/store';
 import { scopeStartups } from '@/lib/rbac';
-import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import { TonePill, ToneAvatar, type Tone } from '@/lib/tones';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import Link from 'next/link';
 import { toast } from 'sonner';
-import { RequestType } from '@/types';
+import { DataRequest, RequestType } from '@/types';
 import {
   FileText,
   Clock,
@@ -16,13 +17,15 @@ import {
   AlertTriangle,
   Plus,
   ExternalLink,
-  X,
   FileCheck,
+  Send,
+  X,
 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
 import {
   Table,
   TableBody,
@@ -31,6 +34,45 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+
+/** Data request status → tone (statusTone() would leave RETURNED neutral and SUBMITTED amber). */
+const REQUEST_STATUS_TONE: Record<DataRequest['status'], Tone> = {
+  OPEN: 'amber',
+  SUBMITTED: 'ocean',
+  ACCEPTED: 'emerald',
+  RETURNED: 'rose',
+};
+
+/** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
+function TabCount({ n }: { n: number }) {
+  return (
+    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+      {n}
+    </span>
+  );
+}
+
+/** Startup name cell: gradient initials + link to the startup page. */
+function StartupLink({ id, name }: { id: string; name: string }) {
+  return (
+    <Link href={`/startups/${id}`} className="group/link flex items-center gap-3">
+      <ToneAvatar name={name} size="sm" square />
+      <span className="font-medium text-[#101828] group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
+        {name}
+      </span>
+      <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+    </Link>
+  );
+}
+
+/** Request category chip, e.g. MONTHLY_FINANCIALS → "Monthly Financials". */
+function CategoryTag({ type }: { type: string }) {
+  return (
+    <span className="inline-flex rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-medium capitalize text-[#344054]">
+      {type.replace(/_/g, ' ').toLowerCase()}
+    </span>
+  );
+}
 
 export default function SubmissionsPage() {
   const { currentUser, startups, submissions, dataRequests, updateSubmission, addDataRequest } = useStore();
@@ -133,91 +175,97 @@ export default function SubmissionsPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="heading-display text-zinc-900" style={{ fontSize: 'var(--type-display)' }}>
-            Founder Submissions
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            Review monthly MIS uploads, financial accounts, and track pending compliance data requests.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={() => setRequestModalOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-9 gap-1.5 shadow-2xs"
-          >
-            <Plus className="h-3.5 w-3.5" />
+      <PageHeader
+        title="Founder Submissions"
+        subtitle="Review monthly MIS uploads, financial accounts, and track pending compliance data requests."
+        actions={
+          <Button variant="amber" onClick={() => setRequestModalOpen(true)}>
+            <Plus />
             <span>New Data Request</span>
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Metric Cards Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          tone="amber"
           title="Pending Reviews"
           value={pending.length}
           icon={Clock}
-          trend="~ Needs action"
+          trend="Needs action"
+          trendTone="amber"
           subtitle="awaiting verification"
-          valueClassName={pending.length > 0 ? "text-[#457B9D]" : ""}
+          emptyHint="Nothing waiting for review"
         />
         <StatCard
+          tone="emerald"
           title="Accepted Submissions"
           value={accepted.length}
           icon={FileCheck}
-          trend="~ Verified & logged"
+          trend="Verified & logged"
+          trendTone="emerald"
           subtitle="records synced"
+          emptyHint="No accepted filings yet"
         />
         <StatCard
+          tone="ocean"
           title="Open Data Requests"
           value={openRequests.length}
           icon={FileText}
-          trend="~ Active requests"
+          trend="Active requests"
+          trendTone="ocean"
           subtitle="dispatched to founders"
+          emptyHint="No open requests"
+          emptyAction={{ label: 'New data request', onClick: () => setRequestModalOpen(true) }}
         />
         <StatCard
+          tone="rose"
           title="Overdue Filings"
           value={overdueRequests.length}
           icon={AlertTriangle}
-          trend="~ Escalation required"
+          trend="Escalation required"
+          trendTone="rose"
           subtitle="past submission deadline"
-          valueClassName={overdueRequests.length > 0 ? "text-destructive" : ""}
+          emptyHint="Nothing overdue"
         />
       </div>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'pending' | 'accepted' | 'requests')} className="w-full">
-        <TabsList className="">
-          <TabsTrigger value="pending" className="font-medium">
-            Pending Review ({pending.length})
+        <TabsList>
+          <TabsTrigger value="pending" className="group/tab">
+            Pending Review <TabCount n={pending.length} />
           </TabsTrigger>
-          <TabsTrigger value="accepted" className="font-medium">
-            Accepted ({accepted.length})
+          <TabsTrigger value="accepted" className="group/tab">
+            Accepted <TabCount n={accepted.length} />
           </TabsTrigger>
-          <TabsTrigger value="requests" className="font-medium">
-            Open Requests ({openRequests.length})
+          <TabsTrigger value="requests" className="group/tab">
+            Open Requests <TabCount n={openRequests.length} />
           </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: PENDING */}
         <TabsContent value="pending" className="mt-4">
-          <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5">
-              <CardTitle className="text-base font-bold tracking-tight">Submissions Awaiting Verification</CardTitle>
-              <CardDescription className="text-xs">Founders have submitted data files. Review and verify to update venture records.</CardDescription>
+          <Card tone="amber">
+            <CardHeader>
+              <CardTitle>
+                <Clock />
+                Submissions Awaiting Verification
+              </CardTitle>
+              <CardDescription className="sm:pl-12">
+                Founders have submitted data files. Review and verify to update venture records.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="px-3">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Submitted On</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Request Title</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Category</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground text-right">Actions</TableHead>
+                    <TableHead>Startup</TableHead>
+                    <TableHead>Submitted On</TableHead>
+                    <TableHead>Request Title</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -225,49 +273,43 @@ export default function SubmissionsPage() {
                     const s = accessibleStartups.find((st) => st.id === sub.startupId);
                     const req = scopedRequests.find((r) => r.id === sub.requestId);
                     return (
-                      <TableRow key={sub.id} className="hover:bg-muted/50">
-                        <TableCell className="px-5 py-3 font-semibold text-foreground">
-                          {s ? (
-                            <Link href={`/startups/${s.id}`} className="text-primary hover:underline flex items-center gap-1">
-                              <span>{s.name}</span>
-                              <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                            </Link>
-                          ) : (
-                            '-'
-                          )}
+                      <TableRow key={sub.id}>
+                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                        <TableCell className="tabular-nums text-[#475467]">{sub.submittedOn}</TableCell>
+                        <TableCell className="font-medium text-[#101828]">{req?.title || 'Monthly Operating Update'}</TableCell>
+                        <TableCell>
+                          <CategoryTag type={req?.type || 'MIS'} />
                         </TableCell>
-                        <TableCell className="px-5 py-3 tabular-nums text-xs text-muted-foreground">{sub.submittedOn}</TableCell>
-                        <TableCell className="px-5 py-3 font-medium text-foreground">{req?.title || 'Monthly Operating Update'}</TableCell>
-                        <TableCell className="px-5 py-3">
-                          <Badge variant="outline" className="text-[10px]">
-                            {req?.type || 'MIS'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="px-5 py-3 text-right space-x-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleApprove(sub.id)}
-                            className="h-7 text-xs bg-emerald-600 hover:bg-emerald-700 text-white"
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleReject(sub.id)}
-                            className="h-7 text-xs border-destructive text-destructive hover:bg-destructive/10"
-                          >
-                            Reject
-                          </Button>
+                        <TableCell className="text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <Button size="xs" variant="emerald" onClick={() => handleApprove(sub.id)}>
+                              <CheckCircle2 />
+                              Approve
+                            </Button>
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={() => handleReject(sub.id)}
+                              className="text-[var(--tint-rose-fg)] hover:border-[var(--tint-rose-ring)] hover:bg-[var(--tint-rose-bg)]"
+                            >
+                              <X />
+                              Reject
+                            </Button>
+                          </div>
                         </TableCell>
                       </TableRow>
                     );
                   })}
                   {pending.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={5} className="px-5 py-10 text-center text-sm text-muted-foreground font-medium">
-                        <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto mb-2 opacity-80" />
-                        No pending submissions. All portfolio company filings are verified!
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={5} className="whitespace-normal p-0">
+                        <EmptyState
+                          size="compact"
+                          tone="emerald"
+                          icon={CheckCircle2}
+                          title="No pending submissions"
+                          hint="All portfolio company filings are verified!"
+                        />
                       </TableCell>
                     </TableRow>
                   )}
@@ -279,20 +321,25 @@ export default function SubmissionsPage() {
 
         {/* TAB 2: ACCEPTED */}
         <TabsContent value="accepted" className="mt-4">
-          <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5">
-              <CardTitle className="text-base font-bold tracking-tight">Accepted Submissions History</CardTitle>
-              <CardDescription className="text-xs">Historical record of all approved filings, metrics, and certificates.</CardDescription>
+          <Card tone="emerald">
+            <CardHeader>
+              <CardTitle>
+                <FileCheck />
+                Accepted Submissions History
+              </CardTitle>
+              <CardDescription className="sm:pl-12">
+                Historical record of all approved filings, metrics, and certificates.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="px-3">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Submitted On</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Request Title</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Reviewed By</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Status</TableHead>
+                    <TableHead>Startup</TableHead>
+                    <TableHead>Submitted On</TableHead>
+                    <TableHead>Request Title</TableHead>
+                    <TableHead>Reviewed By</TableHead>
+                    <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -300,30 +347,29 @@ export default function SubmissionsPage() {
                     const s = accessibleStartups.find((st) => st.id === sub.startupId);
                     const req = scopedRequests.find((r) => r.id === sub.requestId);
                     return (
-                      <TableRow key={sub.id} className="hover:bg-muted/50">
-                        <TableCell className="px-5 py-3 font-semibold text-foreground">
-                          {s ? (
-                            <Link href={`/startups/${s.id}`} className="text-primary hover:underline flex items-center gap-1">
-                              <span>{s.name}</span>
-                              <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                            </Link>
-                          ) : (
-                            '-'
-                          )}
-                        </TableCell>
-                        <TableCell className="px-5 py-3 tabular-nums text-xs text-muted-foreground">{sub.submittedOn}</TableCell>
-                        <TableCell className="px-5 py-3 font-medium text-foreground">{req?.title || 'Operating Metrics'}</TableCell>
-                        <TableCell className="px-5 py-3 text-muted-foreground font-medium text-xs">{sub.reviewedBy || 'Associate Review'}</TableCell>
-                        <TableCell className="px-5 py-3">
-                          <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[10px]">VERIFIED</Badge>
+                      <TableRow key={sub.id}>
+                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                        <TableCell className="tabular-nums text-[#475467]">{sub.submittedOn}</TableCell>
+                        <TableCell className="font-medium text-[#101828]">{req?.title || 'Operating Metrics'}</TableCell>
+                        <TableCell className="text-[13px] text-[#475467]">{sub.reviewedBy || 'Associate Review'}</TableCell>
+                        <TableCell>
+                          <TonePill tone="emerald" dot>
+                            Verified
+                          </TonePill>
                         </TableCell>
                       </TableRow>
                     );
                   })}
                   {accepted.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={5} className="px-5 py-8 text-center text-sm text-muted-foreground">
-                        No accepted submissions recorded.
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={5} className="whitespace-normal p-0">
+                        <EmptyState
+                          size="compact"
+                          tone="emerald"
+                          icon={FileCheck}
+                          title="No accepted submissions recorded"
+                          hint="Approved filings will be listed here once reviewed."
+                        />
                       </TableCell>
                     </TableRow>
                   )}
@@ -335,20 +381,25 @@ export default function SubmissionsPage() {
 
         {/* TAB 3: OPEN REQUESTS */}
         <TabsContent value="requests" className="mt-4">
-          <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5">
-              <CardTitle className="text-base font-bold tracking-tight">Active Data Requests</CardTitle>
-              <CardDescription className="text-xs">Formal data requests issued to portfolio founders with statutory deadlines.</CardDescription>
+          <Card tone="ocean">
+            <CardHeader>
+              <CardTitle>
+                <FileText />
+                Active Data Requests
+              </CardTitle>
+              <CardDescription className="sm:pl-12">
+                Formal data requests issued to portfolio founders with statutory deadlines.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="px-3">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Request Title</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Category</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Due Date</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Status</TableHead>
+                    <TableHead>Startup</TableHead>
+                    <TableHead>Request Title</TableHead>
+                    <TableHead>Category</TableHead>
+                    <TableHead>Due Date</TableHead>
+                    <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -356,42 +407,47 @@ export default function SubmissionsPage() {
                     const s = accessibleStartups.find((st) => st.id === req.startupId);
                     const isOverdue = new Date().getTime() > new Date(req.dueDate).getTime() && req.status === 'OPEN';
                     return (
-                      <TableRow key={req.id} className="hover:bg-muted/50">
-                        <TableCell className="px-5 py-3 font-semibold text-foreground">
-                          {s ? (
-                            <Link href={`/startups/${s.id}`} className="text-primary hover:underline flex items-center gap-1">
-                              <span>{s.name}</span>
-                              <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                            </Link>
-                          ) : (
-                            '-'
+                      <TableRow key={req.id}>
+                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                        <TableCell className="font-medium text-[#101828]">{req.title}</TableCell>
+                        <TableCell>
+                          <CategoryTag type={req.type} />
+                        </TableCell>
+                        <TableCell
+                          className={cn(
+                            'tabular-nums',
+                            isOverdue ? 'font-semibold text-[var(--tint-rose-fg)]' : 'text-[#475467]',
                           )}
-                        </TableCell>
-                        <TableCell className="px-5 py-3 font-medium text-foreground">{req.title}</TableCell>
-                        <TableCell className="px-5 py-3">
-                          <Badge variant="outline" className="text-[10px]">
-                            {req.type}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className={`px-5 py-3 font-mono text-xs ${isOverdue ? 'text-destructive font-bold' : 'text-muted-foreground'}`}>
+                        >
                           {req.dueDate} {isOverdue && '(Overdue)'}
                         </TableCell>
-                        <TableCell className="px-5 py-3">
-                          <Badge
-                            className={`text-[10px] ${
-                              isOverdue
-                                ? 'bg-destructive text-destructive-foreground hover:bg-destructive'
-                                : req.status === 'OPEN'
-                                ? 'bg-amber-100 text-amber-800 border-amber-300'
-                                : 'bg-emerald-600 text-white hover:bg-emerald-600'
-                            }`}
-                          >
-                            {isOverdue ? 'OVERDUE' : req.status}
-                          </Badge>
+                        <TableCell>
+                          <TonePill tone={isOverdue ? 'rose' : REQUEST_STATUS_TONE[req.status] ?? 'neutral'} dot className="capitalize">
+                            {(isOverdue ? 'OVERDUE' : req.status).toLowerCase()}
+                          </TonePill>
                         </TableCell>
                       </TableRow>
                     );
                   })}
+                  {scopedRequests.length === 0 && (
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={5} className="whitespace-normal p-0">
+                        <EmptyState
+                          size="compact"
+                          tone="ocean"
+                          icon={FileText}
+                          title="No data requests issued yet"
+                          hint="Send founders a formal request for MIS, milestone evidence or documents, with a due date."
+                          action={
+                            <Button size="xs" variant="amber" onClick={() => setRequestModalOpen(true)}>
+                              <Plus />
+                              New Data Request
+                            </Button>
+                          }
+                        />
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -401,81 +457,86 @@ export default function SubmissionsPage() {
 
       {/* New Request Modal */}
       {requestModalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[var(--md-outline-variant)] animate-in fade-in-50 zoom-in-95">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-bold text-zinc-900">Create New Data Request</h2>
-              <button
-                onClick={() => setRequestModalOpen(false)}
-                className="text-zinc-400 hover:text-zinc-600 p-1 rounded-md"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className={modalStyles.overlay}>
+          <div role="dialog" aria-modal="true" aria-labelledby="dr-title" className={cn(modalStyles.panel, 'max-w-md')}>
+            <ModalHeader
+              icon={FileText}
+              tone="amber"
+              title={<span id="dr-title">Create New Data Request</span>}
+              subtitle="Request filings from a portfolio founder"
+              onClose={() => setRequestModalOpen(false)}
+            />
 
-            <form onSubmit={handleCreateRequest} className="space-y-4 mt-4">
-              <div>
-                <Label className="text-xs font-semibold text-zinc-700">Portfolio Startup</Label>
-                <select
-                  value={targetStartupId}
-                  onChange={(e) => setTargetStartupId(e.target.value)}
-                  className="w-full mt-1 px-3 py-2 text-sm border border-[var(--md-outline-variant)] rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-                >
-                  {accessibleStartups.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.sector})
-                    </option>
-                  ))}
-                </select>
+            <form onSubmit={handleCreateRequest} className="flex min-h-0 flex-1 flex-col">
+              <div className={cn(modalStyles.body, 'space-y-4')}>
+                <div>
+                  <label htmlFor="dr-startup" className={modalStyles.label}>
+                    Portfolio Startup
+                  </label>
+                  <select
+                    id="dr-startup"
+                    value={targetStartupId}
+                    onChange={(e) => setTargetStartupId(e.target.value)}
+                    className={modalStyles.field}
+                  >
+                    {accessibleStartups.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.sector})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="dr-request-title" className={modalStyles.label}>
+                    Request Title
+                  </label>
+                  <input
+                    id="dr-request-title"
+                    value={reqTitle}
+                    onChange={(e) => setReqTitle(e.target.value)}
+                    placeholder="e.g. Q3 Utilization Certificate & Financial MIS"
+                    className={modalStyles.field}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="dr-type" className={modalStyles.label}>
+                    Request Category
+                  </label>
+                  <select
+                    id="dr-type"
+                    value={reqType}
+                    onChange={(e) => setReqType(e.target.value as RequestType)}
+                    className={modalStyles.field}
+                  >
+                    <option value="MONTHLY_FINANCIALS">Monthly Financials & MIS</option>
+                    <option value="MILESTONE_STATUS">Milestone Status & Evidence</option>
+                    <option value="TRACTION">Traction & Growth KPIs</option>
+                    <option value="CUSTOM">Custom Document / Utilization Certificate</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="dr-due" className={modalStyles.label}>
+                    Due Date
+                  </label>
+                  <input
+                    id="dr-due"
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className={modalStyles.field}
+                  />
+                </div>
               </div>
 
-              <div>
-                <Label className="text-xs font-semibold text-zinc-700">Request Title</Label>
-                <Input
-                  value={reqTitle}
-                  onChange={(e) => setReqTitle(e.target.value)}
-                  placeholder="e.g. Q3 Utilization Certificate & Financial MIS"
-                  className="mt-1"
-                />
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold text-zinc-700">Request Category</Label>
-                <select
-                  value={reqType}
-                  onChange={(e) => setReqType(e.target.value as RequestType)}
-                  className="w-full mt-1 px-3 py-2 text-sm border border-[var(--md-outline-variant)] rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-                >
-                  <option value="MONTHLY_FINANCIALS">Monthly Financials & MIS</option>
-                  <option value="MILESTONE_STATUS">Milestone Status & Evidence</option>
-                  <option value="TRACTION">Traction & Growth KPIs</option>
-                  <option value="CUSTOM">Custom Document / Utilization Certificate</option>
-                </select>
-              </div>
-
-              <div>
-                <Label className="text-xs font-semibold text-zinc-700">Due Date</Label>
-                <Input
-                  type="date"
-                  value={dueDate}
-                  onChange={(e) => setDueDate(e.target.value)}
-                  className="mt-1"
-                />
-              </div>
-
-              <div className="flex justify-end gap-2 pt-2 border-t border-[var(--md-outline-variant)]">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setRequestModalOpen(false)}
-                  className="text-xs"
-                >
+              <div className={modalStyles.footer}>
+                <Button type="button" variant="outline" onClick={() => setRequestModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
-                >
+                <Button type="submit" variant="amber">
+                  <Send />
                   Send Data Request
                 </Button>
               </div>

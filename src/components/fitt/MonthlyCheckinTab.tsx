@@ -1,5 +1,7 @@
-import type React from 'react';
 import { FittTracker } from '@/types';
+import { Boxes, Flame, PackageCheck, PieChart, Percent, TrendingUp, Users } from 'lucide-react';
+import { Kpi } from './Kpi';
+import { SectionTitle } from './SectionTitle';
 import styles from './fitt.module.css';
 import { cx, fmtLakh, monthLabel } from './helpers';
 
@@ -11,7 +13,7 @@ export function MonthlyCheckinTab({ tracker }: { tracker: FittTracker }) {
 
   return (
     <section className={styles.panel}>
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <span className={styles.note}>Month</span>
         <select className={styles.monthSelect} defaultValue={checkin.month}>
           <option value={checkin.month}>{monthLabel(checkin.month)}</option>
@@ -20,22 +22,22 @@ export function MonthlyCheckinTab({ tracker }: { tracker: FittTracker }) {
       </div>
 
       <div className={cx(styles.grid, styles.kpis)}>
-        <div className={styles.kpi}><span>Monthly revenue</span><b>{fmtLakh(checkin.monthlyRevenue)}</b><small>{checkin.monthlyRevenueNote}</small></div>
-        <div className={styles.kpi}><span>Monthly burn</span><b>{fmtLakh(checkin.monthlyBurn)}</b></div>
-        <div className={styles.kpi}><span>Paying customers</span><b>{checkin.payingCustomers}</b><small>{checkin.payingCustomersNote}</small></div>
-        <div className={styles.kpi}><span>Gross margin</span><b>{checkin.grossMarginPct}%</b><small>{checkin.grossMarginNote}</small></div>
-        <div className={styles.kpi}><span>Product stage</span><b>{checkin.productStage}</b><small>{checkin.productStageNote}</small></div>
+        <Kpi tone="emerald" icon={TrendingUp} label="Monthly revenue" value={fmtLakh(checkin.monthlyRevenue)} note={checkin.monthlyRevenueNote} />
+        <Kpi tone="amber" icon={Flame} label="Monthly burn" value={fmtLakh(checkin.monthlyBurn)} />
+        <Kpi tone="ocean" icon={Users} label="Paying customers" value={checkin.payingCustomers} note={checkin.payingCustomersNote} />
+        <Kpi tone="violet" icon={Percent} label="Gross margin" value={`${checkin.grossMarginPct}%`} note={checkin.grossMarginNote} />
+        <Kpi tone="brand" icon={Boxes} label="Product stage" value={checkin.productStage} note={checkin.productStageNote} />
       </div>
 
       <div className={cx(styles.grid, styles.g2)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Order pipeline (₹ lakh)</p>
+          <SectionTitle icon={PackageCheck} tone="emerald">Order pipeline (₹ lakh)</SectionTitle>
           <HorizontalBarChartComponent
             data={checkin.orderPipeline.map(o => ({
               label: o.name,
               value: o.amountLakh,
               max: o.capLakh,
-              color: o.tone === 'strong' ? '#19686b' : o.tone === 'moderate' ? '#2b6485' : '#a5acb2',
+              color: o.tone === 'strong' ? 'var(--chart-3)' : o.tone === 'moderate' ? 'var(--chart-1)' : 'var(--chart-4)',
               unit: ' L',
               badge: o.tone === 'strong' ? 'Executed' : o.tone === 'moderate' ? 'In Progress' : 'PO Awaited',
             }))}
@@ -45,7 +47,7 @@ export function MonthlyCheckinTab({ tracker }: { tracker: FittTracker }) {
           />
         </div>
         <div className={styles.card}>
-          <p className={styles.lbl}>Customer concentration</p>
+          <SectionTitle icon={PieChart} tone="amber">Customer concentration</SectionTitle>
           <GaugeChartComponent
             value={checkin.customerConcentrationPct}
             title="Single Buyer Risk"
@@ -53,13 +55,23 @@ export function MonthlyCheckinTab({ tracker }: { tracker: FittTracker }) {
             threshold={50}
             dangerAbove
           />
-          <p className={styles.lbl} style={{ marginTop: 18 }}>Fundraising status</p>
-          <div>
-            {stages.map(s => (
-              <span key={s} className={cx(styles.chip, s === checkin.fundraisingStage && styles.chipInfo)}>{s}</span>
+          <p className={styles.lbl2}>Fundraising status</p>
+          <div className={styles.chips}>
+            {stages.map((s, i) => (
+              <span
+                key={s}
+                className={cx(
+                  styles.chip,
+                  s === checkin.fundraisingStage
+                    ? styles.chipInfo
+                    : i < stages.indexOf(checkin.fundraisingStage) && styles.chipDone,
+                )}
+              >
+                {s}
+              </span>
             ))}
           </div>
-          <div style={{ fontSize: 13, marginTop: 8 }}>{checkin.fundraisingNote}</div>
+          <div style={{ fontSize: 13, marginTop: 10, color: '#344054' }}>{checkin.fundraisingNote}</div>
         </div>
       </div>
 

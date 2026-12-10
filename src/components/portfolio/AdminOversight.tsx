@@ -15,9 +15,12 @@ import {
   MentorEvent,
   MentorEventKind,
 } from '@/lib/oversight';
+import { cn } from '@/lib/utils';
+import { BandPill, TONES, TonePill, ToneAvatar, ToneIcon, chipClass, type Tone } from '@/lib/tones';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { StatCard } from '@/components/ui/stat-card';
+import { EmptyState } from '@/components/ui/empty-state';
 import {
   Activity,
   AlertTriangle,
@@ -31,24 +34,21 @@ import {
   MessageSquare,
   ExternalLink,
   ShieldCheck,
+  Filter,
 } from 'lucide-react';
-
-const BAND_STYLE: Record<Band, string> = {
-  HEALTHY: 'bg-[var(--color-green-600)] text-white',
-  WATCH: 'bg-[var(--color-amber-600)] text-white',
-  AT_RISK: 'bg-[var(--color-orange-600)] text-white',
-  CRITICAL: 'bg-[var(--md-error)] text-white',
-};
 
 const BAND_RANK: Record<Band, number> = { CRITICAL: 0, AT_RISK: 1, WATCH: 2, HEALTHY: 3 };
 
-const EVENT_STYLE: Record<MentorEventKind, { icon: typeof Clock; cls: string; label: string }> = {
-  REQUESTED: { icon: Clock, cls: 'text-zinc-500', label: 'Requested' },
-  GRANTED: { icon: CheckCircle2, cls: 'text-[var(--color-green-600)]', label: 'Granted' },
-  DECLINED: { icon: XCircle, cls: 'text-[var(--md-error)]', label: 'Declined' },
-  SESSION: { icon: MessageSquare, cls: 'text-[var(--md-primary)]', label: 'Session' },
-  CLOSED: { icon: CheckCircle2, cls: 'text-zinc-400', label: 'Closed' },
+const EVENT_STYLE: Record<MentorEventKind, { icon: typeof Clock; tone: Tone; label: string }> = {
+  REQUESTED: { icon: Clock, tone: 'amber', label: 'Requested' },
+  GRANTED: { icon: CheckCircle2, tone: 'emerald', label: 'Granted' },
+  DECLINED: { icon: XCircle, tone: 'rose', label: 'Declined' },
+  SESSION: { icon: MessageSquare, tone: 'ocean', label: 'Session' },
+  CLOSED: { icon: CheckCircle2, tone: 'neutral', label: 'Closed' },
 };
+
+const selectClass =
+  'h-8 rounded-full border border-[#E4E7EC] bg-white pl-3 pr-8 text-[13px] font-medium text-[#475467] outline-none transition-[border-color,box-shadow] hover:border-[#D0D5DD] focus:border-[#457B9D] focus:shadow-[0_0_0_4px_rgb(69_123_157/0.14)]';
 
 function fmtDate(d?: string) {
   if (!d) return '';
@@ -57,14 +57,27 @@ function fmtDate(d?: string) {
   return date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
-function HealthBadge({ health }: { health: StartupHealth | null }) {
-  if (!health) return <span className="text-xs text-zinc-400">No score</span>;
+/** Card title with a gradient icon chip (via Card tone) and the subtitle aligned beside it. */
+function SectionTitle({ icon: Icon, title, subtitle }: { icon: typeof Clock; title: string; subtitle: string }) {
   return (
-    <div className="flex items-center gap-1.5 whitespace-nowrap">
-      <span className="font-semibold text-sm text-zinc-900">{health.total}</span>
-      <Badge className={`${BAND_STYLE[health.band]} text-[10px]`}>{health.band.replace('_', ' ')}</Badge>
+    <CardTitle>
+      <Icon />
+      <span className="min-w-0">
+        <span className="block">{title}</span>
+        <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">{subtitle}</span>
+      </span>
+    </CardTitle>
+  );
+}
+
+function HealthBadge({ health }: { health: StartupHealth | null }) {
+  if (!health) return <span className="text-xs text-[#98A2B3]">No score</span>;
+  return (
+    <div className="flex items-center gap-2 whitespace-nowrap">
+      <span className="text-sm font-semibold tabular-nums text-[#101828]">{health.total}</span>
+      <BandPill band={health.band} />
       {health.delta !== null && health.delta !== 0 && (
-        <span className={`text-[11px] ${health.delta > 0 ? 'text-[var(--color-green-600)]' : 'text-[var(--md-error)]'}`}>
+        <span className={cn('text-[11px] font-semibold tabular-nums', health.delta > 0 ? TONES.emerald.text : TONES.rose.text)}>
           {health.delta > 0 ? '▲' : '▼'} {Math.abs(health.delta)}
         </span>
       )}
@@ -120,32 +133,20 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
   const allOpen = visible.length > 0 && visible.every((r) => expanded[r.startup.id]);
 
   return (
-    <Card className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
-      <CardHeader className="pb-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <CardTitle className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-              <Activity className="h-5 w-5 text-[var(--md-primary)]" />
-              Portfolio Oversight
-            </CardTitle>
-            <p className="text-xs text-zinc-500 mt-0.5">Health and red flags for every startup you head.</p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
+    <Card tone="rose" className="gap-0 pb-0">
+      <CardHeader className="gap-5 pb-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <SectionTitle icon={Activity} title="Portfolio Oversight" subtitle="Health and red flags for every startup you head." />
+          <div className="flex flex-wrap items-center gap-1.5">
             {(['ALL', 'FLAGGED'] as const).map((f) => (
-              <Button
-                key={f}
-                size="sm"
-                variant={filter === f ? 'default' : 'outline'}
-                className="text-xs h-7"
-                onClick={() => setFilter(f)}
-              >
+              <button key={f} type="button" className={chipClass(filter === f)} onClick={() => setFilter(f)}>
                 {f === 'ALL' ? 'All' : 'With red flags'}
-              </Button>
+              </button>
             ))}
             <Button
-              size="sm"
+              size="xs"
               variant="ghost"
-              className="text-xs h-7"
+              className="h-8 text-[13px] text-[#475467] hover:text-[#101828]"
               onClick={() => setExpanded(allOpen ? {} : Object.fromEntries(visible.map((r) => [r.startup.id, true])))}
             >
               {allOpen ? 'Collapse all' : 'Expand all'}
@@ -153,22 +154,53 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <Stat icon={ShieldCheck} label="Healthy" value={totals.healthy} sub={`of ${rows.length} startups`} tone="green" />
-          <Stat icon={HeartPulse} label="At risk / critical" value={totals.atRisk} tone={totals.atRisk ? 'red' : 'zinc'} />
-          <Stat
-            icon={AlertTriangle}
-            label="Red flags"
-            value={totals.flags}
-            sub={`${totals.flaggedStartups} startup${totals.flaggedStartups === 1 ? '' : 's'}`}
-            tone={totals.flags ? 'red' : 'zinc'}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard
+            className="shadow-none"
+            icon={ShieldCheck}
+            title="Healthy"
+            value={totals.healthy}
+            valueClassName={totals.healthy ? TONES.emerald.text : undefined}
+            subtitle={`of ${rows.length} startups`}
           />
-          <Stat icon={AlertTriangle} label="Critical flags" value={totals.critical} tone={totals.critical ? 'red' : 'zinc'} />
+          <StatCard
+            className="shadow-none"
+            icon={HeartPulse}
+            title="At risk / critical"
+            value={totals.atRisk}
+            valueClassName={totals.atRisk ? TONES.rose.text : undefined}
+            emptyHint="No startup at risk"
+          />
+          <StatCard
+            className="shadow-none"
+            icon={AlertTriangle}
+            title="Red flags"
+            value={totals.flags}
+            valueClassName={totals.flags ? TONES.rose.text : undefined}
+            subtitle={`${totals.flaggedStartups} startup${totals.flaggedStartups === 1 ? '' : 's'}`}
+            emptyHint="No active red flags"
+          />
+          <StatCard
+            className="shadow-none"
+            icon={AlertTriangle}
+            title="Critical flags"
+            value={totals.critical}
+            valueClassName={totals.critical ? TONES.rose.text : undefined}
+            emptyHint="Nothing critical"
+          />
         </div>
       </CardHeader>
 
-      <CardContent className="p-0 divide-y divide-[var(--md-outline-variant)]">
-        {visible.length === 0 && <div className="p-6 text-center text-xs text-zinc-400">No startups match this filter.</div>}
+      <CardContent className="divide-y divide-[#F0F2F5] border-t border-[#F0F2F5] p-0">
+        {visible.length === 0 && (
+          <EmptyState
+            size="compact"
+            icon={Filter}
+            tone="rose"
+            title="No startups match this filter"
+            hint={filter === 'FLAGGED' ? 'None of your startups has an active red flag.' : undefined}
+          />
+        )}
         {visible.map((r) => {
           const open = !!expanded[r.startup.id];
           const activity = open ? getRecentActivity(r.startup.id, activityLogs) : [];
@@ -177,86 +209,101 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
               <button
                 type="button"
                 onClick={() => setExpanded((e) => ({ ...e, [r.startup.id]: !open }))}
-                className="w-full flex flex-col md:flex-row md:items-center gap-2 md:gap-4 px-4 py-3 text-left hover:bg-zinc-50 transition-colors"
+                aria-expanded={open}
+                className={cn(
+                  'flex w-full flex-col gap-2 px-5 py-3.5 text-left transition-colors hover:bg-[#F5F8FF] md:flex-row md:items-center md:gap-4',
+                  open && 'bg-[#F8FAFC]'
+                )}
               >
-                <div className="flex items-center gap-2 md:w-72 min-w-0">
-                  {open ? (
-                    <ChevronDown className="h-4 w-4 text-zinc-400 shrink-0" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-zinc-400 shrink-0" />
-                  )}
-                  <span className="font-semibold text-sm text-zinc-900 truncate">{r.startup.name}</span>
+                <div className="flex min-w-0 items-center gap-3 md:w-80">
+                  <ChevronRight
+                    className={cn('h-4 w-4 shrink-0 text-[#98A2B3] transition-transform duration-200', open && 'rotate-90 text-[#475467]')}
+                  />
+                  <ToneAvatar name={r.startup.name} square size="sm" />
+                  <span className="truncate text-sm font-semibold text-[#101828]">{r.startup.name}</span>
                 </div>
-                <div className="md:w-48">
+                <div className="md:w-56">
                   <HealthBadge health={r.health} />
                 </div>
                 <div>
                   {r.flags.length ? (
-                    <Badge className="bg-[var(--md-error)] text-white text-[10px] gap-1">
-                      <AlertTriangle className="h-3 w-3" />
+                    <TonePill tone="rose">
+                      <AlertTriangle className="h-3 w-3" aria-hidden />
                       {r.flags.length} flag{r.flags.length > 1 ? 's' : ''}
-                    </Badge>
+                    </TonePill>
                   ) : (
-                    <span className="text-xs text-[var(--color-green-600)] font-semibold">No flags</span>
+                    <span className={cn('inline-flex items-center gap-1 text-xs font-semibold', TONES.emerald.text)}>
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                      No flags
+                    </span>
                   )}
                 </div>
               </button>
 
               {open && (
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 px-4 pb-4 pt-1 bg-zinc-50/60">
+                <div className="grid grid-cols-1 gap-4 bg-[#F8FAFC] px-5 pb-5 pt-1 lg:grid-cols-3">
                   {/* Health */}
-                  <section className="bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-3 space-y-2 shadow-[var(--shadow-card)]">
-                    <h4 className="text-xs font-bold text-zinc-500 flex items-center gap-1.5">
-                      <HeartPulse className="h-3.5 w-3.5" /> Startup health
+                  <section className="space-y-2.5 rounded-2xl border border-[var(--card-border)] bg-white p-4">
+                    <h4 className="flex items-center gap-2 text-xs font-semibold text-[#475467]">
+                      <span className={cn('flex h-6 w-6 items-center justify-center rounded-lg', TONES.emerald.soft)}>
+                        <HeartPulse className="h-3.5 w-3.5" aria-hidden />
+                      </span>
+                      Startup health
                     </h4>
                     <HealthBadge health={r.health} />
                     {r.health ? (
-                      <p className="text-[11px] text-zinc-500">
+                      <p className="text-[11px] text-[#667085]">
                         Source: {r.health.source}
                         {r.health.asOf ? ` · ${r.health.asOf}` : ''}
                       </p>
                     ) : (
-                      <p className="text-[11px] text-zinc-500">No approved assessment or FITT 6-month review yet.</p>
+                      <p className="text-[11px] text-[#667085]">No approved assessment or FITT 6-month review yet.</p>
                     )}
                     {r.health?.concerns && (
-                      <p className="text-xs text-zinc-700 bg-[var(--md-surface-container)] rounded-lg p-2">
-                        <b>Concerns:</b> {r.health.concerns}
+                      <p className={cn('rounded-xl p-2.5 text-xs leading-relaxed', TONES.amber.soft)}>
+                        <b className="font-semibold">Concerns:</b> {r.health.concerns}
                       </p>
                     )}
                     {activity.length > 0 && (
-                      <div className="pt-2 border-t border-[var(--md-outline-variant)] space-y-1.5">
-                        <div className="text-[11px] font-semibold text-zinc-500">Recent activity</div>
+                      <div className="space-y-1.5 border-t border-[#F0F2F5] pt-2.5">
+                        <div className="text-[11px] font-semibold text-[#475467]">Recent activity</div>
                         {activity.map((a) => (
-                          <div key={a.id} className="text-[11px] text-zinc-700">
-                            <span className="text-zinc-400">{fmtDate(a.at)}</span> · {a.text}
+                          <div key={a.id} className="text-[11px] leading-relaxed text-[#344054]">
+                            <span className="text-[#98A2B3]">{fmtDate(a.at)}</span> · {a.text}
                           </div>
                         ))}
                       </div>
                     )}
                     <Link
                       href={`/startups/${r.startup.id}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--md-primary)] hover:underline pt-1"
+                      className={cn('inline-flex items-center gap-1 pt-1 text-xs font-semibold hover:underline', TONES.ocean.text)}
                     >
                       Open startup <ExternalLink className="h-3 w-3" />
                     </Link>
                   </section>
 
                   {/* Red flags */}
-                  <section className="lg:col-span-2 bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-3 space-y-2 shadow-[var(--shadow-card)]">
-                    <h4 className="text-xs font-bold text-zinc-500 flex items-center gap-1.5">
-                      <AlertTriangle className="h-3.5 w-3.5" /> Red flags ({r.flags.length})
+                  <section className="space-y-3 rounded-2xl border border-[var(--card-border)] bg-white p-4 lg:col-span-2">
+                    <h4 className="flex items-center gap-2 text-xs font-semibold text-[#475467]">
+                      <span className={cn('flex h-6 w-6 items-center justify-center rounded-lg', TONES.rose.soft)}>
+                        <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
+                      </span>
+                      Red flags ({r.flags.length})
                     </h4>
-                    {r.flags.length === 0 && <p className="text-xs text-[var(--color-green-600)]">No active red flags.</p>}
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2.5">
+                    {r.flags.length === 0 && (
+                      <p className={cn('flex items-center gap-1.5 text-xs font-medium', TONES.emerald.text)}>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+                        No active red flags.
+                      </p>
+                    )}
+                    <ul className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
                       {r.flags.map((f, i) => (
-                        <li key={i} className="text-xs flex items-start gap-1.5">
-                          <span
-                            className={`mt-1 h-1.5 w-1.5 rounded-full shrink-0 ${f.critical ? 'bg-[var(--md-error)]' : 'bg-[var(--color-amber-600)]'}`}
-                          />
-                          <div>
-                            <span className="text-zinc-900 font-medium">{f.text}</span>
-                            <span className="ml-1.5 text-[10px] text-zinc-400">{f.source}</span>
-                            {f.evidence && <p className="text-[11px] text-zinc-500 mt-0.5 line-clamp-3">{f.evidence}</p>}
+                        <li key={i} className="flex items-start gap-2 text-xs">
+                          <span className={cn('mt-1 h-2 w-2 shrink-0 rounded-full', f.critical ? TONES.rose.solid : TONES.amber.solid)} />
+                          <div className="min-w-0">
+                            <span className="font-medium text-[#101828]">{f.text}</span>
+                            <span className="ml-1.5 text-[10px] font-medium text-[#98A2B3]">{f.source}</span>
+                            {f.evidence && <p className="mt-0.5 line-clamp-3 text-[11px] leading-relaxed text-[#667085]">{f.evidence}</p>}
                           </div>
                         </li>
                       ))}
@@ -306,92 +353,135 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
   );
 
   return (
-    <Card className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
-      <CardHeader className="pb-4 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <CardTitle className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-              <Users className="h-5 w-5 text-[var(--md-primary)]" />
-              Mentor Activity
-            </CardTitle>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Everything that has happened in Mentor Connect: requests raised, granted matches, sessions and closures.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <select
-              value={startupId}
-              onChange={(e) => setStartupId(e.target.value)}
-              className="h-7 rounded-md border border-[var(--md-outline-variant)] bg-white px-2 text-xs text-zinc-700"
-              aria-label="Filter by startup"
-            >
-              <option value="ALL">All startups</option>
-              {startups.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-            <select
-              value={kind}
-              onChange={(e) => setKind(e.target.value as 'ALL' | MentorEventKind)}
-              className="h-7 rounded-md border border-[var(--md-outline-variant)] bg-white px-2 text-xs text-zinc-700"
-              aria-label="Filter by event type"
-            >
-              <option value="ALL">All events</option>
-              {(Object.keys(EVENT_STYLE) as MentorEventKind[]).map((k) => (
-                <option key={k} value={k}>
-                  {EVENT_STYLE[k].label}
-                </option>
-              ))}
-            </select>
+    <Card tone="violet" className="gap-0 pb-0">
+      <CardHeader className="gap-5 pb-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <SectionTitle
+            icon={Users}
+            title="Mentor Activity"
+            subtitle="Everything that has happened in Mentor Connect: requests raised, granted matches, sessions and closures."
+          />
+          <div className="flex flex-wrap items-center gap-1.5">
+            <div className="relative">
+              <select
+                value={startupId}
+                onChange={(e) => setStartupId(e.target.value)}
+                className={cn(selectClass, 'max-w-[14rem] appearance-none truncate')}
+                aria-label="Filter by startup"
+              >
+                <option value="ALL">All startups</option>
+                {startups.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+            </div>
+            <div className="relative">
+              <select
+                value={kind}
+                onChange={(e) => setKind(e.target.value as 'ALL' | MentorEventKind)}
+                className={cn(selectClass, 'appearance-none')}
+                aria-label="Filter by event type"
+              >
+                <option value="ALL">All events</option>
+                {(Object.keys(EVENT_STYLE) as MentorEventKind[]).map((k) => (
+                  <option key={k} value={k}>
+                    {EVENT_STYLE[k].label}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+            </div>
             <Link href="/mentor-connect">
-              <Button size="sm" variant="outline" className="text-xs h-7 gap-1">
-                Mentor Connect <ExternalLink className="h-3 w-3" />
+              <Button size="xs" variant="outline" className="h-8 gap-1.5 px-3 text-[13px]">
+                Mentor Connect <ExternalLink className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <Stat icon={Clock} label="Pending requests" value={totals.pending} tone={totals.pending ? 'amber' : 'zinc'} />
-          <Stat icon={CheckCircle2} label="Granted" value={totals.granted} tone="green" />
-          <Stat icon={XCircle} label="Declined" value={totals.declined} tone={totals.declined ? 'red' : 'zinc'} />
-          <Stat icon={Users} label="Active mentorships" value={totals.active} tone="blue" />
-          <Stat icon={MessageSquare} label="Sessions logged" value={totals.sessions} tone="blue" />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+          <StatCard
+            className="p-4 shadow-none"
+            icon={Clock}
+            title="Pending requests"
+            value={totals.pending}
+            valueClassName={totals.pending ? TONES.amber.text : undefined}
+            emptyHint="Nothing waiting"
+          />
+          <StatCard
+            className="p-4 shadow-none"
+            icon={CheckCircle2}
+            title="Granted"
+            value={totals.granted}
+            valueClassName={totals.granted ? TONES.emerald.text : undefined}
+            emptyHint="None granted yet"
+          />
+          <StatCard
+            className="p-4 shadow-none"
+            icon={XCircle}
+            title="Declined"
+            value={totals.declined}
+            valueClassName={totals.declined ? TONES.rose.text : undefined}
+            emptyHint="None declined"
+          />
+          <StatCard
+            className="p-4 shadow-none"
+            icon={Users}
+            title="Active mentorships"
+            value={totals.active}
+            valueClassName={totals.active ? TONES.violet.text : undefined}
+            emptyHint="No live matches"
+          />
+          <StatCard
+            className="p-4 shadow-none"
+            icon={MessageSquare}
+            title="Sessions logged"
+            value={totals.sessions}
+            valueClassName={totals.sessions ? TONES.violet.text : undefined}
+            emptyHint="No sessions yet"
+          />
         </div>
       </CardHeader>
 
-      <CardContent className="p-0">
+      <CardContent className="border-t border-[#F0F2F5] p-0">
         {visible.length === 0 ? (
-          <div className="p-8 text-center text-xs text-zinc-400">
-            {feed.length === 0
-              ? 'No mentor requests or matches yet. Activity from Mentor Connect will appear here.'
-              : 'No activity matches these filters.'}
-          </div>
+          feed.length === 0 ? (
+            <EmptyState
+              size="compact"
+              icon={Users}
+              tone="violet"
+              title="No mentor requests or matches yet"
+              hint="Activity from Mentor Connect will appear here."
+            />
+          ) : (
+            <EmptyState size="compact" icon={Filter} tone="violet" title="No activity matches these filters" />
+          )
         ) : (
-          <ol className="divide-y divide-[var(--md-outline-variant)]">
+          <ol className="divide-y divide-[#F0F2F5]">
             {visible.map((e) => {
-              const { icon: Icon, cls, label } = EVENT_STYLE[e.kind];
+              const { icon: Icon, tone, label } = EVENT_STYLE[e.kind];
               return (
-                <li key={`${e.startup.id}-${e.id}`} className="flex gap-3 px-4 py-3">
-                  <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${cls}`} />
+                <li key={`${e.startup.id}-${e.id}`} className="flex gap-3 px-5 py-3.5 transition-colors hover:bg-[#F8FAFC]">
+                  <ToneIcon tone={tone} icon={Icon} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Link
                         href={`/startups/${e.startup.id}`}
-                        className="text-xs font-semibold text-zinc-900 hover:text-[var(--md-primary)] hover:underline"
+                        className="text-[13px] font-semibold text-[#101828] hover:text-[var(--tint-ocean-fg)] hover:underline"
                       >
                         {e.startup.name}
                       </Link>
-                      <Badge variant="outline" className={`text-[10px] ${cls}`}>
+                      <TonePill tone={tone} className="px-2 text-[11px]">
                         {label}
-                      </Badge>
+                      </TonePill>
                     </div>
-                    <div className="text-xs text-zinc-800 mt-0.5">{e.title}</div>
-                    {e.detail && <p className="text-[11px] text-zinc-500 line-clamp-2">{e.detail}</p>}
+                    <div className="mt-0.5 text-[13px] text-[#344054]">{e.title}</div>
+                    {e.detail && <p className="line-clamp-2 text-xs text-[#667085]">{e.detail}</p>}
                   </div>
-                  <div className="text-[11px] text-zinc-400 whitespace-nowrap">{fmtDate(e.date)}</div>
+                  <div className="whitespace-nowrap text-xs text-[#98A2B3]">{fmtDate(e.date)}</div>
                 </li>
               );
             })}
@@ -399,37 +489,5 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
         )}
       </CardContent>
     </Card>
-  );
-}
-
-function Stat({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  tone,
-}: {
-  icon: typeof Clock;
-  label: string;
-  value: number;
-  sub?: string;
-  tone: 'red' | 'amber' | 'blue' | 'green' | 'zinc';
-}) {
-  const color = {
-    red: 'text-[var(--md-error)]',
-    amber: 'text-[var(--color-amber-600)]',
-    blue: 'text-[var(--md-primary)]',
-    green: 'text-[var(--color-green-600)]',
-    zinc: 'text-zinc-900',
-  }[tone];
-  return (
-    <div className="border border-[var(--md-outline-variant)] rounded-xl px-3 py-2.5">
-      <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
-        <Icon className="h-3.5 w-3.5" />
-        {label}
-      </div>
-      <div className={`text-2xl font-bold ${color}`}>{value}</div>
-      {sub && <div className="text-[10px] text-zinc-400">{sub}</div>}
-    </div>
   );
 }

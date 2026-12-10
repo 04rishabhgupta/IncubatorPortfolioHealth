@@ -2,14 +2,19 @@ import React, { useState } from 'react';
 import { FittTracker } from '@/types';
 import { useStore } from '@/store';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { Send, Presentation } from 'lucide-react';
+import { Send, Presentation, PieChart, Landmark, TrendingDown, Fingerprint, ArrowRight } from 'lucide-react';
+import { EmptyState } from '@/components/ui/empty-state';
+import { TonePill, ToneAvatar, statusTone } from '@/lib/tones';
+import { SectionTitle } from './SectionTitle';
 import { ConnectStartupModal } from '@/components/demoday/ConnectStartupModal';
 import styles from './fitt.module.css';
 import { cx, fmtCr } from './helpers';
 
 import { DonutChartComponent, HorizontalBarChartComponent } from './charts';
+
+// Categorical chart palette from the app tokens (rose last: it means risk elsewhere).
+const DONUT_PALETTE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', '#0EA5E9', '#98A2B3', 'var(--chart-5)'];
 
 export function CompanyFundingTab({
   tracker,
@@ -30,44 +35,47 @@ export function CompanyFundingTab({
 
   return (
     <section className={styles.panel}>
-      <div className={styles.grid} style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))' }}>
+      <div className={styles.grid} style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
         {b.founders.map(f => (
           <div className={cx(styles.card, styles.founder)} key={f.name}>
-            <b>{f.name}</b><br />
-            {f.role} &middot;{' '}
-            {f.commitment === 'PART_TIME'
-              ? <span style={{ color: 'var(--weak)' }}>part-time</span>
-              : 'full-time'}
-            <br />
-            <span className={styles.note}>{f.note}{f.flag ? ` · ${f.flag}` : ''}</span>
+            <ToneAvatar name={f.name} size="md" />
+            <div className="min-w-0">
+              <b>{f.name}</b><br />
+              {f.role} &middot;{' '}
+              {f.commitment === 'PART_TIME'
+                ? <span style={{ color: 'var(--danger-text)', fontWeight: 600 }}>part-time</span>
+                : 'full-time'}
+              <br />
+              <span className={styles.note}>{f.note}{f.flag ? ` · ${f.flag}` : ''}</span>
+            </div>
           </div>
         ))}
       </div>
 
       <div className={styles.card}>
-        <p className={styles.lbl}>Cap table (fully diluted, as-converted)</p>
+        <SectionTitle icon={PieChart} tone="emerald">Cap table (fully diluted, as-converted)</SectionTitle>
         <DonutChartComponent
-          data={b.capTable.map(c => ({
+          data={b.capTable.map((c, i) => ({
             name: c.holder,
             value: c.pct,
-            color: c.color,
+            color: DONUT_PALETTE[i % DONUT_PALETTE.length],
           }))}
           centerLabel="Equity"
           centerValue="100%"
           height={240}
         />
-        {b.capTableNote && <p className={styles.note} style={{ marginTop: 8 }}>{b.capTableNote}</p>}
+        {b.capTableNote && <p className={styles.note} style={{ marginTop: 10 }}>{b.capTableNote}</p>}
       </div>
 
       <div className={cx(styles.grid, styles.g2)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Funding ledger (₹ Cr)</p>
+          <SectionTitle icon={Landmark} tone="emerald">Funding ledger (₹ Cr)</SectionTitle>
           <HorizontalBarChartComponent
             data={b.funding.map(f => ({
               label: f.label,
               value: f.amountCr,
               max: b.fundingWidthDenominatorCr,
-              color: f.kind === 'GRANT' ? '#19686b' : f.kind === 'SIGNING' ? '#a5acb2' : '#163c6a',
+              color: f.kind === 'GRANT' ? 'var(--chart-3)' : f.kind === 'SIGNING' ? 'var(--grey)' : 'var(--chart-1)',
               unit: ' Cr',
               badge: f.kind === 'GRANT' ? 'Grant' : f.kind === 'SIGNING' ? 'Signing' : 'Equity',
             }))}
@@ -77,17 +85,20 @@ export function CompanyFundingTab({
           />
         </div>
         <div className={styles.card}>
-          <p className={styles.lbl}>Valuation</p>
-          <div style={{ fontSize: 14 }}>
-            Round 1 post-money <b>{fmtCr(b.roundPostMoneyCr)}</b> &rarr; current pre-money <b>{fmtCr(b.currentPreMoneyCr)}</b>{' '}
-            <span className={cx(styles.pill, styles.pDanger)}>Down round</span>
+          <SectionTitle icon={TrendingDown} tone="ocean" aside={<span className={cx(styles.pill, styles.pDanger)}>Down round</span>}>
+            Valuation
+          </SectionTitle>
+          <div className={styles.valRow}>
+            <div className={styles.valTile}><span>Round 1 post-money</span><b>{fmtCr(b.roundPostMoneyCr)}</b></div>
+            <ArrowRight className={cx(styles.valArrow, 'h-4 w-4')} aria-label="to" />
+            <div className={styles.valTile}><span>current pre-money</span><b>{fmtCr(b.currentPreMoneyCr)}</b></div>
           </div>
-          <p className={styles.lbl} style={{ marginTop: 18 }}>Use of funds (current round)</p>
+          <p className={styles.lbl2}>Use of funds (current round)</p>
           <DonutChartComponent
-            data={b.useOfFunds.map(u => ({
+            data={b.useOfFunds.map((u, i) => ({
               name: u.label,
               value: u.pct,
-              color: u.color,
+              color: DONUT_PALETTE[i % DONUT_PALETTE.length],
             }))}
             centerLabel="Funds"
             centerValue="100%"
@@ -99,7 +110,7 @@ export function CompanyFundingTab({
       </div>
 
       <div className={styles.card}>
-        <p className={styles.lbl}>Identity and IP facts</p>
+        <SectionTitle icon={Fingerprint} tone="neutral">Identity and IP facts</SectionTitle>
         <table className={styles.table}>
           <tbody>
             <tr><td style={{ width: 220 }} className={styles.note}>CIN</td><td>{b.cin} &middot; {b.roc} &middot; incorporated {b.incorporatedOn}</td></tr>
@@ -112,84 +123,68 @@ export function CompanyFundingTab({
       </div>
 
       {/* Demo Day & Investor Introductions Section */}
-      <div className={styles.card} style={{ marginTop: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <div>
-            <p className={styles.lbl} style={{ margin: 0 }}>Investor & VC Pitches (Demo Day)</p>
-            <span className={styles.note}>Active venture capital connections, pitch tracks, and syndicate introductions</span>
-          </div>
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <Link href="/demo-day" style={{ textDecoration: 'none' }}>
-              <Button size="sm" variant="outline" className="text-xs">
-                <Presentation className="h-3 w-3 mr-1" />
-                Demo Day Platform
+      <div className={styles.card}>
+        <SectionTitle
+          icon={Send}
+          tone="emerald"
+          sub="Active venture capital connections, pitch tracks, and syndicate introductions"
+          aside={
+            <>
+              <Link href="/demo-day" style={{ textDecoration: 'none' }}>
+                <Button size="sm" variant="outline">
+                  <Presentation />
+                  Demo Day Platform
+                </Button>
+              </Link>
+              <Button size="sm" onClick={() => setConnectModalOpen(true)}>
+                <Send />
+                Pitch to Investor
               </Button>
-            </Link>
-            <Button
-              size="sm"
-              onClick={() => setConnectModalOpen(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
-            >
-              <Send className="h-3 w-3 mr-1" />
-              Pitch to Investor
-            </Button>
-          </div>
-        </div>
+            </>
+          }
+        >
+          Investor & VC Pitches (Demo Day)
+        </SectionTitle>
 
         {startupPitches.length === 0 ? (
-          <div style={{ padding: '20px', background: '#f6faff', borderRadius: '8px', border: '1px dashed #c1c7ce', textAlign: 'center' }}>
-            <p style={{ fontSize: '13px', color: '#7e858b', margin: '0 0 8px 0' }}>
-              No pitch connections recorded for {startupName || 'this startup'} yet.
-            </p>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => setConnectModalOpen(true)}
-              className="text-xs text-blue-600 border-blue-200"
-            >
-              <Send className="h-3 w-3 mr-1.5" />
-              Introduce to an Investor or VC
-            </Button>
-          </div>
+          <EmptyState
+            framed
+            size="compact"
+            icon={Send}
+            tone="emerald"
+            title={`No pitch connections recorded for ${startupName || 'this startup'} yet.`}
+            action={
+              <Button size="sm" variant="outline" onClick={() => setConnectModalOpen(true)}>
+                <Send />
+                Introduce to an Investor or VC
+              </Button>
+            }
+          />
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {startupPitches.map((p) => {
               const inv = investors.find((i) => i.id === p.investorId);
               return (
-                <div
-                  key={p.id}
-                  style={{
-                    padding: '12px 16px',
-                    border: '1px solid #dde3ea',
-                    borderRadius: '8px',
-                    background: '#FFFFFF',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <b style={{ fontSize: '13px', color: '#161c21' }}>{inv?.firm || 'Investor Firm'}</b>
-                      <span style={{ fontSize: '12px', color: '#7e858b' }}>
-                        ({inv?.name || 'Partner'} &middot; {p.round})
-                      </span>
-                      <Badge className="text-[10px] bg-blue-100 text-blue-800 border-blue-200 font-semibold">
-                        {p.status}
-                      </Badge>
-                    </div>
-                    <div style={{ fontSize: '12px', color: '#595f65', marginTop: 4 }}>
-                      Ask: <b style={{ color: '#19686b' }}>{p.askAmount}</b>
-                      {p.nextAction && <span> &middot; Next: {p.nextAction}</span>}
-                    </div>
-                    {p.notes && (
-                      <div style={{ fontSize: '11px', color: '#7e858b', marginTop: 2 }}>
-                        {p.notes}
+                <div key={p.id} className={styles.pitch}>
+                  <div className="flex min-w-0 items-start gap-3">
+                    <ToneAvatar name={inv?.firm || 'Investor Firm'} square size="md" />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <b className="text-[13.5px] font-semibold text-[#101828]">{inv?.firm || 'Investor Firm'}</b>
+                        <span className="text-xs text-[#667085]">
+                          ({inv?.name || 'Partner'} &middot; {p.round})
+                        </span>
+                        <TonePill tone={statusTone(p.status)}>{p.status}</TonePill>
                       </div>
-                    )}
+                      <div className="mt-1 text-xs text-[#475467]">
+                        Ask: <b className="font-semibold text-[var(--tint-emerald-fg)]">{p.askAmount}</b>
+                        {p.nextAction && <span> &middot; Next: {p.nextAction}</span>}
+                      </div>
+                      {p.notes && <div className="mt-0.5 text-[11.5px] text-[#667085]">{p.notes}</div>}
+                    </div>
                   </div>
                   <Link href="/demo-day">
-                    <Button size="sm" variant="ghost" className="text-xs text-blue-600">
+                    <Button size="sm" variant="ghost" className="text-[var(--tint-ocean-fg)]">
                       Manage Track &rarr;
                     </Button>
                   </Link>

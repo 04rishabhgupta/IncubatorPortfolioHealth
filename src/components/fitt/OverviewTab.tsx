@@ -1,8 +1,11 @@
-import type React from 'react';
 import { FittTracker, MonthlyMetrics, Startup } from '@/types';
+import { BarChart3, Flag, Flame, Gauge, Hourglass, Landmark, ListChecks, Sparkles, TrendingUp, Wallet, Workflow } from 'lucide-react';
+import { ToneIcon, TonePill } from '@/lib/tones';
 import styles from './fitt.module.css';
 import { NeedsAttention } from './NeedsAttention';
-import { cx, fmtLakh, fmtLakhVal, fmtCr, overallBandLabel, overallBandColor, monthLabel } from './helpers';
+import { Kpi } from './Kpi';
+import { SectionTitle } from './SectionTitle';
+import { cx, fmtLakh, fmtLakhVal, fmtCr, overallBandLabel, monthLabel } from './helpers';
 
 import { HorizontalBarChartComponent } from './charts';
 
@@ -25,93 +28,72 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
     .slice(0, 3)
     .map((s, i) => ({ ...s, ordinal: i + 1 }));
 
+  const scoreTone = overallPct >= 75 ? 'emerald' : overallPct >= 60 ? 'amber' : 'rose';
+  const runwayTone = runway < 3 ? 'rose' : runway < 6 ? 'amber' : 'emerald';
+  const activeRedFlags = tracker.redFlags.filter((f) => f.value).length;
+
   return (
     <section className={styles.panel}>
-      <div className={cx(styles.grid, styles.kpis)}>
-        <div className={styles.kpi}>
-          <span>Overall score</span>
-          <b>{overallPct}%</b>
-          <small style={{ color: overallBandColor(overallPct) }}>{overallBandLabel(overallPct)}</small>
-        </div>
-        <div className={styles.kpi}>
-          <span>Cash in bank</span>
-          <b>{latestMetrics ? fmtLakh(latestMetrics.cashBalance) : '-'}</b>
-          <small>{lastCheckin?.cashNote}</small>
-        </div>
-        <div className={styles.kpi}>
-          <span>Monthly burn</span>
-          <b>{latestMetrics ? fmtLakh(latestMetrics.monthlyBurn) : '-'}</b>
-          <small>{lastCheckin && monthLabel(lastCheckin.month)}</small>
-        </div>
-        <div className={styles.kpi}>
-          <span>Runway</span>
-          <b style={{ color: runway < 3 ? 'var(--weak)' : undefined }}>{runway.toFixed(2)} m</b>
-          <small>{lastCheckin?.runwayPmViewNote}</small>
-        </div>
-        <div className={styles.kpi}>
-          <span>Revenue Q1 FY27</span>
-          <b>{lastCheckin ? fmtLakhVal(lastCheckin.q1RevenueLakh) : '-'}</b>
-          <small>{lastCheckin && `target ${fmtLakhVal(lastCheckin.q1RevenueTargetLakh)}`}</small>
-        </div>
-        <div className={styles.kpi}>
-          <span>Pre-money</span>
-          <b>{fmtCr(tracker.baseline.currentPreMoneyCr)}</b>
-          <small>down from {fmtCr(tracker.baseline.previousPreMoneyCr)}</small>
-        </div>
+      <div className={cx(styles.grid, styles.kpis3)}>
+        <Kpi
+          tone={scoreTone}
+          icon={Gauge}
+          label="Overall score"
+          value={`${overallPct}%`}
+          note={<span className={styles.kpiPill}>{overallBandLabel(overallPct)}</span>}
+        />
+        <Kpi
+          tone="ocean"
+          icon={Wallet}
+          label="Cash in bank"
+          value={latestMetrics ? fmtLakh(latestMetrics.cashBalance) : '-'}
+          note={lastCheckin?.cashNote}
+        />
+        <Kpi
+          tone="amber"
+          icon={Flame}
+          label="Monthly burn"
+          value={latestMetrics ? fmtLakh(latestMetrics.monthlyBurn) : '-'}
+          note={lastCheckin && monthLabel(lastCheckin.month)}
+        />
+        <Kpi tone={runwayTone} icon={Hourglass} label="Runway" value={`${runway.toFixed(2)} m`} note={lastCheckin?.runwayPmViewNote} />
+        <Kpi
+          tone="emerald"
+          icon={TrendingUp}
+          label="Revenue Q1 FY27"
+          value={lastCheckin ? fmtLakhVal(lastCheckin.q1RevenueLakh) : '-'}
+          note={lastCheckin && `target ${fmtLakhVal(lastCheckin.q1RevenueTargetLakh)}`}
+        />
+        <Kpi
+          tone="violet"
+          icon={Landmark}
+          label="Pre-money"
+          value={fmtCr(tracker.baseline.currentPreMoneyCr)}
+          note={`down from ${fmtCr(tracker.baseline.previousPreMoneyCr)}`}
+        />
       </div>
 
       {/* AI Investibility & Red Flag Summary Bar */}
-      <div
-        className={styles.card}
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          flexWrap: 'wrap',
-          gap: '12px',
-          borderLeft: '4px solid var(--strong)',
-          background: '#fff',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div
-            style={{
-              background: 'var(--brand)',
-              color: '#fff',
-              padding: '6px 12px',
-              borderRadius: '8px',
-              fontWeight: 500,
-              fontSize: '13px',
-              letterSpacing: '.02em',
-            }}
-          >
+      <div className={cx(styles.card, 'flex flex-wrap items-center justify-between gap-3 !border-[var(--tint-violet-ring)] !bg-[linear-gradient(100deg,var(--tint-violet-bg),#fff_62%)]')}>
+        <div className="flex min-w-0 flex-[1_1_420px] flex-wrap items-center gap-3">
+          <ToneIcon tone="violet" icon={Sparkles} gradient size="sm" />
+          <span className="inline-flex items-center rounded-full bg-[image:var(--grad-violet)] px-3 py-1 text-[13px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(124_58_237/0.8)]">
             {investibility ? `AI Investibility: ${investibility.total}/100 (Grade ${investibility.grade})` : 'AI Investibility: Pending Analysis'}
-          </div>
-          <span style={{ fontSize: '12px', color: 'var(--text-2)' }}>
+          </span>
+          <span className="min-w-0 flex-[1_1_260px] text-[12.5px] leading-relaxed text-[#475467]">
             Institutional syndicate readiness evaluated across Team, Market TAM, Patent IP, and Capital Efficiency.
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span
-            style={{
-              fontSize: '11px',
-              color: 'var(--weak)',
-              fontWeight: 700,
-              background: 'var(--danger-bg)',
-              padding: '3px 8px',
-              borderRadius: '4px',
-            }}
-          >
-            {tracker.redFlags.filter((f) => f.value).length} Active Red Flags
-          </span>
-        </div>
+        <TonePill tone="rose" dot>
+          {activeRedFlags} Active Red Flags
+        </TonePill>
       </div>
 
       <NeedsAttention startupId={startupId} tracker={tracker} founderName={founderName} actor={actor} />
 
       <div className={cx(styles.grid, styles.g2)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Section scores (weighted) · bands at 45 / 60 / 75%</p>
+          <SectionTitle icon={BarChart3} tone="ocean">Section scores (weighted) · bands at 45 / 60 / 75%</SectionTitle>
           <HorizontalBarChartComponent
             data={lastReview.sections.map(s => ({
               label: `${s.label} (${s.weightPct}%)`,
@@ -122,33 +104,35 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
           />
         </div>
         <div className={styles.card}>
-          <p className={styles.lbl}>Red flags this month</p>
-          {tracker.redFlags.map((f, i) => (
-            <div className={cx(styles.flag, f.value ? styles.flagYes : styles.flagNo)} key={i}>{f.text}</div>
-          ))}
+          <SectionTitle icon={Flag} tone="rose">Red flags this month</SectionTitle>
+          <div className={styles.flags}>
+            {tracker.redFlags.map((f, i) => (
+              <div className={cx(styles.flag, f.value ? styles.flagYes : styles.flagNo)} key={i}>{f.text}</div>
+            ))}
+          </div>
         </div>
       </div>
 
       <div className={cx(styles.grid, styles.g2e)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Top bottlenecks (value chain)</p>
+          <SectionTitle icon={Workflow} tone="amber">Top bottlenecks (value chain)</SectionTitle>
           <HorizontalBarChartComponent
             data={bottlenecks.map(b => ({
               label: `${b.ordinal}. ${b.stage}`,
               value: b.score,
               max: b.max,
-              color: '#bb152c',
+              color: 'var(--weak)',
               badge: 'Bottleneck',
             }))}
             height={150}
           />
         </div>
         <div className={styles.card}>
-          <p className={styles.lbl}>Next PM actions</p>
+          <SectionTitle icon={ListChecks} tone="ocean">Next PM actions</SectionTitle>
           <table className={styles.table}>
             <tbody>
               {tracker.nextPmActions.map((a, i) => (
-                <tr key={i}><td>{a.label}</td><td className={styles.note}>{a.note}</td></tr>
+                <tr key={i}><td className="font-medium !text-[#101828]">{a.label}</td><td className={cx(styles.note, 'whitespace-nowrap text-right')}>{a.note}</td></tr>
               ))}
             </tbody>
           </table>

@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { useStore } from '@/store';
 import { can } from '@/lib/rbac';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { TonePill, ToneAvatar, ToneIcon, chipClass, statusTone } from '@/lib/tones';
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
-import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -36,6 +39,8 @@ import {
   Globe,
   DollarSign,
   Users,
+  ArrowRight,
+  CornerDownRight,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { ConnectStartupModal } from '@/components/demoday/ConnectStartupModal';
@@ -43,6 +48,34 @@ import { AddInvestorModal } from '@/components/demoday/AddInvestorModal';
 import { ScheduleDemoDayModal } from '@/components/demoday/ScheduleDemoDayModal';
 import { UpdatePitchConnectionModal } from '@/components/demoday/UpdatePitchConnectionModal';
 import { DemoDayEventDetails } from '@/components/demoday/DemoDayEventDetails';
+
+const PITCH_STAGE_LABEL: Record<PitchConnectionStatus, string> = {
+  COMMITTED: 'Committed & Closed',
+  TERM_SHEET: 'Term Sheet Offered',
+  DUE_DILIGENCE: 'Due Diligence',
+  PITCHED: 'Pitched',
+  PITCH_SCHEDULED: 'Pitch Scheduled',
+  INTRODUCED: 'Introduced',
+  PASSED: 'Passed',
+};
+
+/** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
+function TabCount({ n }: { n: number }) {
+  return (
+    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+      {n}
+    </span>
+  );
+}
+
+/** Small uppercase-free label above a group of tags inside a card. */
+function TagLabel({ children }: { children: React.ReactNode }) {
+  return <span className="text-[11px] font-semibold text-[#667085]">{children}</span>;
+}
+
+const pillTag = 'rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-medium text-[#344054]';
+const cardShell =
+  'relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]';
 
 export default function DemoDayPage() {
   const { currentUser, startups, investors, demoDays, pitchConnections, users } = useStore();
@@ -107,24 +140,22 @@ export default function DemoDayPage() {
   });
 
   const getStatusBadge = (status: PitchConnectionStatus) => {
-    switch (status) {
-      case 'COMMITTED':
-        return <Badge className="bg-emerald-600 text-white font-semibold">Committed & Closed</Badge>;
-      case 'TERM_SHEET':
-        return <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 font-semibold">Term Sheet Offered</Badge>;
-      case 'DUE_DILIGENCE':
-        return <Badge className="bg-indigo-100 text-indigo-800 border-indigo-300 font-semibold">Due Diligence</Badge>;
-      case 'PITCHED':
-        return <Badge className="bg-blue-100 text-blue-800 border-blue-300 font-semibold">Pitched</Badge>;
-      case 'PITCH_SCHEDULED':
-        return <Badge className="bg-violet-100 text-violet-800 border-violet-300 font-semibold">Pitch Scheduled</Badge>;
-      case 'INTRODUCED':
-        return <Badge className="bg-amber-100 text-amber-800 border-amber-300 font-semibold">Introduced</Badge>;
-      case 'PASSED':
-        return <Badge className="bg-gray-100 text-gray-700 border-gray-300 font-medium">Passed</Badge>;
-      default:
-        return <Badge variant="outline">{status}</Badge>;
+    const label = PITCH_STAGE_LABEL[status];
+    if (!label) return <TonePill tone="neutral">{status}</TonePill>;
+    if (status === 'COMMITTED') {
+      // Closed deals get the solid treatment so they stand out from "Term Sheet Offered".
+      return (
+        <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--tint-emerald-fg)] px-2.5 py-0.5 text-xs font-semibold text-white">
+          <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
+          {label}
+        </span>
+      );
     }
+    return (
+      <TonePill tone={statusTone(status)} dot>
+        {label}
+      </TonePill>
+    );
   };
 
   const getInvestorTypeLabel = (type: InvestorType) => {
@@ -158,134 +189,120 @@ export default function DemoDayPage() {
     setConnectModalOpen(true);
   };
 
+  // Same as the header CTA: a fresh connection with nothing preselected.
+  const openConnectFresh = () => {
+    setPreselectedStartupId(undefined);
+    setPreselectedInvestorId(undefined);
+    setPreselectedDemoDayId(undefined);
+    setConnectModalOpen(true);
+  };
+
   return (
-    <div className="space-y-6 pb-12">
-      {/* Page header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="max-w-2xl">
-          <h1 className="heading-display text-[#101828]">Demo Day &amp; Pitching</h1>
-          <p className="mt-1 text-sm text-[#667085]">
-            Connect cohort startups with venture capital, angel syndicates and institutional funds. Track pitch pipelines, due diligence and scheduled demo days.
-          </p>
-        </div>
-
-        {/* Global Action CTAs */}
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <Button
-            onClick={() => {
-              setPreselectedStartupId(undefined);
-              setPreselectedInvestorId(undefined);
-              setPreselectedDemoDayId(undefined);
-              setConnectModalOpen(true);
-            }}
-            className="h-10 gap-2"
-          >
-            <Send className="h-4 w-4" />
-            Connect Startup to VC
-          </Button>
-
-          {canManage && (
-            <>
-              <Button
-                onClick={() => setAddInvestorModalOpen(true)}
-                variant="outline"
-                className="h-10 gap-2 border-[var(--card-border)] bg-white text-[#344054] shadow-[var(--shadow-card)]"
-              >
-                <Plus className="h-4 w-4" />
-                Add Investor / VC
-              </Button>
-              <Button
-                onClick={() => setScheduleModalOpen(true)}
-                variant="outline"
-                className="h-10 gap-2 border-[var(--card-border)] bg-white text-[#344054] shadow-[var(--shadow-card)]"
-              >
-                <Calendar className="h-4 w-4" />
-                Schedule Demo Day
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+    <div className="space-y-6 pb-12 animate-in fade-in-50 duration-200">
+      <PageHeader
+        title="Demo Day & Pitching"
+        subtitle="Connect cohort startups with venture capital, angel syndicates and institutional funds. Track pitch pipelines, due diligence and scheduled demo days."
+        actions={
+          <>
+            {canManage && (
+              <>
+                <Button variant="outline" onClick={() => setAddInvestorModalOpen(true)}>
+                  <Plus />
+                  Add Investor / VC
+                </Button>
+                <Button variant="outline" onClick={() => setScheduleModalOpen(true)}>
+                  <Calendar />
+                  Schedule Demo Day
+                </Button>
+              </>
+            )}
+            <Button variant="amber" onClick={openConnectFresh}>
+              <Send />
+              Connect Startup to VC
+            </Button>
+          </>
+        }
+      />
 
       {/* Top Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          tone="ocean"
           title="Active Pitch Tracks"
           value={activePitches}
           subtitle="Ventures actively pitching investors"
           icon={TrendingUp}
+          emptyHint="No pitches in progress"
+          emptyAction={{ label: 'Connect a startup', onClick: openConnectFresh }}
         />
         <StatCard
+          tone="violet"
           title="Investor Directory"
           value={totalInvestors}
           subtitle="VC funds, syndicates & family offices"
           icon={Briefcase}
+          emptyHint="Directory is empty"
+          emptyAction={canManage ? { label: 'Add an investor', onClick: () => setAddInvestorModalOpen(true) } : undefined}
         />
         <StatCard
+          tone="amber"
           title="Upcoming Demo Days"
           value={upcomingDemoDays}
           subtitle="Scheduled showcase events"
           icon={Calendar}
+          emptyHint="Nothing scheduled"
+          emptyAction={canManage ? { label: 'Schedule one', onClick: () => setScheduleModalOpen(true) } : undefined}
         />
         <StatCard
+          tone="emerald"
           title="Term Sheet / Committed"
           value={inTermSheetOrCommitted}
           subtitle="Advanced funding conversions"
           icon={DollarSign}
+          emptyHint="No commitments yet"
         />
       </div>
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'pipeline' | 'events' | 'investors')} className="space-y-5">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-          <TabsList className="">
-            <TabsTrigger value="pipeline" className="flex items-center gap-2">
-              <TrendingUp className="h-3.5 w-3.5" />
-              Pitch Pipeline & Introductions
-              {pitchConnections.length > 0 && (
-                <span className="ml-1 text-[11px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded-full font-bold">
-                  {pitchConnections.length}
-                </span>
-              )}
+        <div className="flex flex-col items-start justify-between gap-3 lg:flex-row lg:items-center">
+          <TabsList>
+            <TabsTrigger value="pipeline" className="group/tab">
+              <TrendingUp />
+              Pitch Pipeline &amp; Introductions
+              {pitchConnections.length > 0 && <TabCount n={pitchConnections.length} />}
             </TabsTrigger>
-            <TabsTrigger value="events" className="flex items-center gap-2">
-              <Presentation className="h-3.5 w-3.5" />
+            <TabsTrigger value="events" className="group/tab">
+              <Presentation />
               Demo Day Events
-              {demoDays.length > 0 && (
-                <span className="ml-1 text-[11px] bg-violet-100 text-violet-800 px-1.5 py-0.2 rounded-full font-bold">
-                  {demoDays.length}
-                </span>
-              )}
+              {demoDays.length > 0 && <TabCount n={demoDays.length} />}
             </TabsTrigger>
-            <TabsTrigger value="investors" className="flex items-center gap-2">
-              <Briefcase className="h-3.5 w-3.5" />
-              Investor & VC Directory
-              {investors.length > 0 && (
-                <span className="ml-1 text-[11px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full font-bold">
-                  {investors.length}
-                </span>
-              )}
+            <TabsTrigger value="investors" className="group/tab">
+              <Briefcase />
+              Investor &amp; VC Directory
+              {investors.length > 0 && <TabCount n={investors.length} />}
             </TabsTrigger>
           </TabsList>
 
           {/* Quick Search Input */}
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-gray-400" />
+          <div className="relative w-full lg:w-72">
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search startup, VC, or thesis..."
-              className="pl-8 text-xs bg-white h-9"
+              aria-label="Search startup, VC, or thesis"
+              className="pl-10"
             />
           </div>
         </div>
 
         {/* TAB 1: PITCH PIPELINE */}
         <TabsContent value="pipeline" className="space-y-4">
-          {/* Status Filter Buttons */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-[var(--card-radius)] border border-[var(--card-border)] shadow-[var(--shadow-card)]">
-            <span className="text-xs font-semibold text-gray-500 mr-2 flex items-center gap-1">
-              <Filter className="h-3 w-3" /> Filter by Stage:
+          {/* Status Filter Chips */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#667085]">
+              <Filter className="h-3.5 w-3.5" aria-hidden /> Filter by Stage:
             </span>
             {[
               { id: 'ALL', label: 'All Connections' },
@@ -299,12 +316,10 @@ export default function DemoDayPage() {
             ].map((f) => (
               <button
                 key={f.id}
+                type="button"
+                aria-pressed={statusFilter === f.id}
                 onClick={() => setStatusFilter(f.id)}
-                className={`md-state text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
-                  statusFilter === f.id
-                    ? 'bg-md-primary text-md-on-primary shadow-2xs'
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
+                className={chipClass(statusFilter === f.id)}
               >
                 {f.label}
               </button>
@@ -312,223 +327,227 @@ export default function DemoDayPage() {
           </div>
 
           {filteredConnections.length === 0 ? (
-            <Card className="border border-dashed border-gray-300 text-center py-12 px-4 shadow-none">
-              <div className="max-w-md mx-auto space-y-3">
-                <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
-                  <Presentation className="h-6 w-6" />
-                </div>
-                <h3 className="text-base font-semibold text-gray-900">No Pitch Connections Found</h3>
-                <p className="text-xs text-gray-500">
-                  {searchQuery || statusFilter !== 'ALL'
-                    ? 'No connections match the selected filters. Try clearing filters or search query.'
-                    : 'Introduce cohort startups to angel networks and venture funds to build the institutional funding pipeline.'}
-                </p>
-                <div className="pt-2 flex justify-center gap-2">
+            <EmptyState
+              framed
+              tone="amber"
+              icon={Presentation}
+              title="No Pitch Connections Found"
+              hint={
+                searchQuery || statusFilter !== 'ALL'
+                  ? 'No connections match the selected filters. Try clearing filters or search query.'
+                  : 'Introduce cohort startups to angel networks and venture funds to build the institutional funding pipeline.'
+              }
+              action={
+                <>
                   <Button
+                    variant="amber"
                     onClick={() => {
                       setPreselectedStartupId(undefined);
                       setPreselectedInvestorId(undefined);
                       setConnectModalOpen(true);
                     }}
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-medium text-xs"
                   >
-                    <Send className="h-3.5 w-3.5 mr-1.5" />
+                    <Send />
                     Connect Startup to VC
                   </Button>
                   {investors.length === 0 && (
-                    <Button
-                      onClick={() => setAddInvestorModalOpen(true)}
-                      variant="outline"
-                      className="text-xs"
-                    >
-                      <Plus className="h-3.5 w-3.5 mr-1.5" />
+                    <Button variant="outline" onClick={() => setAddInvestorModalOpen(true)}>
+                      <Plus />
                       Add First Investor
                     </Button>
                   )}
-                </div>
-              </div>
-            </Card>
+                </>
+              }
+            />
           ) : (
-            <Card className="shadow-2xs border border-[var(--md-outline-variant)] overflow-hidden">
-              <Table>
-                <TableHeader className="bg-gray-50/75">
-                  <TableRow>
-                    <TableHead className="text-xs font-semibold">Startup</TableHead>
-                    <TableHead className="text-xs font-semibold">Investor / Fund</TableHead>
-                    <TableHead className="text-xs font-semibold">Round & Ask</TableHead>
-                    <TableHead className="text-xs font-semibold">Pipeline Status</TableHead>
-                    <TableHead className="text-xs font-semibold">Interest & Rating</TableHead>
-                    <TableHead className="text-xs font-semibold">Next Step / Notes</TableHead>
-                    <TableHead className="text-xs font-semibold text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredConnections.map((conn) => {
-                    const startup = startups.find((s) => s.id === conn.startupId);
-                    const investor = investors.find((i) => i.id === conn.investorId);
-                    const introducer = users.find((u) => u.id === conn.connectedBy);
-                    const demoDay = demoDays.find((d) => d.id === conn.demoDayId);
+            <Card tone="amber">
+              <CardHeader>
+                <CardTitle>
+                  <TrendingUp />
+                  Pitch Pipeline &amp; Introductions
+                </CardTitle>
+                <CardDescription className="sm:pl-12">
+                  Every startup-to-investor introduction and the stage it has reached.
+                </CardDescription>
+                <CardAction className="hidden self-center sm:block">
+                  <TonePill tone="neutral" className="font-medium tabular-nums">
+                    {filteredConnections.length} of {pitchConnections.length} connections
+                  </TonePill>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="px-3">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Startup</TableHead>
+                      <TableHead>Investor / Fund</TableHead>
+                      <TableHead>Round &amp; Ask</TableHead>
+                      <TableHead>Pipeline Status</TableHead>
+                      <TableHead>Interest &amp; Rating</TableHead>
+                      <TableHead>Next Step / Notes</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredConnections.map((conn) => {
+                      const startup = startups.find((s) => s.id === conn.startupId);
+                      const investor = investors.find((i) => i.id === conn.investorId);
+                      const introducer = users.find((u) => u.id === conn.connectedBy);
+                      const demoDay = demoDays.find((d) => d.id === conn.demoDayId);
 
-                    return (
-                      <TableRow key={conn.id} className="hover:bg-gray-50/50">
-                        <TableCell>
-                          <div className="space-y-0.5">
-                            <Link
-                              href={`/startups/${conn.startupId}`}
-                              className="font-bold text-xs text-blue-600 hover:underline flex items-center gap-1"
+                      return (
+                        <TableRow key={conn.id}>
+                          <TableCell className="min-w-[220px] whitespace-normal align-top">
+                            <div className="flex items-start gap-3">
+                              <ToneAvatar name={startup?.name || 'Unknown Startup'} size="sm" square />
+                              <div className="min-w-0 space-y-0.5">
+                                <Link
+                                  href={`/startups/${conn.startupId}`}
+                                  className="group/link flex items-center gap-1 font-medium text-[#101828] hover:text-[var(--tint-ocean-fg)] hover:underline"
+                                >
+                                  {startup?.name || 'Unknown Startup'}
+                                  <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+                                </Link>
+                                <div className="flex items-center gap-1.5 text-xs text-[#667085]">
+                                  <span>{startup?.sector.replace('_', ' ') || 'DeepTech'}</span>
+                                  <span className="text-[#D0D5DD]">•</span>
+                                  <span>{startup?.stage.replace('_', ' ') || 'Seed'}</span>
+                                </div>
+                                {demoDay && (
+                                  <TonePill tone="amber" className="mt-1 gap-1 px-2 text-[11px] font-medium">
+                                    <Calendar className="h-3 w-3" aria-hidden />
+                                    {demoDay.title}
+                                  </TonePill>
+                                )}
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="align-top">
+                            <div className="space-y-0.5">
+                              <div className="font-medium text-[#101828]">{investor?.firm || 'Unknown Firm'}</div>
+                              <div className="text-xs text-[#475467]">
+                                {investor?.name} ({investor?.title || 'Partner'})
+                              </div>
+                              <div className="text-xs text-[#98A2B3]">
+                                {investor ? getInvestorTypeLabel(investor.type) : 'VC'} • {investor?.ticketSize}
+                              </div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="align-top">
+                            <div className="space-y-0.5">
+                              <div className="font-medium text-[#101828]">{conn.round}</div>
+                              <div className="text-[13px] font-semibold tabular-nums text-[var(--tint-emerald-fg)]">{conn.askAmount}</div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="align-top">
+                            <div className="space-y-1">
+                              {getStatusBadge(conn.status)}
+                              <div className="text-xs text-[#98A2B3]">Updated: {conn.updatedAt}</div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="align-top">
+                            <div className="space-y-1">
+                              {conn.rating ? (
+                                <div className="flex items-center gap-0.5" aria-label={`${conn.rating} of 5`}>
+                                  {[1, 2, 3, 4, 5].map((s) => (
+                                    <Star
+                                      key={s}
+                                      className={cn(
+                                        'h-3.5 w-3.5',
+                                        s <= conn.rating! ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#E4E7EC]',
+                                      )}
+                                    />
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-xs italic text-[#98A2B3]">Pending pitch</span>
+                              )}
+                              <div className="text-xs text-[#667085]">By {introducer?.label || 'Incubator Staff'}</div>
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="min-w-[220px] max-w-xs whitespace-normal align-top">
+                            <div className="space-y-1">
+                              {conn.nextAction && (
+                                <div className="flex items-start gap-1.5 text-[13px] font-medium text-[#101828]">
+                                  <CornerDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tint-ocean-fg)]" aria-hidden />
+                                  <span>{conn.nextAction}</span>
+                                </div>
+                              )}
+                              {conn.notes ? (
+                                <p className="line-clamp-2 text-xs text-[#667085]">{conn.notes}</p>
+                              ) : (
+                                <span className="text-xs italic text-[#98A2B3]">No notes</span>
+                              )}
+                            </div>
+                          </TableCell>
+
+                          <TableCell className="text-right align-top">
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={() => {
+                                setSelectedConnection(conn);
+                                setUpdateModalOpen(true);
+                              }}
                             >
-                              {startup?.name || 'Unknown Startup'}
-                              <ExternalLink className="h-2.5 w-2.5 text-gray-400" />
-                            </Link>
-                            <div className="flex items-center gap-1.5 text-[10px] text-gray-500">
-                              <span>{startup?.sector.replace('_', ' ') || 'DeepTech'}</span>
-                              <span>•</span>
-                              <span>{startup?.stage.replace('_', ' ') || 'Seed'}</span>
-                            </div>
-                            {demoDay && (
-                              <Badge className="bg-violet-50 text-violet-700 border-violet-200 text-[9px] px-1.5 py-0 font-medium">
-                                📅 {demoDay.title}
-                              </Badge>
-                            )}
-                          </div>
-                        </TableCell>
-
-                        <TableCell>
-                          <div className="space-y-0.5">
-                            <div className="font-bold text-xs text-gray-900">
-                              {investor?.firm || 'Unknown Firm'}
-                            </div>
-                            <div className="text-[11px] text-gray-600 font-medium">
-                              {investor?.name} ({investor?.title || 'Partner'})
-                            </div>
-                            <div className="text-[10px] text-gray-400">
-                              {investor ? getInvestorTypeLabel(investor.type) : 'VC'} • {investor?.ticketSize}
-                            </div>
-                          </div>
-                        </TableCell>
-
-                        <TableCell>
-                          <div className="space-y-0.5">
-                            <div className="font-bold text-xs text-gray-900">{conn.round}</div>
-                            <div className="text-[11px] text-emerald-700 font-semibold flex items-center">
-                              {conn.askAmount}
-                            </div>
-                          </div>
-                        </TableCell>
-
-                        <TableCell>
-                          <div className="space-y-1">
-                            {getStatusBadge(conn.status)}
-                            <div className="text-[10px] text-gray-400">
-                              Updated: {conn.updatedAt}
-                            </div>
-                          </div>
-                        </TableCell>
-
-                        <TableCell>
-                          <div className="space-y-1">
-                            {conn.rating ? (
-                              <div className="flex items-center gap-0.5 text-amber-500">
-                                {[1, 2, 3, 4, 5].map((s) => (
-                                  <Star
-                                    key={s}
-                                    className={`h-3 w-3 ${
-                                      s <= conn.rating! ? 'fill-amber-400 text-amber-400' : 'text-gray-200'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                            ) : (
-                              <span className="text-[11px] text-gray-400 italic">Pending pitch</span>
-                            )}
-                            <div className="text-[10px] text-gray-500">
-                              By {introducer?.label || 'Incubator Staff'}
-                            </div>
-                          </div>
-                        </TableCell>
-
-                        <TableCell className="max-w-xs">
-                          <div className="space-y-1">
-                            {conn.nextAction && (
-                              <div className="text-xs font-semibold text-gray-800">
-                                👉 {conn.nextAction}
-                              </div>
-                            )}
-                            {conn.notes ? (
-                              <p className="text-[11px] text-gray-600 line-clamp-2">
-                                {conn.notes}
-                              </p>
-                            ) : (
-                              <span className="text-[11px] text-gray-400 italic">No notes</span>
-                            )}
-                          </div>
-                        </TableCell>
-
-                        <TableCell className="text-right">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedConnection(conn);
-                              setUpdateModalOpen(true);
-                            }}
-                            className="text-xs font-semibold border-blue-200 text-blue-700 hover:bg-blue-50"
-                          >
-                            Update Progress
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
+                              Update Progress
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </CardContent>
             </Card>
           )}
         </TabsContent>
 
         {/* TAB 2: DEMO DAY EVENTS */}
         <TabsContent value="events" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-sm font-bold text-gray-900">Scheduled Demo Day Showcases</h2>
-              <p className="text-xs text-gray-500">
-                Incubator-curated pitch days connecting startups with participating investors
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <ToneIcon tone="amber" icon={Presentation} gradient />
+              <div>
+                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+                  Scheduled Demo Day Showcases
+                </h2>
+                <p className="text-[13px] text-[#667085]">
+                  Incubator-curated pitch days connecting startups with participating investors
+                </p>
+              </div>
             </div>
             {canManage && (
-              <Button
-                onClick={() => setScheduleModalOpen(true)}
-                className="bg-violet-600 hover:bg-violet-700 text-white font-medium text-xs flex items-center gap-1.5"
-              >
-                <Plus className="h-3.5 w-3.5" />
+              <Button variant="outline" onClick={() => setScheduleModalOpen(true)}>
+                <Plus />
                 Schedule New Event
               </Button>
             )}
           </div>
 
           {demoDays.length === 0 ? (
-            <Card className="border border-dashed border-gray-300 text-center py-12 px-4 shadow-none">
-              <div className="max-w-md mx-auto space-y-3">
-                <div className="w-12 h-12 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
-                  <Calendar className="h-6 w-6" />
-                </div>
-                <h3 className="text-base font-semibold text-gray-900">No Demo Days Scheduled</h3>
-                <p className="text-xs text-gray-500">
-                  Organize an annual or quarterly cohort showcase. Select participating ventures and invite investors from the directory.
-                </p>
-                {canManage && (
-                  <Button
-                    onClick={() => setScheduleModalOpen(true)}
-                    className="bg-violet-600 hover:bg-violet-700 text-white font-medium text-xs"
-                  >
-                    <Calendar className="h-3.5 w-3.5 mr-1.5" />
+            <EmptyState
+              framed
+              tone="amber"
+              icon={Calendar}
+              title="No Demo Days Scheduled"
+              hint="Organize an annual or quarterly cohort showcase. Select participating ventures and invite investors from the directory."
+              action={
+                canManage && (
+                  <Button variant="amber" onClick={() => setScheduleModalOpen(true)}>
+                    <Calendar />
                     Schedule First Demo Day
                   </Button>
-                )}
-              </div>
-            </Card>
+                )
+              }
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {demoDays.map((event) => {
                 const participatingStartups = startups.filter((s) => event.startupIds.includes(s.id));
                 const participatingInvestors = investors.filter((i) => event.investorIds.includes(i.id));
@@ -536,7 +555,7 @@ export default function DemoDayPage() {
                 const investorCount = event.attendingInvestors ?? participatingInvestors.length;
 
                 return (
-                  <Card
+                  <div
                     key={event.id}
                     role="button"
                     tabIndex={0}
@@ -547,72 +566,74 @@ export default function DemoDayPage() {
                         setDetailsEventId(event.id);
                       }
                     }}
-                    className="border border-gray-200 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between cursor-pointer"
+                    className={cn(
+                      cardShell,
+                      'cursor-pointer outline-none focus-visible:ring-4 focus-visible:ring-[rgb(69_123_157/0.18)]',
+                    )}
                   >
-                    <CardHeader className="p-5 pb-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <Badge className="bg-violet-100 text-violet-800 border-violet-200 text-xs font-semibold">
-                          {event.status}
-                        </Badge>
-                        <span className="text-[11px] text-gray-500 font-medium">
-                          Cohort: {event.cohort}
-                        </span>
+                    <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-amber)]" />
+                    <div className="flex items-start justify-between gap-3">
+                      <ToneAvatar name={event.title} tone="amber" size="lg" square />
+                      <div className="flex min-w-0 flex-col items-end gap-1 text-right">
+                        <TonePill tone={statusTone(event.status)} dot className="capitalize">
+                          {event.status.toLowerCase()}
+                        </TonePill>
+                        <span className="max-w-full truncate text-[11px] text-[#98A2B3]">Cohort: {event.cohort}</span>
                       </div>
-                      <CardTitle className="text-base font-bold text-gray-900 mt-2">
-                        {event.title}
-                      </CardTitle>
-                      <CardDescription className="text-xs text-gray-600 mt-1 line-clamp-2">
-                        {event.description}
-                      </CardDescription>
-                    </CardHeader>
+                    </div>
 
-                    <CardContent className="p-5 pt-0 space-y-3 flex-1 flex flex-col justify-between">
-                      <div className="space-y-2 text-xs text-gray-600 pt-2 border-t border-gray-100">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="h-3.5 w-3.5 text-violet-600 shrink-0" />
-                          <span className="font-semibold text-gray-900">{event.date}</span>
-                          {event.time && <span>• {event.time}</span>}
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <MapPin className="h-3.5 w-3.5 text-violet-600 shrink-0" />
-                          <span className="truncate">{event.location}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Building2 className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                          <span>{lineup.length} Pitching Startups</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Users className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
-                          <span>{investorCount} Attending Investors</span>
+                    <h3 className="mt-3 font-heading text-base font-semibold leading-snug tracking-[-0.015em] text-[#101828]">
+                      {event.title}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#667085]">{event.description}</p>
+
+                    <div className="mt-4 space-y-2 border-t border-[#F0F2F5] pt-3 text-xs text-[#475467]">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--tint-amber-fg)]" aria-hidden />
+                        <span className="font-semibold text-[#101828]">{event.date}</span>
+                        {event.time && <span className="text-[#667085]">• {event.time}</span>}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--tint-amber-fg)]" aria-hidden />
+                        <span className="truncate">{event.location}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Building2 className="h-3.5 w-3.5 shrink-0 text-[var(--tint-ocean-fg)]" aria-hidden />
+                        <span>{lineup.length} Pitching Startups</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Users className="h-3.5 w-3.5 shrink-0 text-[var(--tint-violet-fg)]" aria-hidden />
+                        <span>{investorCount} Attending Investors</span>
+                      </div>
+                    </div>
+
+                    {/* Startups Lineup Preview */}
+                    {lineup.length > 0 && (
+                      <div className="mt-3 space-y-1.5">
+                        <TagLabel>Pitch Lineup:</TagLabel>
+                        <div className="flex flex-wrap gap-1">
+                          {lineup.slice(0, 4).map((name) => (
+                            <span key={name} className={pillTag}>
+                              {name}
+                            </span>
+                          ))}
+                          {lineup.length > 4 && (
+                            <span className="rounded-full border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-medium text-[#667085]">
+                              +{lineup.length - 4} more
+                            </span>
+                          )}
                         </div>
                       </div>
+                    )}
 
-                      {/* Startups Lineup Preview */}
-                      {lineup.length > 0 && (
-                        <div className="space-y-1">
-                          <p className="text-[11px] font-semibold text-gray-700">Pitch Lineup:</p>
-                          <div className="flex flex-wrap gap-1">
-                            {lineup.slice(0, 4).map((name) => (
-                              <Badge key={name} variant="secondary" className="text-[10px] px-1.5 py-0">
-                                {name}
-                              </Badge>
-                            ))}
-                            {lineup.length > 4 && (
-                              <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                                +{lineup.length - 4} more
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      )}
+                    {event.agenda && event.agenda.length > 0 && (
+                      <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--tint-ocean-fg)]">
+                        View Day 1 &amp; Day 2 pitch details <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      </p>
+                    )}
 
-                      {event.agenda && event.agenda.length > 0 && (
-                        <p className="text-xs font-medium tracking-[0.033em] text-md-primary">
-                          View Day 1 &amp; Day 2 pitch details →
-                        </p>
-                      )}
-
-                      <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+                    <div className="mt-auto pt-4">
+                      <div className="border-t border-[#F0F2F5] pt-3">
                         <Button
                           size="sm"
                           variant="outline"
@@ -620,14 +641,14 @@ export default function DemoDayPage() {
                             e.stopPropagation();
                             openConnectForEvent(event.id);
                           }}
-                          className="w-full text-xs font-semibold border-violet-200 text-violet-700 hover:bg-violet-50"
+                          className="w-full"
                         >
-                          <Send className="h-3 w-3 mr-1.5" />
+                          <Send />
                           Introduce Pitch to Event
                         </Button>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -636,11 +657,11 @@ export default function DemoDayPage() {
 
         {/* TAB 3: INVESTOR & VC DIRECTORY */}
         <TabsContent value="investors" className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             {/* Entity Type Filter */}
-            <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-[var(--card-radius)] border border-[var(--card-border)] shadow-[var(--shadow-card)]">
-              <span className="text-xs font-semibold text-gray-500 mr-2 flex items-center gap-1">
-                <Filter className="h-3 w-3" /> Entity Type:
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#667085]">
+                <Filter className="h-3.5 w-3.5" aria-hidden /> Entity Type:
               </span>
               {[
                 { id: 'ALL', label: 'All' },
@@ -652,12 +673,10 @@ export default function DemoDayPage() {
               ].map((f) => (
                 <button
                   key={f.id}
+                  type="button"
+                  aria-pressed={typeFilter === f.id}
                   onClick={() => setTypeFilter(f.id)}
-                  className={`text-xs px-2.5 py-1 rounded-lg font-medium transition-colors ${
-                    typeFilter === f.id
-                      ? 'bg-emerald-600 text-white shadow-2xs'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
+                  className={chipClass(typeFilter === f.id)}
                 >
                   {f.label}
                 </button>
@@ -665,140 +684,125 @@ export default function DemoDayPage() {
             </div>
 
             {canManage && (
-              <Button
-                onClick={() => setAddInvestorModalOpen(true)}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs flex items-center gap-1.5 shrink-0"
-              >
-                <Plus className="h-3.5 w-3.5" />
+              <Button variant="outline" onClick={() => setAddInvestorModalOpen(true)} className="shrink-0">
+                <Plus />
                 Add Investor / VC
               </Button>
             )}
           </div>
 
           {filteredInvestors.length === 0 ? (
-            <Card className="border border-dashed border-gray-300 text-center py-12 px-4 shadow-none">
-              <div className="max-w-md mx-auto space-y-3">
-                <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
-                  <Briefcase className="h-6 w-6" />
-                </div>
-                <h3 className="text-base font-semibold text-gray-900">No Investors Found</h3>
-                <p className="text-xs text-gray-500">
-                  {searchQuery || typeFilter !== 'ALL'
-                    ? 'No investors match your search criteria. Try clearing search filters.'
-                    : 'Start building your investor directory by adding institutional venture capital funds, angel networks, and family offices.'}
-                </p>
-                {canManage && (
-                  <Button
-                    onClick={() => setAddInvestorModalOpen(true)}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs"
-                  >
-                    <Plus className="h-3.5 w-3.5 mr-1.5" />
+            <EmptyState
+              framed
+              tone="violet"
+              icon={Briefcase}
+              title="No Investors Found"
+              hint={
+                searchQuery || typeFilter !== 'ALL'
+                  ? 'No investors match your search criteria. Try clearing search filters.'
+                  : 'Start building your investor directory by adding institutional venture capital funds, angel networks, and family offices.'
+              }
+              action={
+                canManage && (
+                  <Button variant="amber" onClick={() => setAddInvestorModalOpen(true)}>
+                    <Plus />
                     Add First Investor
                   </Button>
-                )}
-              </div>
-            </Card>
+                )
+              }
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {filteredInvestors.map((inv) => (
-                <Card key={inv.id} className="border border-gray-200 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between">
-                  <CardHeader className="p-5 pb-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <Badge className="bg-emerald-50 text-emerald-800 border-emerald-200 text-xs font-semibold">
-                        {getInvestorTypeLabel(inv.type)}
-                      </Badge>
-                      <Badge variant="outline" className="text-xs font-bold text-gray-700 bg-gray-50">
-                        {inv.ticketSize}
-                      </Badge>
+                <div key={inv.id} className={cardShell}>
+                  <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-violet)]" />
+                  <div className="flex items-start gap-3">
+                    <ToneAvatar name={inv.firm} size="lg" square />
+                    <div className="min-w-0 flex-1">
+                      <h3 className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">{inv.firm}</h3>
+                      <p className="mt-0.5 truncate text-xs text-[#475467]">
+                        <span className="font-medium">{inv.name}</span>
+                        <span className="text-[#98A2B3]"> • {inv.title}</span>
+                      </p>
                     </div>
-                    <CardTitle className="text-base font-bold text-gray-900 mt-2">
-                      {inv.firm}
-                    </CardTitle>
-                    <div className="text-xs font-semibold text-gray-700 flex items-center gap-1">
-                      <span>{inv.name}</span>
-                      <span className="text-gray-400 font-normal">• {inv.title}</span>
-                    </div>
-                  </CardHeader>
+                  </div>
 
-                  <CardContent className="p-5 pt-0 space-y-3 flex-1 flex flex-col justify-between">
-                    <div className="space-y-2 text-xs">
-                      {/* Investment Thesis */}
-                      {inv.thesis && (
-                        <p className="text-gray-600 italic bg-gray-50 p-2.5 rounded-lg border border-gray-100 line-clamp-2">
-                          &ldquo;{inv.thesis}&rdquo;
-                        </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                    <TonePill tone="violet">{getInvestorTypeLabel(inv.type)}</TonePill>
+                    <TonePill tone="emerald" className="tabular-nums">
+                      {inv.ticketSize}
+                    </TonePill>
+                  </div>
+
+                  <div className="mt-3 space-y-3 text-xs">
+                    {/* Investment Thesis */}
+                    {inv.thesis && (
+                      <p className="line-clamp-2 rounded-xl border border-[#F0F2F5] bg-[#F9FAFB] p-2.5 italic leading-relaxed text-[#475467]">
+                        &ldquo;{inv.thesis}&rdquo;
+                      </p>
+                    )}
+
+                    {/* Sectors */}
+                    <div className="space-y-1">
+                      <TagLabel>Sectors:</TagLabel>
+                      <div className="flex flex-wrap gap-1">
+                        {inv.sectors.slice(0, 3).map((s) => (
+                          <TonePill key={s} tone="ocean" className="px-2 text-[11px] font-medium">
+                            {s}
+                          </TonePill>
+                        ))}
+                        {inv.sectors.length > 3 && (
+                          <span className="rounded-full border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-medium text-[#667085]">
+                            +{inv.sectors.length - 3}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Stages */}
+                    <div className="space-y-1">
+                      <TagLabel>Stages:</TagLabel>
+                      <div className="flex flex-wrap gap-1">
+                        {inv.stages.map((stg) => (
+                          <span key={stg} className={pillTag}>
+                            {stg}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Contacts */}
+                    <div className="flex flex-wrap items-center gap-3 border-t border-[#F0F2F5] pt-3 text-xs text-[#667085]">
+                      {inv.email && (
+                        <a href={`mailto:${inv.email}`} className="flex items-center gap-1 hover:text-[var(--tint-ocean-fg)]">
+                          <Mail className="h-3.5 w-3.5" /> Email
+                        </a>
                       )}
-
-                      {/* Sectors */}
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-gray-500">
-                          Sectors:
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {inv.sectors.slice(0, 3).map((s) => (
-                            <Badge key={s} variant="secondary" className="text-[10px] px-1.5 py-0 bg-blue-50 text-blue-700 border-blue-200">
-                              {s}
-                            </Badge>
-                          ))}
-                          {inv.sectors.length > 3 && (
-                            <Badge variant="outline" className="text-[10px] px-1.5 py-0 text-gray-500">
-                              +{inv.sectors.length - 3}
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Stages */}
-                      <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-gray-500">
-                          Stages:
-                        </span>
-                        <div className="flex flex-wrap gap-1">
-                          {inv.stages.map((stg) => (
-                            <Badge key={stg} variant="outline" className="text-[10px] px-1.5 py-0 text-emerald-800 border-emerald-300">
-                              {stg}
-                            </Badge>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Contacts */}
-                      <div className="flex flex-wrap items-center gap-3 pt-2 text-[11px] text-gray-500 border-t border-gray-100">
-                        {inv.email && (
-                          <a href={`mailto:${inv.email}`} className="hover:text-blue-600 flex items-center gap-1">
-                            <Mail className="h-3 w-3" /> Email
-                          </a>
-                        )}
-                        {inv.phone && (
-                          <a href={`tel:${inv.phone}`} className="hover:text-blue-600 flex items-center gap-1">
-                            <Phone className="h-3 w-3" /> Call
-                          </a>
-                        )}
-                        {inv.website && (
-                          <a href={inv.website} target="_blank" rel="noreferrer" className="hover:text-blue-600 flex items-center gap-1">
-                            <Globe className="h-3 w-3" /> Web
-                          </a>
-                        )}
-                        {inv.linkedin && (
-                          <a href={inv.linkedin} target="_blank" rel="noreferrer" className="hover:text-blue-600 flex items-center gap-1">
-                            <ExternalLink className="h-3 w-3" /> LinkedIn
-                          </a>
-                        )}
-                      </div>
+                      {inv.phone && (
+                        <a href={`tel:${inv.phone}`} className="flex items-center gap-1 hover:text-[var(--tint-ocean-fg)]">
+                          <Phone className="h-3.5 w-3.5" /> Call
+                        </a>
+                      )}
+                      {inv.website && (
+                        <a href={inv.website} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-[var(--tint-ocean-fg)]">
+                          <Globe className="h-3.5 w-3.5" /> Web
+                        </a>
+                      )}
+                      {inv.linkedin && (
+                        <a href={inv.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-[var(--tint-ocean-fg)]">
+                          <ExternalLink className="h-3.5 w-3.5" /> LinkedIn
+                        </a>
+                      )}
                     </div>
+                  </div>
 
-                    <div className="pt-3 border-t border-gray-100">
-                      <Button
-                        size="sm"
-                        onClick={() => openConnectForInvestor(inv.id)}
-                        className="w-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center justify-center gap-1.5"
-                      >
-                        <Send className="h-3 w-3" />
-                        Pitch a Startup to {inv.firm}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                  <div className="mt-auto pt-4">
+                    <Button size="sm" variant="outline" onClick={() => openConnectForInvestor(inv.id)} className="w-full min-w-0">
+                      <Send />
+                      <span className="truncate">Pitch a Startup to {inv.firm}</span>
+                    </Button>
+                  </div>
+                </div>
               ))}
             </div>
           )}

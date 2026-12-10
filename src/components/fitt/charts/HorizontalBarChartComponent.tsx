@@ -31,6 +31,8 @@ interface HorizontalBarChartProps {
   referenceLines?: { value: number; label: string; stroke: string }[];
 }
 
+const BAND = { strong: '#10B981', moderate: '#F59E0B', watch: '#FB7185', weak: '#E11D48' };
+
 export function HorizontalBarChartComponent({
   data,
   height,
@@ -41,13 +43,13 @@ export function HorizontalBarChartComponent({
 }: HorizontalBarChartProps) {
   const chartHeight = height || Math.max(160, data.length * 36 + 40);
 
-  // Band color resolver if no custom color provided
+  // Band colour resolver if no custom colour is given: the app-wide health-band colours
   const resolveColor = (val: number, max: number) => {
     const pct = (val / max) * 100;
-    if (pct >= 75) return '#19686b'; // Strong
-    if (pct >= 60) return '#2b6485'; // Moderate
-    if (pct >= 45) return '#2b6485'; // Watch
-    return '#bb152c'; // Weak
+    if (pct >= 75) return BAND.strong;
+    if (pct >= 60) return BAND.moderate;
+    if (pct >= 45) return BAND.watch;
+    return BAND.weak;
   };
 
   const chartData = data.map(d => ({
@@ -70,30 +72,33 @@ export function HorizontalBarChartComponent({
             <XAxis
               type="number"
               domain={[0, maxScale]}
-              tick={{ fill: '#7e858b', fontSize: 11 }}
+              tick={{ fill: 'var(--chart-tick)', fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: '#dde3ea' }}
+              axisLine={{ stroke: 'var(--chart-grid)' }}
             />
             <YAxis
               dataKey="label"
               type="category"
+              interval={0}
               width={140}
-              tick={{ fill: '#161c21', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: '#344054', fontSize: 11, fontWeight: 500 }}
               tickLine={false}
               axisLine={false}
             />
             <Tooltip
+              cursor={{ fill: 'rgb(16 24 40 / 0.04)' }}
               content={({ active, payload }) => {
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as HorizontalBarItem & { pct: number; resolvedColor: string };
                   return (
                     <div className="bg-white px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-zinc-900">{item.label}</p>
+                      <p className="font-semibold text-[#101828]">{item.label}</p>
                       <p className="tabular-nums font-bold mt-0.5" style={{ color: item.resolvedColor }}>
                         {valuePrefix}{item.value}{valueSuffix} / {item.max}{item.unit || ''} ({item.pct}%)
                       </p>
                       {item.badge && (
-                        <span className="inline-block mt-1 text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--tint-neutral-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--tint-neutral-fg)]">
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: item.resolvedColor }} aria-hidden />
                           {item.badge}
                         </span>
                       )}
@@ -117,7 +122,7 @@ export function HorizontalBarChartComponent({
                 }}
               />
             ))}
-            <Bar dataKey="value" radius={[0, 6, 6, 0]} barSize={16}>
+            <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={14} background={{ fill: '#F2F4F7', radius: 8 }}>
               {chartData.map((entry, index) => (
                 <Cell key={`bar-${index}`} fill={entry.resolvedColor} />
               ))}
@@ -127,18 +132,18 @@ export function HorizontalBarChartComponent({
       </div>
 
       {showTicks && (
-        <div className="flex flex-wrap items-center justify-between text-[11px] text-zinc-500 pt-2 border-t border-[var(--md-outline-variant)] px-2">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#F0F2F5] px-1 pt-3 text-[11.5px] text-[#475467]">
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--color-green-600)]" /> Strong &ge;75%
+            <span className="h-2 w-2 rounded-full" style={{ background: BAND.strong }} /> Strong &ge;75%
           </span>
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--color-amber-600)]" /> Moderate 60-74%
+            <span className="h-2 w-2 rounded-full" style={{ background: BAND.moderate }} /> Moderate 60-74%
           </span>
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--color-orange-600)]" /> Watch 45-59%
+            <span className="h-2 w-2 rounded-full" style={{ background: BAND.watch }} /> Watch 45-59%
           </span>
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-2.5 h-2.5 rounded-xs bg-[var(--md-error)]" /> Weak &lt;45%
+            <span className="h-2 w-2 rounded-full" style={{ background: BAND.weak }} /> Weak &lt;45%
           </span>
         </div>
       )}

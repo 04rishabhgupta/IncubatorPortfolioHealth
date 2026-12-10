@@ -8,9 +8,13 @@ import { TODAY } from '@/lib/clock';
 import { regulatory as seedRegulatory } from '@/data/seed/regulatory';
 import { SECTOR_PROFILES } from '@/data/sectorProfiles';
 import { regulationsForSector } from '@/lib/sectorIntel';
-import { GrowthBadge, LiveDot, SECTOR_ICON, useSectorFeed } from '@/components/sectors/SectorUI';
+import { GrowthBadge, LiveDot, SECTOR_ICON, SECTOR_TONE, useSectorFeed } from '@/components/sectors/SectorUI';
 import { SectorProfile } from '@/data/sectorProfiles';
 import { timeAgo } from '@/lib/sectorFeed';
+import { cn } from '@/lib/utils';
+import { TONES } from '@/lib/tones';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
 import { ArrowRight, Search } from 'lucide-react';
 
 export default function SectorIntelligencePage() {
@@ -31,35 +35,30 @@ export default function SectorIntelligencePage() {
   );
 
   return (
-    <div className="space-y-6 animate-in fade-in-50 duration-200">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
-            Sector Intelligence
-          </h1>
-          <p className="mt-1 max-w-2xl text-xs text-zinc-500 sm:text-sm">
-            A master view of every sector we invest in: regulations, market size and health, competitor news and
-            funding opportunities. Headlines refresh automatically.
-          </p>
-        </div>
-        <label className="relative block w-full sm:w-72">
-          <span className="sr-only">Search sectors</span>
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search sectors…"
-            className="h-9 w-full rounded-lg border border-[var(--md-outline-variant)] bg-white pl-9 pr-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          />
-        </label>
-      </header>
+    <div className="animate-in fade-in-50 duration-200">
+      <PageHeader
+        title="Sector Intelligence"
+        subtitle="A master view of every sector we invest in: regulations, market size and health, competitor news and funding opportunities. Headlines refresh automatically."
+        actions={
+          <label className="relative block w-full sm:w-72">
+            <span className="sr-only">Search sectors</span>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search sectors…"
+              className="h-10 w-full rounded-full border border-[#E4E7EC] bg-white pl-10 pr-4 text-sm text-[#101828] shadow-[0_1px_2px_rgb(16_24_40/0.04)] outline-none transition-[border-color,box-shadow] placeholder:text-[#98A2B3] hover:border-[#D0D5DD] focus-visible:border-[#457B9D] focus-visible:shadow-[0_0_0_4px_rgb(69_123_157/0.14)]"
+            />
+          </label>
+        }
+      />
 
       {profiles.length === 0 ? (
-        <p className="py-12 text-center text-sm text-zinc-500">No sectors match “{query}”.</p>
+        <EmptyState framed icon={Search} tone="neutral" title={`No sectors match “${query}”.`} />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Sectors">
-          {profiles.map((p, idx) => {
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3" aria-label="Sectors">
+          {profiles.map((p) => {
             const sectorStartups = startups.filter((s) => s.sector === p.sector);
             const { upcoming } = regulationsForSector(regs, p.sector, sectorStartups, TODAY);
             const high = upcoming.filter((r) => r.impact === 'High').length;
@@ -67,7 +66,6 @@ export default function SectorIntelligencePage() {
               <li key={p.sector}>
                 <SectorTile
                   profile={p}
-                  accent={PALETTE_ACCENTS[idx % PALETTE_ACCENTS.length]}
                   portfolioCount={sectorStartups.length}
                   upcomingCount={upcoming.length}
                   highCount={high}
@@ -81,89 +79,99 @@ export default function SectorIntelligencePage() {
   );
 }
 
-/** Summer Ocean Breeze accents: navy, steel blue, deep powder blue. */
-const PALETTE_ACCENTS = ['#1D3557', '#457B9D', '#3E8E91'];
-
 function SectorTile({
   profile: p,
-  accent,
   portfolioCount,
   upcomingCount,
   highCount,
 }: {
   profile: SectorProfile;
-  accent: string;
   portfolioCount: number;
   upcomingCount: number;
   highCount: number;
 }) {
   const Icon = SECTOR_ICON[p.sector];
+  const t = TONES[SECTOR_TONE[p.sector]];
   const headline = p.market.india[0];
   const { items, loading } = useSectorFeed(p.sector, 'market');
   const latest = items[0];
+  const regTone = TONES[highCount > 0 ? 'rose' : 'neutral'];
+  const portfolioTone = TONES[portfolioCount ? 'emerald' : 'neutral'];
 
   return (
     <Link
       href={`/sectors/${p.sector}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white transition-[box-shadow,border-color] duration-200 hover:border-[#D5DEE8] hover:shadow-[0_18px_40px_-20px_rgb(29_53_87/0.35)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary"
+      className="group relative flex h-full flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-24px_rgb(16_24_40/0.4)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary"
       aria-label={`Open ${p.label} sector master view`}
     >
-      {/* Tinted header (reference: Total Profit Overview) */}
-      <div
-        className="px-5 pb-4 pt-5"
-        style={{
-          background:
-            'linear-gradient(125deg, color-mix(in oklab, #F1FAEE 95%, transparent) 0%, #FFFFFF 55%, color-mix(in oklab, #A8DADC 30%, transparent) 100%)',
-        }}
-      >
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#E4E7EC] bg-white" style={{ color: accent }} aria-hidden="true">
-              <Icon className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="font-heading text-[1.0625rem] font-semibold leading-snug tracking-[-0.02em] text-[#101828]">{p.label}</h2>
-              <p className="truncate text-[0.8125rem] text-[#667085]">{p.tagline}</p>
-            </div>
+      {/* Gradient header band: white text sits on the dark stop (top-left) plus a soft scrim */}
+      <div className={cn('relative isolate overflow-hidden px-5 pb-5 pt-5 text-white', t.grad)}>
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{ background: 'linear-gradient(105deg, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.1) 55%, transparent 85%)' }}
+        />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 opacity-[0.16]"
+          style={{
+            backgroundImage: 'radial-gradient(rgb(255 255 255 / 0.6) 1px, transparent 1px)',
+            backgroundSize: '14px 14px',
+            maskImage: 'linear-gradient(225deg, black, transparent 55%)',
+            WebkitMaskImage: 'linear-gradient(225deg, black, transparent 55%)',
+          }}
+        />
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-sm" aria-hidden="true">
+            <Icon className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate font-heading text-[1.0625rem] font-semibold leading-snug tracking-[-0.02em] text-white">{p.label}</h2>
+            <p className="truncate text-[0.8125rem] text-white/90">{p.tagline}</p>
           </div>
-          <GrowthBadge signal={p.market.growthSignal} />
         </div>
 
-        <div className="mt-5 flex items-end gap-2">
-          <span className="font-heading text-[2.25rem] font-semibold leading-none tracking-[-0.045em] text-[#101828] tabular-nums">
-            {headline ? headline.value : '—'}
-          </span>
-          <span className="mb-1 truncate text-xs text-[#667085]">India market{headline?.period ? ` · ${headline.period}` : ''}</span>
+        <div className="mt-5 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-medium text-white/90">India market{headline?.period ? ` · ${headline.period}` : ''}</p>
+            <p className="mt-1.5 flex h-9 items-end font-heading text-[2.25rem] font-semibold leading-none tracking-[-0.045em] text-white tabular-nums">
+              {headline ? headline.value : <span className="pb-0.5 text-lg font-medium tracking-[-0.01em] text-white/90">Not tracked yet</span>}
+            </p>
+          </div>
+          <GrowthBadge signal={p.market.growthSignal} onGradient />
         </div>
       </div>
 
-      {/* Stat tiles (reference: Sales Number / Total Revenue) */}
-      <div className="grid grid-cols-2 gap-3 px-5">
-        <div className="rounded-2xl bg-[#F6F7F9] p-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="whitespace-nowrap text-xs text-[#667085]">Regulations</span>
+      {/* Tinted stat tiles */}
+      <div className="grid grid-cols-2 gap-3 px-5 pt-4">
+        <div className={cn('rounded-2xl p-3.5', regTone.soft, regTone.ring)}>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="whitespace-nowrap text-xs font-medium">Regulations</span>
             {highCount > 0 ? (
-              <span className="whitespace-nowrap rounded-full bg-[#E63946] px-1.5 py-0.5 text-[10px] font-semibold text-white">{highCount} high</span>
+              <span className="whitespace-nowrap rounded-full bg-[#E11D48] px-1.5 py-0.5 text-[10px] font-semibold text-white">{highCount} high</span>
             ) : (
-              <span className="whitespace-nowrap rounded-full bg-[#98A2B3] px-1.5 py-0.5 text-[10px] font-semibold text-white">0 high</span>
+              <span className="whitespace-nowrap rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-[#E4E7EC]">0 high</span>
             )}
           </div>
-          <p className="mt-3 font-heading text-[1.625rem] font-semibold leading-none tracking-[-0.03em] text-[#101828]">{upcomingCount}</p>
+          <p className="mt-3 font-heading text-[1.625rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{upcomingCount}</p>
         </div>
-        <div className="rounded-2xl bg-[#F6F7F9] p-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="whitespace-nowrap text-xs text-[#667085]">Our startups</span>
-            <span className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white ${portfolioCount ? 'bg-[#3E8E91]' : 'bg-[#98A2B3]'}`}>
-              {portfolioCount ? 'active' : 'scouting'}
-            </span>
+        <div className={cn('rounded-2xl p-3.5', portfolioTone.soft, portfolioTone.ring)}>
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <span className="whitespace-nowrap text-xs font-medium">Our startups</span>
+            {portfolioCount ? (
+              <span className="whitespace-nowrap rounded-full bg-[#047857] px-1.5 py-0.5 text-[10px] font-semibold text-white">active</span>
+            ) : (
+              <span className="whitespace-nowrap rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-[#E4E7EC]">scouting</span>
+            )}
           </div>
-          <p className="mt-3 font-heading text-[1.625rem] font-semibold leading-none tracking-[-0.03em] text-[#101828]">{portfolioCount}</p>
+          <p className="mt-3 font-heading text-[1.625rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{portfolioCount}</p>
         </div>
       </div>
 
-      {/* Headline row (reference: Top Market row) */}
+      {/* Latest headline */}
       <div className="mt-auto px-5 pb-5 pt-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#E4E7EC] p-3 pl-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-[#EEF0F3] bg-[#FCFCFD] p-3 pl-4 transition-colors group-hover:border-[#E4E7EC] group-hover:bg-white">
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 whitespace-nowrap text-[11px] font-medium text-[#667085]">
               <LiveDot /> Latest headline
@@ -182,7 +190,13 @@ function SectorTile({
               </p>
             )}
           </div>
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1D3557] text-white transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">
+          <span
+            className={cn(
+              'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white shadow-[var(--shadow-tone)] transition-transform duration-200 group-hover:translate-x-0.5',
+              t.grad,
+            )}
+            aria-hidden="true"
+          >
             <ArrowRight className="h-4 w-4" />
           </span>
         </div>

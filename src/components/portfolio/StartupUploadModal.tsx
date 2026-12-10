@@ -12,12 +12,13 @@ import {
   FileSpreadsheet,
   Download,
   CheckCircle2,
-  X,
+  ChevronDown,
   FileCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
+import { TonePill } from '@/lib/tones';
+import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 
 interface StartupUploadModalProps {
@@ -219,32 +220,19 @@ export function StartupUploadModal({
   const associates = users.filter((u) => u.role === 'INVESTMENT_ASSOCIATE' && u.managerId === managerId);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-white/10 rounded-lg">
-              <FileSpreadsheet className="h-5 w-5 text-white" />
-            </div>
-            <div>
-              <h2 className="text-lg font-bold">Add Startup</h2>
-              <p className="text-xs text-white/80">
-                Upload an Excel sheet (.xlsx/.csv) to auto-fill parameters, or enter details manually.
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+    <div className={modalStyles.overlay}>
+      <div className={cn(modalStyles.panel, 'max-w-3xl')} role="dialog" aria-modal="true" aria-labelledby="add-startup-title">
+        <ModalHeader
+          icon={FileSpreadsheet}
+          tone="ocean"
+          title={<span id="add-startup-title">Add Startup</span>}
+          subtitle="Upload an Excel sheet (.xlsx/.csv) to auto-fill parameters, or enter details manually."
+          onClose={onClose}
+        />
 
         {/* Excel Upload Strip */}
-        <div className="bg-[var(--md-surface)] px-6 py-3.5 border-b border-[var(--md-outline-variant)] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#F0F2F5] bg-[#FAFBFC] px-6 py-3.5">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             <input
               ref={fileInputRef}
               type="file"
@@ -258,17 +246,17 @@ export function StartupUploadModal({
               size="sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={parsing}
-              className="bg-white border-blue-600 text-blue-600 hover:bg-blue-600 hover:text-white font-medium gap-1.5 shadow-2xs"
+              className="gap-1.5 bg-white font-semibold text-[var(--tint-ocean-fg)]"
             >
               <Upload className="h-3.5 w-3.5" />
               {parsing ? 'Parsing Excel...' : 'Upload Startup Excel (.xlsx)'}
             </Button>
 
             {fileName && (
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">
-                <CheckCircle2 className="h-3.5 w-3.5 text-blue-600" />
-                <span className="truncate max-w-[200px]">{fileName}</span>
-              </div>
+              <TonePill tone="ocean" className="max-w-[240px]">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span className="truncate">{fileName}</span>
+              </TonePill>
             )}
           </div>
 
@@ -277,7 +265,7 @@ export function StartupUploadModal({
             variant="ghost"
             size="sm"
             onClick={handleDownloadTemplate}
-            className="text-xs text-zinc-600 hover:text-blue-600 hover:bg-white gap-1.5"
+            className="gap-1.5 text-xs text-[#475467] hover:text-[var(--tint-ocean-fg)]"
           >
             <Download className="h-3.5 w-3.5" />
             Download Indigotex Template (.xlsx)
@@ -286,218 +274,223 @@ export function StartupUploadModal({
 
         {/* Ingested confirmation badge if parsed */}
         {parsedTracker && (
-          <div className="mx-6 mt-4 p-3 bg-blue-50 border border-blue-200 rounded-xl flex items-center justify-between text-xs text-blue-900">
-            <div className="flex items-center gap-2">
-              <FileCheck className="h-4 w-4 text-blue-600 shrink-0" />
-              <span>
-                <b>Auto-Extracted from Excel:</b> {name ? `"${name}" · ` : ''}{sector.replace(/_/g, ' ')} ·{' '}
-                {parsedTracker.baseline.founders.length} founders ·{' '}
-                {parsedTracker.valueChain.length} value chain stages ·{' '}
-                ₹{(grantSanctioned / 100000).toFixed(1)}L grants
-              </span>
-            </div>
+          <div className="mx-6 mt-4 flex shrink-0 items-center gap-2.5 rounded-2xl bg-[var(--tint-ocean-bg)] p-3 text-xs text-[var(--tint-ocean-fg)] ring-1 ring-inset ring-[var(--tint-ocean-ring)]">
+            <FileCheck className="h-4 w-4 shrink-0" aria-hidden />
+            <span>
+              <b>Auto-Extracted from Excel:</b> {name ? `"${name}" · ` : ''}{sector.replace(/_/g, ' ')} ·{' '}
+              {parsedTracker.baseline.founders.length} founders ·{' '}
+              {parsedTracker.valueChain.length} value chain stages ·{' '}
+              ₹{(grantSanctioned / 100000).toFixed(1)}L grants
+            </span>
           </div>
         )}
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="startup-name" className="text-xs font-bold text-zinc-700">
-                Startup Name *
-              </Label>
-              <Input
-                id="startup-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Easiofy Solutions Private Limited"
-                className="focus-visible:ring-blue-600"
-                required
-              />
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className={cn(modalStyles.body, 'space-y-5')}>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label htmlFor="startup-name" className={modalStyles.label}>
+                  Startup Name *
+                </label>
+                <input
+                  id="startup-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Easiofy Solutions Private Limited"
+                  className={modalStyles.field}
+                  required
+                />
+              </div>
+
+              <div>
+                <label htmlFor="one-liner" className={modalStyles.label}>
+                  One Liner Pitch
+                </label>
+                <input
+                  id="one-liner"
+                  value={oneLiner}
+                  onChange={(e) => setOneLiner(e.target.value)}
+                  placeholder="e.g. AI platform for automated medical imaging & surgical planning"
+                  className={modalStyles.field}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="one-liner" className="text-xs font-bold text-zinc-700">
-                One Liner Pitch
-              </Label>
-              <Input
-                id="one-liner"
-                value={oneLiner}
-                onChange={(e) => setOneLiner(e.target.value)}
-                placeholder="e.g. AI platform for automated medical imaging & surgical planning"
-                className="focus-visible:ring-blue-600"
-              />
-            </div>
-          </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div>
+                <label htmlFor="startup-sector" className={modalStyles.label}>
+                  Sector
+                </label>
+                <SelectField id="startup-sector" value={sector} onChange={(e) => setSector(e.target.value as Sector)}>
+                  {SECTORS.map((s) => (
+                    <option key={s} value={s}>
+                      {s.replace(/_/g, ' ')}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-700">Sector</Label>
-              <select
-                value={sector}
-                onChange={(e) => setSector(e.target.value as Sector)}
-                className="w-full text-sm border border-zinc-200 rounded-lg p-2 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-              >
-                {SECTORS.map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
-            </div>
+              <div>
+                <label htmlFor="startup-stage" className={modalStyles.label}>
+                  Incubation Stage
+                </label>
+                <SelectField id="startup-stage" value={stage} onChange={(e) => setStage(e.target.value as Stage)}>
+                  {STAGES.map((s) => (
+                    <option key={s} value={s}>
+                      {s.replace(/_/g, ' ')}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-700">Incubation Stage</Label>
-              <select
-                value={stage}
-                onChange={(e) => setStage(e.target.value as Stage)}
-                className="w-full text-sm border border-zinc-200 rounded-lg p-2 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-              >
-                {STAGES.map((s) => (
-                  <option key={s} value={s}>
-                    {s.replace(/_/g, ' ')}
-                  </option>
-                ))}
-              </select>
+              <div>
+                <label htmlFor="cohort" className={modalStyles.label}>
+                  Cohort / Batch
+                </label>
+                <input
+                  id="cohort"
+                  value={cohort}
+                  onChange={(e) => setCohort(e.target.value)}
+                  placeholder="e.g. FITT-2026"
+                  className={modalStyles.field}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="cohort" className="text-xs font-bold text-zinc-700">
-                Cohort / Batch
-              </Label>
-              <Input
-                id="cohort"
-                value={cohort}
-                onChange={(e) => setCohort(e.target.value)}
-                placeholder="e.g. FITT-2026"
-                className="focus-visible:ring-blue-600"
-              />
-            </div>
-          </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div>
+                <label htmlFor="trl" className={modalStyles.label}>
+                  Technology Readiness (TRL 1-9)
+                </label>
+                <input
+                  id="trl"
+                  type="number"
+                  min={1}
+                  max={9}
+                  value={trl}
+                  onChange={(e) => setTrl(Number(e.target.value) || 1)}
+                  className={cn(modalStyles.field, 'tabular-nums')}
+                />
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="trl" className="text-xs font-bold text-zinc-700">
-                Technology Readiness (TRL 1-9)
-              </Label>
-              <Input
-                id="trl"
-                type="number"
-                min={1}
-                max={9}
-                value={trl}
-                onChange={(e) => setTrl(Number(e.target.value) || 1)}
-                className="focus-visible:ring-blue-600"
-              />
-            </div>
+              <div>
+                <label htmlFor="startup-ip-status" className={modalStyles.label}>
+                  IP Status
+                </label>
+                <SelectField id="startup-ip-status" value={ipStatus} onChange={(e) => setIpStatus(e.target.value as IPStatus)}>
+                  <option value="GRANTED">GRANTED</option>
+                  <option value="FILED">FILED</option>
+                  <option value="PROVISIONAL">PROVISIONAL</option>
+                  <option value="TRADE_SECRET">TRADE SECRET</option>
+                  <option value="NONE">NONE</option>
+                </SelectField>
+              </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-700">IP Status</Label>
-              <select
-                value={ipStatus}
-                onChange={(e) => setIpStatus(e.target.value as IPStatus)}
-                className="w-full text-sm border border-zinc-200 rounded-lg p-2 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="GRANTED">GRANTED</option>
-                <option value="FILED">FILED</option>
-                <option value="PROVISIONAL">PROVISIONAL</option>
-                <option value="TRADE_SECRET">TRADE SECRET</option>
-                <option value="NONE">NONE</option>
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-700">Commercial Signal</Label>
-              <select
-                value={commercialSignal}
-                onChange={(e) => setCommercialSignal(e.target.value as CommercialSignal)}
-                className="w-full text-sm border border-zinc-200 rounded-lg p-2 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="PAYING">PAYING CUSTOMERS</option>
-                <option value="PILOT">LOI / ACTIVE PILOT</option>
-                <option value="PRE_REVENUE">PRE-REVENUE</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="grant-sanctioned" className="text-xs font-bold text-zinc-700">
-                Grant Sanctioned (₹)
-              </Label>
-              <Input
-                id="grant-sanctioned"
-                type="number"
-                value={grantSanctioned}
-                onChange={(e) => setGrantSanctioned(Number(e.target.value) || 0)}
-                className="focus-visible:ring-blue-600"
-              />
+              <div>
+                <label htmlFor="startup-commercial-signal" className={modalStyles.label}>
+                  Commercial Signal
+                </label>
+                <SelectField
+                  id="startup-commercial-signal"
+                  value={commercialSignal}
+                  onChange={(e) => setCommercialSignal(e.target.value as CommercialSignal)}
+                >
+                  <option value="PAYING">PAYING CUSTOMERS</option>
+                  <option value="PILOT">LOI / ACTIVE PILOT</option>
+                  <option value="PRE_REVENUE">PRE-REVENUE</option>
+                </SelectField>
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="grant-disbursed" className="text-xs font-bold text-zinc-700">
-                Grant Disbursed (₹)
-              </Label>
-              <Input
-                id="grant-disbursed"
-                type="number"
-                value={grantDisbursed}
-                onChange={(e) => setGrantDisbursed(Number(e.target.value) || 0)}
-                className="focus-visible:ring-blue-600"
-              />
-            </div>
-          </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div>
+                <label htmlFor="grant-sanctioned" className={modalStyles.label}>
+                  Grant Sanctioned (₹)
+                </label>
+                <input
+                  id="grant-sanctioned"
+                  type="number"
+                  value={grantSanctioned}
+                  onChange={(e) => setGrantSanctioned(Number(e.target.value) || 0)}
+                  className={cn(modalStyles.field, 'tabular-nums')}
+                />
+              </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-700">Assigned Portfolio Head</Label>
-              <select
-                value={managerId}
-                onChange={(e) => {
-                  setManagerId(e.target.value);
-                  setAssociateId(null);
-                }}
-                className="w-full text-sm border border-zinc-200 rounded-lg p-2 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-              >
-                {managers.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label} ({m.email})
-                  </option>
-                ))}
-              </select>
+              <div>
+                <label htmlFor="grant-disbursed" className={modalStyles.label}>
+                  Grant Disbursed (₹)
+                </label>
+                <input
+                  id="grant-disbursed"
+                  type="number"
+                  value={grantDisbursed}
+                  onChange={(e) => setGrantDisbursed(Number(e.target.value) || 0)}
+                  className={cn(modalStyles.field, 'tabular-nums')}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-zinc-700">Assigned Portfolio Manager</Label>
-              <select
-                value={associateId || ''}
-                onChange={(e) => setAssociateId(e.target.value || null)}
-                className="w-full text-sm border border-zinc-200 rounded-lg p-2 bg-white focus:outline-hidden focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="">Unassigned</option>
-                {associates.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.label}
-                  </option>
-                ))}
-              </select>
+            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-[#F9FAFB] p-4 ring-1 ring-inset ring-[#EEF0F3] md:grid-cols-2">
+              <div>
+                <label htmlFor="startup-manager" className={modalStyles.label}>
+                  Assigned Portfolio Head
+                </label>
+                <SelectField
+                  id="startup-manager"
+                  value={managerId}
+                  onChange={(e) => {
+                    setManagerId(e.target.value);
+                    setAssociateId(null);
+                  }}
+                >
+                  {managers.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label} ({m.email})
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
+
+              <div>
+                <label htmlFor="startup-associate" className={modalStyles.label}>
+                  Assigned Portfolio Manager
+                </label>
+                <SelectField id="startup-associate" value={associateId || ''} onChange={(e) => setAssociateId(e.target.value || null)}>
+                  <option value="">Unassigned</option>
+                  {associates.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.label}
+                    </option>
+                  ))}
+                </SelectField>
+              </div>
             </div>
           </div>
 
           {/* Footer Controls */}
-          <div className="flex items-center justify-between pt-4 border-t border-[var(--md-outline-variant)] shrink-0">
-            <Button type="button" variant="ghost" onClick={onClose} className="text-zinc-600">
+          <div className={modalStyles.footer}>
+            <Button type="button" variant="outline" onClick={onClose}>
               Cancel
             </Button>
-            <Button
-              type="submit"
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 shadow-sm"
-            >
+            <Button type="submit" className="px-6 font-semibold">
               Create Startup
             </Button>
           </div>
         </form>
       </div>
+    </div>
+  );
+}
+
+/** Native select in the shared modal field style, with a chevron. */
+function SelectField({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select {...props} className={cn(modalStyles.field, 'cursor-pointer appearance-none truncate pr-10', className)}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
     </div>
   );
 }

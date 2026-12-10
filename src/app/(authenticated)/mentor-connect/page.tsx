@@ -3,9 +3,13 @@
 import { useState } from 'react';
 import { useStore } from '@/store';
 import { can, scopeStartups } from '@/lib/rbac';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
+import { TonePill, ToneAvatar, ToneIcon, chipClass, type Tone } from '@/lib/tones';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
-import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -21,7 +25,6 @@ import { Mentor, MentorRequest, MentorMatch, MCExpertise, MCSector, MCStage } fr
 import {
   Plus,
   CheckCircle2,
-  X,
   ExternalLink,
   Users,
   UserCheck,
@@ -29,10 +32,48 @@ import {
   Clock,
   Phone,
   Globe,
+  Handshake,
+  Inbox,
+  MapPin,
+  CalendarCheck,
 } from 'lucide-react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+
+/** Workflow status → tone. statusTone() would read MATCHED as "in progress"; here it is the happy outcome. */
+const REQUEST_TONE: Record<MentorRequest['status'], Tone> = {
+  PENDING: 'amber',
+  MATCHED: 'emerald',
+  DECLINED: 'rose',
+};
+const MATCH_TONE: Record<MentorMatch['status'], Tone> = {
+  ACTIVE: 'emerald',
+  CLOSED: 'neutral',
+};
+
+/** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
+function TabCount({ n }: { n: number }) {
+  return (
+    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+      {n}
+    </span>
+  );
+}
+
+/** Startup name cell: gradient initials + link to the startup page. */
+function StartupLink({ id, name }: { id: string; name: string }) {
+  return (
+    <Link href={`/startups/${id}`} className="group/link flex items-center gap-3">
+      <ToneAvatar name={name} size="sm" square />
+      <span className="font-medium text-[#101828] group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
+        {name}
+      </span>
+      <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+    </Link>
+  );
+}
+
+const pillTag = 'rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-medium text-[#344054]';
+const chipWell = 'flex flex-wrap gap-1.5 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-2.5';
 
 const ALL_EXPERTISE: MCExpertise[] = [
   'Fundraising',
@@ -363,126 +404,132 @@ export default function MentorConnectPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="heading-display text-zinc-900" style={{ fontSize: 'var(--type-display)' }}>
-              Mentor Connect
-            </h1>
-            <Badge className="bg-[var(--md-primary)] text-white text-[10px]">2-Way Request & Response</Badge>
-          </div>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            Connect portfolio startups with elite industry mentors. Both Portfolio Heads and Portfolio Managers can raise
-            requests and confirm matches.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {canManageMentor && (
-            <Button
-              onClick={() => setAddMentorModalOpen(true)}
-              variant="outline"
-              className="text-xs font-semibold h-9 gap-1.5 border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-blue-50"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              <span>Add Mentor</span>
+      <PageHeader
+        eyebrow={
+          <TonePill tone="violet" dot>
+            2-Way Request &amp; Response
+          </TonePill>
+        }
+        title="Mentor Connect"
+        subtitle="Connect portfolio startups with elite industry mentors. Both Portfolio Heads and Portfolio Managers can raise requests and confirm matches."
+        actions={
+          <>
+            {canManageMentor && (
+              <Button variant="outline" onClick={() => setAddMentorModalOpen(true)}>
+                <UserPlus />
+                Add Mentor
+              </Button>
+            )}
+            <Button variant="violet" onClick={() => setRequestModalOpen(true)}>
+              <Plus />
+              New Mentor Request
             </Button>
-          )}
-          <Button
-            onClick={() => setRequestModalOpen(true)}
-            className="text-xs font-semibold h-9 gap-1.5 shadow-2xs"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>New Mentor Request</span>
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* KPI Stats Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          tone="violet"
           title="Active Matches"
           value={activeEngagements}
           icon={Users}
-          trend="~ Live advisory tracks"
+          trend="Live advisory tracks"
+          trendTone="violet"
           subtitle="active engagements"
+          emptyHint="No live mentorships yet"
+          emptyAction={{ label: 'Raise a request', onClick: () => setRequestModalOpen(true) }}
         />
         <StatCard
+          tone="ocean"
           title="Mentor Network"
           value={mentors.length}
           icon={UserCheck}
-          trend="~ Vetted advisors"
+          trend="Vetted advisors"
+          trendTone="ocean"
           subtitle="deeptech leaders"
+          emptyHint="No mentors in the pool yet"
+          emptyAction={canManageMentor ? { label: 'Add a mentor', onClick: () => setAddMentorModalOpen(true) } : undefined}
         />
         <StatCard
+          tone="amber"
           title="Pending Requests"
           value={pendingRequests}
           icon={Clock}
-          trend="~ Needs proposal"
+          trend="Needs proposal"
+          trendTone="amber"
           subtitle="awaiting match"
-          valueClassName={pendingRequests > 0 ? "text-[#457B9D]" : ""}
+          emptyHint="No requests awaiting a match"
         />
         <StatCard
+          tone="emerald"
           title="Sessions Logged"
           value={totalSessions}
           icon={CheckCircle2}
-          trend="~ High engagement"
+          trend="High engagement"
+          trendTone="emerald"
           subtitle="completed interactions"
+          emptyHint="No advisory sessions logged yet"
         />
       </div>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'matches' | 'requests' | 'pool')} className="w-full">
-        <TabsList className="">
-          <TabsTrigger
-            value="matches"
-            className=""
-          >
-            Active Matches ({scopedMatches.length})
+        <TabsList>
+          <TabsTrigger value="matches" className="group/tab">
+            Active Matches <TabCount n={scopedMatches.length} />
           </TabsTrigger>
-          <TabsTrigger
-            value="requests"
-            className=""
-          >
-            Requests & Responses ({scopedRequests.length})
+          <TabsTrigger value="requests" className="group/tab">
+            Requests &amp; Responses <TabCount n={scopedRequests.length} />
           </TabsTrigger>
-          <TabsTrigger
-            value="pool"
-            className=""
-          >
-            Mentor Network ({mentors.length})
+          <TabsTrigger value="pool" className="group/tab">
+            Mentor Network <TabCount n={mentors.length} />
           </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: ACTIVE MATCHES */}
         <TabsContent value="matches" className="mt-4">
-          <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5">
-              <CardTitle className="text-base font-bold tracking-tight flex items-center justify-between">
-                <span>Active Mentoring Engagements</span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  {scopedMatches.length} engagements across your portfolio
-                </span>
+          <Card tone="violet">
+            <CardHeader>
+              <CardTitle>
+                <Handshake />
+                Active Mentoring Engagements
               </CardTitle>
+              <CardAction className="hidden self-center sm:block">
+                <TonePill tone="neutral" className="font-medium">
+                  {scopedMatches.length} engagements across your portfolio
+                </TonePill>
+              </CardAction>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="px-3">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Startup</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Matched Mentor</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Confirmed By</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Status</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Sessions Logged</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground text-right">Actions</TableHead>
+                    <TableHead>Startup</TableHead>
+                    <TableHead>Matched Mentor</TableHead>
+                    <TableHead>Confirmed By</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Sessions Logged</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {scopedMatches.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="px-6 py-8 text-center text-sm text-muted-foreground">
-                        No active mentor matches found. Propose a match from pending requests!
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={6} className="whitespace-normal p-0">
+                        <EmptyState
+                          size="compact"
+                          tone="violet"
+                          icon={Handshake}
+                          title="No active mentor matches found"
+                          hint="Propose a match from pending requests!"
+                          action={
+                            <Button size="xs" variant="outline" onClick={() => setActiveTab('requests')}>
+                              Open requests
+                            </Button>
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -491,46 +538,29 @@ export default function MentorConnectPage() {
                       const mentor = mentors.find((mt) => mt.id === m.mentorId);
                       const conf = users.find((u) => u.id === m.confirmedBy);
                       return (
-                        <TableRow key={m.id} className="hover:bg-muted/50">
-                          <TableCell className="px-6 py-3.5 font-semibold text-foreground">
-                            {s ? (
-                              <Link
-                                href={`/startups/${s.id}`}
-                                className="text-primary font-bold hover:underline flex items-center gap-1"
-                              >
-                                <span>{s.name}</span>
-                                <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                              </Link>
-                            ) : (
-                              '-'
-                            )}
+                        <TableRow key={m.id}>
+                          <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <ToneAvatar name={mentor?.name || m.mentorId} size="sm" />
+                              <div className="min-w-0 leading-tight">
+                                <p className="font-medium text-[#101828]">{mentor?.name || m.mentorId}</p>
+                                {mentor?.title && <p className="mt-0.5 max-w-[260px] truncate text-xs text-[#667085]">{mentor.title}</p>}
+                              </div>
+                            </div>
                           </TableCell>
-                          <TableCell className="px-6 py-3.5">
-                            <div className="font-bold text-foreground">{mentor?.name || m.mentorId}</div>
-                            <div className="text-xs text-muted-foreground">{mentor?.title}</div>
+                          <TableCell className="text-[13px] text-[#475467]">{conf?.label || 'Staff'}</TableCell>
+                          <TableCell>
+                            <TonePill tone={MATCH_TONE[m.status] ?? 'neutral'} dot className="capitalize">
+                              {m.status.toLowerCase()}
+                            </TonePill>
                           </TableCell>
-                          <TableCell className="px-6 py-3.5 text-xs text-muted-foreground">{conf?.label || 'Staff'}</TableCell>
-                          <TableCell className="px-6 py-3.5">
-                            <Badge
-                              className={
-                                m.status === 'ACTIVE'
-                                  ? 'bg-emerald-600 hover:bg-emerald-600 text-white text-[10px]'
-                                  : 'bg-muted text-muted-foreground text-[10px]'
-                              }
-                            >
-                              {m.status}
-                            </Badge>
+                          <TableCell className="text-[13px] text-[#667085]">
+                            <span className="font-semibold tabular-nums text-[#101828]">{m.sessions.length}</span> sessions
                           </TableCell>
-                          <TableCell className="px-6 py-3.5 text-xs">
-                            <span className="font-bold text-foreground tabular-nums">{m.sessions.length}</span> sessions
-                          </TableCell>
-                          <TableCell className="px-6 py-3.5 text-right">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => setSessionModalMatch(m)}
-                              className="h-7 text-xs"
-                            >
+                          <TableCell className="text-right">
+                            <Button size="xs" variant="outline" onClick={() => setSessionModalMatch(m)}>
+                              <CalendarCheck />
                               Log Session
                             </Button>
                           </TableCell>
@@ -546,32 +576,47 @@ export default function MentorConnectPage() {
 
         {/* TAB 2: REQUESTS & RESPONSES */}
         <TabsContent value="requests" className="mt-4">
-          <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5">
-              <CardTitle className="text-base font-bold tracking-tight flex items-center justify-between">
-                <span>Mentor Requests & Incoming Responses</span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  {scopedRequests.filter((r) => r.status === 'PENDING').length} awaiting match
-                </span>
+          <Card tone="amber">
+            <CardHeader>
+              <CardTitle>
+                <Inbox />
+                Mentor Requests &amp; Incoming Responses
               </CardTitle>
+              <CardAction className="hidden self-center sm:block">
+                <TonePill tone={pendingRequests > 0 ? 'amber' : 'neutral'} dot={pendingRequests > 0} className="font-medium">
+                  {scopedRequests.filter((r) => r.status === 'PENDING').length} awaiting match
+                </TonePill>
+              </CardAction>
             </CardHeader>
-            <CardContent className="p-0">
+            <CardContent className="px-3">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Startup</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Challenge / Area</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Required Expertise</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Logged Date</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Status</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground text-right">Action</TableHead>
+                    <TableHead>Startup</TableHead>
+                    <TableHead>Challenge / Area</TableHead>
+                    <TableHead>Required Expertise</TableHead>
+                    <TableHead>Logged Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {scopedRequests.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="px-6 py-8 text-center text-sm text-muted-foreground">
-                        No mentor requests currently open.
+                    <TableRow className="hover:bg-transparent">
+                      <TableCell colSpan={6} className="whitespace-normal p-0">
+                        <EmptyState
+                          size="compact"
+                          tone="amber"
+                          icon={Inbox}
+                          title="No mentor requests currently open"
+                          hint="Raise a request when a startup needs a mentor's domain expertise."
+                          action={
+                            <Button size="xs" variant="violet" onClick={() => setRequestModalOpen(true)}>
+                              <Plus />
+                              New Mentor Request
+                            </Button>
+                          }
+                        />
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -579,57 +624,37 @@ export default function MentorConnectPage() {
                       const s = accessibleStartups.find((st) => st.id === r.startupId);
                       const matchedMentor = r.mentorId ? mentors.find((m) => m.id === r.mentorId) : undefined;
                       return (
-                        <TableRow key={r.id} className="hover:bg-muted/50">
-                          <TableCell className="px-6 py-3.5 font-bold text-foreground">
-                            {s ? (
-                              <Link href={`/startups/${s.id}`} className="text-primary hover:underline">
-                                {s.name}
-                              </Link>
-                            ) : (
-                              '-'
-                            )}
+                        <TableRow key={r.id}>
+                          <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                          <TableCell className="min-w-[220px] max-w-xs whitespace-normal">
+                            <p className="line-clamp-2 text-[13px] font-medium text-[#101828]">{r.challenge}</p>
+                            {r.note && <p className="mt-0.5 text-xs text-[#667085]">{r.note}</p>}
                           </TableCell>
-                          <TableCell className="px-6 py-3.5 max-w-xs">
-                            <div className="text-xs font-semibold text-foreground line-clamp-2">{r.challenge}</div>
-                            {r.note && <div className="text-[11px] text-muted-foreground mt-0.5">{r.note}</div>}
-                          </TableCell>
-                          <TableCell className="px-6 py-3.5">
-                            <div className="flex gap-1 flex-wrap">
+                          <TableCell className="whitespace-normal">
+                            <div className="flex max-w-[260px] flex-wrap gap-1">
                               {r.expertiseNeeded.map((e) => (
-                                <Badge key={e} variant="outline" className="text-[10px]">
+                                <span key={e} className={pillTag}>
                                   {e}
-                                </Badge>
+                                </span>
                               ))}
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-3.5 text-xs text-muted-foreground tabular-nums">{r.createdOn}</TableCell>
-                          <TableCell className="px-6 py-3.5">
-                            <Badge
-                              className={
-                                r.status === 'PENDING'
-                                  ? 'bg-amber-500 hover:bg-amber-500 text-white text-[10px]'
-                                  : 'bg-emerald-600 hover:bg-emerald-600 text-white text-[10px]'
-                              }
-                            >
-                              {r.status}
-                            </Badge>
+                          <TableCell className="tabular-nums text-[#475467]">{r.createdOn}</TableCell>
+                          <TableCell>
+                            <TonePill tone={REQUEST_TONE[r.status] ?? 'neutral'} dot className="capitalize">
+                              {r.status.toLowerCase()}
+                            </TonePill>
                             {matchedMentor && (
-                              <span className="block text-[10px] text-muted-foreground mt-0.5">
-                                Matched: {matchedMentor.name}
-                              </span>
+                              <span className="mt-1 block text-xs text-[#667085]">Matched: {matchedMentor.name}</span>
                             )}
                           </TableCell>
-                          <TableCell className="px-6 py-3.5 text-right">
+                          <TableCell className="text-right">
                             {r.status === 'PENDING' ? (
-                              <Button
-                                size="sm"
-                                onClick={() => setRespondingRequest(r)}
-                                className="h-7 text-xs font-medium"
-                              >
+                              <Button size="xs" variant="violet" onClick={() => setRespondingRequest(r)}>
                                 Propose / Match
                               </Button>
                             ) : (
-                              <span className="text-xs text-emerald-600 font-semibold flex items-center justify-end gap-1">
+                              <span className="inline-flex items-center justify-end gap-1 text-xs font-semibold text-[var(--tint-emerald-fg)]">
                                 <CheckCircle2 className="h-3.5 w-3.5" /> Matched
                               </span>
                             )}
@@ -646,126 +671,121 @@ export default function MentorConnectPage() {
 
         {/* TAB 3: MENTOR POOL */}
         <TabsContent value="pool" className="mt-4">
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <h2 className="text-base font-bold text-zinc-900">Vetted Mentor Network ({mentors.length})</h2>
-              <p className="text-xs text-zinc-500">Domain experts, functional advisors, and institutional leaders</p>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <ToneIcon tone="violet" icon={UserCheck} gradient />
+              <div>
+                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+                  Vetted Mentor Network ({mentors.length})
+                </h2>
+                <p className="text-[13px] text-[#667085]">Domain experts, functional advisors, and institutional leaders</p>
+              </div>
             </div>
             {canManageMentor && (
-              <Button
-                size="sm"
-                onClick={() => setAddMentorModalOpen(true)}
-                className="text-xs font-semibold gap-1.5 bg-[var(--md-primary)] hover:bg-blue-700 text-white shadow-2xs"
-              >
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Add Mentor</span>
+              <Button variant="outline" onClick={() => setAddMentorModalOpen(true)}>
+                <UserPlus />
+                Add Mentor
               </Button>
             )}
           </div>
 
           {mentors.length === 0 ? (
-            <div className="bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-12 text-center shadow-[var(--shadow-card)]">
-              <div className="mx-auto w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mb-3">
-                <UserPlus className="h-6 w-6" />
-              </div>
-              <h3 className="font-semibold text-base text-zinc-900">No mentors in network pool yet</h3>
-              <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
-                Portfolio Heads and Portfolio Managers can add mentors with their expertise, sectors, stage focus, and capacity to match with portfolio startups.
-              </p>
-              {canManageMentor && (
-                <Button
-                  onClick={() => setAddMentorModalOpen(true)}
-                  className="text-xs font-semibold gap-1.5 bg-[var(--md-primary)] hover:bg-blue-700 text-white shadow-2xs"
-                >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  <span>Add First Mentor</span>
-                </Button>
-              )}
-            </div>
+            <EmptyState
+              framed
+              tone="violet"
+              icon={UserPlus}
+              title="No mentors in network pool yet"
+              hint="Portfolio Heads and Portfolio Managers can add mentors with their expertise, sectors, stage focus, and capacity to match with portfolio startups."
+              action={
+                canManageMentor && (
+                  <Button variant="violet" onClick={() => setAddMentorModalOpen(true)}>
+                    <UserPlus />
+                    Add First Mentor
+                  </Button>
+                )
+              }
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {mentors.map((m) => {
                 const activeCount = mentorMatches.filter(
                   (match) => match.mentorId === m.id && match.status === 'ACTIVE'
                 ).length;
                 const isFull = activeCount >= m.maxActiveMatches;
+                const geography = ALL_GEOGRAPHIES.find((g) => g.value === m.geography)?.label ?? m.geography.replace('_', ' ');
 
                 return (
                   <div
                     key={m.id}
-                    className="bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-5 flex flex-col justify-between shadow-[var(--shadow-card)]"
+                    className="relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
                   >
-                    <div>
-                      <div className="flex items-start justify-between">
-                        <div>
-                          <h3 className="font-semibold text-base text-zinc-900">{m.name}</h3>
-                          <p className="text-xs text-zinc-500">{m.title}</p>
-                          {(m.phone || m.linkedin) && (
-                            <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
-                              {m.phone && (
-                                <span className="flex items-center gap-1 tabular-nums">
-                                  <Phone className="h-2.5 w-2.5 text-zinc-400" />
-                                  {m.phone}
-                                </span>
-                              )}
-                              {m.linkedin && (
-                                <a
-                                  href={m.linkedin}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-blue-600 hover:underline flex items-center gap-0.5"
-                                >
-                                  <Globe className="h-2.5 w-2.5" />
-                                  <span>LinkedIn</span>
-                                </a>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={`text-[10px] ${
-                            isFull
-                              ? 'bg-red-50 text-red-700 border-red-200'
-                              : 'bg-green-50 text-[var(--color-green-600)] border-green-200'
-                          }`}
-                        >
-                          {activeCount} / {m.maxActiveMatches} Active
-                        </Badge>
+                    <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-violet)]" />
+                    <div className="flex items-start gap-3">
+                      <ToneAvatar name={m.name} size="lg" />
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">{m.name}</h3>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-[#667085]">{m.title}</p>
                       </div>
-
-                      {m.sectors && m.sectors.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-2 mb-1">
-                          {m.sectors.map((sec) => (
-                            <Badge key={sec} variant="outline" className="text-[9px] bg-blue-50 text-blue-700 border-blue-200">
-                              {sec}
-                            </Badge>
-                          ))}
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap gap-1.5 mt-2 mb-3">
-                        {m.expertise.map((exp) => (
-                          <Badge key={exp} variant="secondary" className="text-[10px] bg-[var(--md-surface-container)] text-zinc-700">
-                            {exp}
-                          </Badge>
-                        ))}
-                      </div>
-
-                      <p className="text-xs text-zinc-600 leading-relaxed line-clamp-3 mb-4">{m.bio}</p>
+                      <TonePill tone={isFull ? 'rose' : 'emerald'} dot className="shrink-0 tabular-nums">
+                        {activeCount} / {m.maxActiveMatches} Active
+                      </TonePill>
                     </div>
 
-                    <div className="pt-3 border-t border-zinc-100 flex items-center justify-between text-xs text-zinc-500">
-                      <span>{m.geography.replace('_', ' ')}</span>
+                    {(m.phone || m.linkedin) && (
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#667085]">
+                        {m.phone && (
+                          <span className="inline-flex items-center gap-1 tabular-nums">
+                            <Phone className="h-3 w-3 text-[#98A2B3]" />
+                            {m.phone}
+                          </span>
+                        )}
+                        {m.linkedin && (
+                          <a
+                            href={m.linkedin}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-medium text-[var(--tint-ocean-fg)] hover:underline"
+                          >
+                            <Globe className="h-3 w-3" />
+                            <span>LinkedIn</span>
+                          </a>
+                        )}
+                      </div>
+                    )}
+
+                    {m.sectors && m.sectors.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1">
+                        {m.sectors.map((sec) => (
+                          <TonePill key={sec} tone="ocean" className="px-2 text-[11px] font-medium">
+                            {sec}
+                          </TonePill>
+                        ))}
+                      </div>
+                    )}
+
+                    <div className="mt-2 flex flex-wrap gap-1">
+                      {m.expertise.map((exp) => (
+                        <span key={exp} className={pillTag}>
+                          {exp}
+                        </span>
+                      ))}
+                    </div>
+
+                    <p className="mb-4 mt-3 line-clamp-3 text-xs leading-relaxed text-[#475467]">{m.bio}</p>
+
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#F0F2F5] pt-3">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-[#667085]">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" />
+                        <span className="truncate">{geography}</span>
+                      </span>
                       <Button
-                        size="sm"
+                        size="xs"
                         variant="outline"
                         disabled={isFull}
                         onClick={() => {
                           setSelectedMentorId(m.id);
                           setRequestModalOpen(true);
                         }}
-                        className="h-7 text-xs border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-[var(--md-primary)] hover:text-white"
                       >
                         {isFull ? 'Capacity Full' : 'Request Match'}
                       </Button>
@@ -780,81 +800,91 @@ export default function MentorConnectPage() {
 
       {/* MODAL 1: CREATE NEW MENTOR REQUEST */}
       {requestModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
-            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
-              <h3 className="font-semibold text-base">New Mentor Request</h3>
-              <button onClick={() => setRequestModalOpen(false)} className="text-white/70 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className={modalStyles.overlay}>
+          <div role="dialog" aria-modal="true" aria-labelledby="mr-title" className={cn(modalStyles.panel, 'max-w-lg')}>
+            <ModalHeader
+              icon={Plus}
+              tone="violet"
+              title={<span id="mr-title">New Mentor Request</span>}
+              subtitle="Raise a mentoring need for a portfolio startup"
+              onClose={() => setRequestModalOpen(false)}
+            />
 
-            <form onSubmit={handleCreateRequest} className="p-6 space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Target Startup</Label>
-                <select
-                  value={selectedStartupId}
-                  onChange={(e) => setSelectedStartupId(e.target.value)}
-                  className="w-full text-sm border border-zinc-300 rounded-lg p-2 bg-white"
-                >
-                  {accessibleStartups.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name} ({s.sector})
-                    </option>
-                  ))}
-                </select>
-              </div>
+            <form onSubmit={handleCreateRequest} className="flex min-h-0 flex-1 flex-col">
+              <div className={cn(modalStyles.body, 'space-y-4')}>
+                <div>
+                  <label htmlFor="mr-startup" className={modalStyles.label}>
+                    Target Startup
+                  </label>
+                  <select
+                    id="mr-startup"
+                    value={selectedStartupId}
+                    onChange={(e) => setSelectedStartupId(e.target.value)}
+                    className={modalStyles.field}
+                  >
+                    {accessibleStartups.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} ({s.sector})
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Challenge / Problem Statement</Label>
-                <textarea
-                  value={challenge}
-                  onChange={(e) => setChallenge(e.target.value)}
-                  placeholder="e.g. Scaling B2B wool distribution channels or securing OEM clinical validation"
-                  rows={3}
-                  className="w-full text-sm border border-zinc-300 rounded-lg p-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600"
-                  required
-                />
-              </div>
+                <div>
+                  <label htmlFor="mr-challenge" className={modalStyles.label}>
+                    Challenge / Problem Statement
+                  </label>
+                  <textarea
+                    id="mr-challenge"
+                    value={challenge}
+                    onChange={(e) => setChallenge(e.target.value)}
+                    placeholder="e.g. Scaling B2B wool distribution channels or securing OEM clinical validation"
+                    rows={3}
+                    className={cn(modalStyles.textarea, 'resize-none')}
+                    required
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Required Expertise Domains</Label>
-                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1.5 bg-[var(--md-surface-container)] rounded-lg border border-[var(--md-outline-variant)]">
-                  {ALL_EXPERTISE.map((exp) => {
-                    const isSelected = selectedExpertise.includes(exp);
-                    return (
-                      <button
-                        key={exp}
-                        type="button"
-                        onClick={() => toggleExpertise(exp)}
-                        className={`text-xs px-2.5 py-1 rounded-full transition-all ${
-                          isSelected
-                            ? 'bg-[var(--md-primary)] text-white font-semibold shadow-2xs'
-                            : 'bg-white text-zinc-700 border hover:bg-md-on-surface/[0.08]'
-                        }`}
-                      >
-                        {exp}
-                      </button>
-                    );
-                  })}
+                <div>
+                  <p className={modalStyles.label}>Required Expertise Domains</p>
+                  <div className={cn(chipWell, 'max-h-40 overflow-y-auto')}>
+                    {ALL_EXPERTISE.map((exp) => {
+                      const isSelected = selectedExpertise.includes(exp);
+                      return (
+                        <button
+                          key={exp}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => toggleExpertise(exp)}
+                          className={chipClass(isSelected)}
+                        >
+                          {exp}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="mr-note" className={modalStyles.label}>
+                    Internal Portfolio Head / Manager Note
+                  </label>
+                  <input
+                    id="mr-note"
+                    value={requestNote}
+                    onChange={(e) => setRequestNote(e.target.value)}
+                    placeholder="e.g. Founder requested intro prior to next board meeting"
+                    className={modalStyles.field}
+                  />
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Internal Portfolio Head / Manager Note</Label>
-                <Input
-                  value={requestNote}
-                  onChange={(e) => setRequestNote(e.target.value)}
-                  placeholder="e.g. Founder requested intro prior to next board meeting"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-zinc-100">
-                <Button type="button" variant="ghost" onClick={() => setRequestModalOpen(false)}>
+              <div className={modalStyles.footer}>
+                <Button type="button" variant="outline" onClick={() => setRequestModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[var(--md-primary)] hover:bg-blue-700 text-white font-semibold">
-                  Submit Request & Notify
+                <Button type="submit" variant="violet">
+                  Submit Request &amp; Notify
                 </Button>
               </div>
             </form>
@@ -864,58 +894,62 @@ export default function MentorConnectPage() {
 
       {/* MODAL 2: RESPOND & MATCH MENTOR */}
       {respondingRequest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
-            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
-              <div>
-                <h3 className="font-semibold text-base">Match Mentor to Request</h3>
-                <p className="text-xs text-white/80">
-                  {accessibleStartups.find((s) => s.id === respondingRequest.startupId)?.name}
-                </p>
-              </div>
-              <button onClick={() => setRespondingRequest(null)} className="text-white/70 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className={modalStyles.overlay}>
+          <div role="dialog" aria-modal="true" aria-labelledby="mm-title" className={cn(modalStyles.panel, 'max-w-lg')}>
+            <ModalHeader
+              icon={Handshake}
+              tone="emerald"
+              title={<span id="mm-title">Match Mentor to Request</span>}
+              subtitle={accessibleStartups.find((s) => s.id === respondingRequest.startupId)?.name}
+              onClose={() => setRespondingRequest(null)}
+            />
 
-            <form onSubmit={handleConfirmMatch} className="p-6 space-y-4">
-              <div className="p-3 bg-green-50 rounded-xl border border-green-200 text-xs text-green-900">
-                <span className="font-bold block mb-1">Challenge Request:</span>
-                {respondingRequest.challenge}
+            <form onSubmit={handleConfirmMatch} className="flex min-h-0 flex-1 flex-col">
+              <div className={cn(modalStyles.body, 'space-y-4')}>
+                <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-3.5 text-[13px] leading-relaxed text-[#344054]">
+                  <span className="mb-1 block text-xs font-semibold text-[#101828]">Challenge Request:</span>
+                  {respondingRequest.challenge}
+                </div>
+
+                <div>
+                  <label htmlFor="mm-mentor" className={modalStyles.label}>
+                    Select Mentor from Network
+                  </label>
+                  <select
+                    id="mm-mentor"
+                    value={selectedMentorId}
+                    onChange={(e) => setSelectedMentorId(e.target.value)}
+                    className={modalStyles.field}
+                  >
+                    {mentors.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} — {m.title} ({m.expertise.slice(0, 2).join(', ')})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="mm-note" className={modalStyles.label}>
+                    Response / Match Note
+                  </label>
+                  <textarea
+                    id="mm-note"
+                    value={responseNote}
+                    onChange={(e) => setResponseNote(e.target.value)}
+                    placeholder="e.g. Aligned on 3 initial advisory sessions focused on B2B supply contracts"
+                    rows={3}
+                    className={cn(modalStyles.textarea, 'resize-none')}
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Select Mentor from Network</Label>
-                <select
-                  value={selectedMentorId}
-                  onChange={(e) => setSelectedMentorId(e.target.value)}
-                  className="w-full text-sm border border-zinc-300 rounded-lg p-2.5 bg-white font-medium"
-                >
-                  {mentors.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name} — {m.title} ({m.expertise.slice(0, 2).join(', ')})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Response / Match Note</Label>
-                <textarea
-                  value={responseNote}
-                  onChange={(e) => setResponseNote(e.target.value)}
-                  placeholder="e.g. Aligned on 3 initial advisory sessions focused on B2B supply contracts"
-                  rows={3}
-                  className="w-full text-sm border border-zinc-300 rounded-lg p-2.5"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-3 border-t border-zinc-100">
-                <Button type="button" variant="ghost" onClick={() => setRespondingRequest(null)}>
+              <div className={modalStyles.footer}>
+                <Button type="button" variant="outline" onClick={() => setRespondingRequest(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[var(--color-green-600)] hover:bg-green-700 text-white font-semibold">
-                  Confirm Match & Notify Both
+                <Button type="submit" variant="emerald">
+                  Confirm Match &amp; Notify Both
                 </Button>
               </div>
             </form>
@@ -925,63 +959,69 @@ export default function MentorConnectPage() {
 
       {/* MODAL 3: LOG MENTORING SESSION */}
       {sessionModalMatch && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-md overflow-hidden animate-in fade-in-50 zoom-in-95">
-            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
-              <h3 className="font-semibold text-base">Log Advisory Session</h3>
-              <button onClick={() => setSessionModalMatch(null)} className="text-white/70 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className={modalStyles.overlay}>
+          <div role="dialog" aria-modal="true" aria-labelledby="ls-title" className={cn(modalStyles.panel, 'max-w-md')}>
+            <ModalHeader
+              icon={CalendarCheck}
+              tone="ocean"
+              title={<span id="ls-title">Log Advisory Session</span>}
+              subtitle={mentors.find((mt) => mt.id === sessionModalMatch.mentorId)?.name}
+              onClose={() => setSessionModalMatch(null)}
+            />
 
-            <form onSubmit={handleLogSession} className="p-6 space-y-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Session Discussion Topic</Label>
-                <Input
-                  value={sessionTopic}
-                  onChange={(e) => setSessionTopic(e.target.value)}
-                  placeholder="e.g. Cap table structuring & investor syndicate review"
-                  required
-                />
-              </div>
+            <form onSubmit={handleLogSession} className="flex min-h-0 flex-1 flex-col">
+              <div className={cn(modalStyles.body, 'space-y-4')}>
+                <div>
+                  <label htmlFor="ls-topic" className={modalStyles.label}>
+                    Session Discussion Topic
+                  </label>
+                  <input
+                    id="ls-topic"
+                    value={sessionTopic}
+                    onChange={(e) => setSessionTopic(e.target.value)}
+                    placeholder="e.g. Cap table structuring & investor syndicate review"
+                    className={modalStyles.field}
+                    required
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Agreed Next Action</Label>
-                <Input
-                  value={sessionNextStep}
-                  onChange={(e) => setSessionNextStep(e.target.value)}
-                  placeholder="e.g. Founder to share updated financial model by Friday"
-                  required
-                />
-              </div>
+                <div>
+                  <label htmlFor="ls-next" className={modalStyles.label}>
+                    Agreed Next Action
+                  </label>
+                  <input
+                    id="ls-next"
+                    value={sessionNextStep}
+                    onChange={(e) => setSessionNextStep(e.target.value)}
+                    placeholder="e.g. Founder to share updated financial model by Friday"
+                    className={modalStyles.field}
+                    required
+                  />
+                </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Session Rating (1 - 5)</Label>
-                <div className="flex gap-2">
-                  {[1, 2, 3, 4, 5].map((val) => (
-                    <button
-                      key={val}
-                      type="button"
-                      onClick={() => setSessionRating(val as 1 | 2 | 3 | 4 | 5)}
-                      className={`p-2 rounded-full flex-1 text-center font-bold text-sm border ${
-                        sessionRating === val
-                          ? 'bg-[var(--md-primary)] text-white border-[var(--md-primary)]'
-                          : 'bg-white text-zinc-700 hover:bg-md-on-surface/[0.08]'
-                      }`}
-                    >
-                      {val} ★
-                    </button>
-                  ))}
+                <div>
+                  <p className={modalStyles.label}>Session Rating (1 - 5)</p>
+                  <div className="grid grid-cols-5 gap-2">
+                    {[1, 2, 3, 4, 5].map((val) => (
+                      <button
+                        key={val}
+                        type="button"
+                        aria-pressed={sessionRating === val}
+                        onClick={() => setSessionRating(val as 1 | 2 | 3 | 4 | 5)}
+                        className={cn(chipClass(sessionRating === val), 'h-10 justify-center px-0 font-semibold tabular-nums')}
+                      >
+                        {val} ★
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-3 border-t border-zinc-100">
-                <Button type="button" variant="ghost" onClick={() => setSessionModalMatch(null)}>
+              <div className={modalStyles.footer}>
+                <Button type="button" variant="outline" onClick={() => setSessionModalMatch(null)}>
                   Cancel
                 </Button>
-                <Button type="submit" className="bg-[var(--md-primary)] hover:bg-blue-700 text-white font-semibold">
-                  Save Session
-                </Button>
+                <Button type="submit">Save Session</Button>
               </div>
             </form>
           </div>
@@ -990,225 +1030,238 @@ export default function MentorConnectPage() {
 
       {/* MODAL 4: ADD NEW MENTOR */}
       {addMentorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 my-auto">
-            <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
-              <div>
-                <h3 className="font-semibold text-base flex items-center gap-2">
-                  <UserPlus className="h-4 w-4" />
-                  <span>Add Mentor</span>
-                </h3>
-                <p className="text-xs text-white/80">Register an industry mentor or advisor into the network pool</p>
-              </div>
-              <button onClick={() => setAddMentorModalOpen(false)} className="text-white/70 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+        <div className={modalStyles.overlay}>
+          <div role="dialog" aria-modal="true" aria-labelledby="am-title" className={cn(modalStyles.panel, 'max-w-2xl')}>
+            <ModalHeader
+              icon={UserPlus}
+              tone="violet"
+              title={<span id="am-title">Add Mentor</span>}
+              subtitle="Register an industry mentor or advisor into the network pool"
+              onClose={() => setAddMentorModalOpen(false)}
+            />
 
-            <form onSubmit={handleCreateMentor} className="p-6 space-y-4 overflow-y-auto flex-1">
-              {/* Row 1: Name and Title */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">Full Name *</Label>
-                  <Input
-                    value={mentorName}
-                    onChange={(e) => setMentorName(e.target.value)}
-                    placeholder="e.g. Dr. Asha Rao"
-                    required
+            <form onSubmit={handleCreateMentor} className="flex min-h-0 flex-1 flex-col">
+              <div className={cn(modalStyles.body, 'space-y-4')}>
+                {/* Row 1: Name and Title */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="am-name" className={modalStyles.label}>
+                      Full Name *
+                    </label>
+                    <input
+                      id="am-name"
+                      value={mentorName}
+                      onChange={(e) => setMentorName(e.target.value)}
+                      placeholder="e.g. Dr. Asha Rao"
+                      className={modalStyles.field}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="am-title-input" className={modalStyles.label}>
+                      Professional Title *
+                    </label>
+                    <input
+                      id="am-title-input"
+                      value={mentorTitle}
+                      onChange={(e) => setMentorTitle(e.target.value)}
+                      placeholder="e.g. Ex-Director, HealthTech Corp | Angel Investor"
+                      className={modalStyles.field}
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Row 2: Phone and LinkedIn */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="am-phone" className={modalStyles.label}>
+                      Phone Number (Optional)
+                    </label>
+                    <input
+                      id="am-phone"
+                      value={mentorPhone}
+                      onChange={(e) => setMentorPhone(e.target.value)}
+                      placeholder="e.g. +91 98765 43210"
+                      className={modalStyles.field}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="am-linkedin" className={modalStyles.label}>
+                      LinkedIn Profile (Optional)
+                    </label>
+                    <input
+                      id="am-linkedin"
+                      value={mentorLinkedin}
+                      onChange={(e) => setMentorLinkedin(e.target.value)}
+                      placeholder="e.g. https://linkedin.com/in/asharao"
+                      className={modalStyles.field}
+                    />
+                  </div>
+                </div>
+
+                {/* Row 3: Geography, Availability, Max Matches */}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div>
+                    <label htmlFor="am-geo" className={modalStyles.label}>
+                      Geography
+                    </label>
+                    <select
+                      id="am-geo"
+                      value={mentorGeography}
+                      onChange={(e) => setMentorGeography(e.target.value as Mentor['geography'])}
+                      className={modalStyles.field}
+                    >
+                      {ALL_GEOGRAPHIES.map((g) => (
+                        <option key={g.value} value={g.value}>
+                          {g.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="am-availability" className={modalStyles.label}>
+                      Availability
+                    </label>
+                    <select
+                      id="am-availability"
+                      value={mentorAvailability}
+                      onChange={(e) => setMentorAvailability(e.target.value as Mentor['availability'])}
+                      className={modalStyles.field}
+                    >
+                      <option value="HIGH">High (2-4 hrs/wk)</option>
+                      <option value="MEDIUM">Medium (1-2 hrs/wk)</option>
+                      <option value="LOW">Low (Ad-hoc / On-demand)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="am-max" className={modalStyles.label}>
+                      Max Active Matches
+                    </label>
+                    <input
+                      id="am-max"
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={mentorMaxActiveMatches}
+                      onChange={(e) => setMentorMaxActiveMatches(Math.max(1, parseInt(e.target.value) || 1))}
+                      className={modalStyles.field}
+                      required
+                    />
+                  </div>
+                </div>
+
+                {/* Row 4: Areas of Expertise */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <span className="text-[13px] font-medium text-[#344054]">
+                      Areas of Expertise * ({mentorExpertise.length} selected)
+                    </span>
+                    <span className="text-[11px] text-[#98A2B3]">Click to select/deselect</span>
+                  </div>
+                  <div className={cn(chipWell, 'max-h-40 overflow-y-auto')}>
+                    {ALL_EXPERTISE.map((exp) => {
+                      const isSelected = mentorExpertise.includes(exp);
+                      return (
+                        <button
+                          key={exp}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => toggleMentorExpertise(exp)}
+                          className={chipClass(isSelected)}
+                        >
+                          {isSelected ? '✓ ' : '+ '}{exp}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Row 5: Sectors */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <span className="text-[13px] font-medium text-[#344054]">
+                      Target Industry Sectors ({mentorSectors.length} selected)
+                    </span>
+                    <span className="text-[11px] text-[#98A2B3]">Click to select/deselect</span>
+                  </div>
+                  <div className={chipWell}>
+                    {ALL_SECTORS.map((sec) => {
+                      const isSelected = mentorSectors.includes(sec);
+                      return (
+                        <button
+                          key={sec}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => toggleMentorSector(sec)}
+                          className={chipClass(isSelected)}
+                        >
+                          {isSelected ? '✓ ' : '+ '}{sec}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Row 6: Stage Focus */}
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-3">
+                    <span className="text-[13px] font-medium text-[#344054]">
+                      Stage Focus ({mentorStages.length} selected)
+                    </span>
+                    <span className="text-[11px] text-[#98A2B3]">Click to select/deselect</span>
+                  </div>
+                  <div className={chipWell}>
+                    {ALL_STAGES.map((stg) => {
+                      const isSelected = mentorStages.includes(stg);
+                      return (
+                        <button
+                          key={stg}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => toggleMentorStage(stg)}
+                          className={chipClass(isSelected)}
+                        >
+                          {isSelected ? '✓ ' : '+ '}{stg}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Row 7: Bio */}
+                <div>
+                  <label htmlFor="am-bio" className={modalStyles.label}>
+                    Background &amp; Biography
+                  </label>
+                  <textarea
+                    id="am-bio"
+                    value={mentorBio}
+                    onChange={(e) => setMentorBio(e.target.value)}
+                    placeholder="Summarize the mentor's past achievements, executive leadership background, domain expertise, and advisory experience..."
+                    rows={3}
+                    className={cn(modalStyles.textarea, 'resize-none')}
                   />
                 </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">Professional Title *</Label>
-                  <Input
-                    value={mentorTitle}
-                    onChange={(e) => setMentorTitle(e.target.value)}
-                    placeholder="e.g. Ex-Director, HealthTech Corp | Angel Investor"
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: Phone and LinkedIn */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">Phone Number (Optional)</Label>
-                  <Input
-                    value={mentorPhone}
-                    onChange={(e) => setMentorPhone(e.target.value)}
-                    placeholder="e.g. +91 98765 43210"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">LinkedIn Profile (Optional)</Label>
-                  <Input
-                    value={mentorLinkedin}
-                    onChange={(e) => setMentorLinkedin(e.target.value)}
-                    placeholder="e.g. https://linkedin.com/in/asharao"
-                  />
-                </div>
-              </div>
-
-              {/* Row 3: Geography, Availability, Max Matches */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">Geography</Label>
-                  <select
-                    value={mentorGeography}
-                    onChange={(e) => setMentorGeography(e.target.value as Mentor['geography'])}
-                    className="w-full text-sm border border-zinc-300 rounded-lg p-2 bg-white"
-                  >
-                    {ALL_GEOGRAPHIES.map((g) => (
-                      <option key={g.value} value={g.value}>
-                        {g.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">Availability</Label>
-                  <select
-                    value={mentorAvailability}
-                    onChange={(e) => setMentorAvailability(e.target.value as Mentor['availability'])}
-                    className="w-full text-sm border border-zinc-300 rounded-lg p-2 bg-white"
-                  >
-                    <option value="HIGH">High (2-4 hrs/wk)</option>
-                    <option value="MEDIUM">Medium (1-2 hrs/wk)</option>
-                    <option value="LOW">Low (Ad-hoc / On-demand)</option>
-                  </select>
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-bold text-zinc-700">Max Active Matches</Label>
-                  <Input
-                    type="number"
-                    min={1}
-                    max={20}
-                    value={mentorMaxActiveMatches}
-                    onChange={(e) => setMentorMaxActiveMatches(Math.max(1, parseInt(e.target.value) || 1))}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Row 4: Areas of Expertise */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-zinc-700">
-                    Areas of Expertise * ({mentorExpertise.length} selected)
-                  </Label>
-                  <span className="text-[11px] text-zinc-400">Click to select/deselect</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-2 border border-zinc-200 rounded-lg bg-zinc-50/50">
-                  {ALL_EXPERTISE.map((exp) => {
-                    const isSelected = mentorExpertise.includes(exp);
-                    return (
-                      <button
-                        key={exp}
-                        type="button"
-                        onClick={() => toggleMentorExpertise(exp)}
-                        className={`md-state text-xs px-2.5 py-1 rounded-full border transition-all ${
-                          isSelected
-                            ? 'bg-md-primary text-md-on-primary border-blue-600 font-medium shadow-2xs'
-                            : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
-                        }`}
-                      >
-                        {isSelected ? '✓ ' : '+ '}{exp}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Row 5: Sectors */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-zinc-700">
-                    Target Industry Sectors ({mentorSectors.length} selected)
-                  </Label>
-                  <span className="text-[11px] text-zinc-400">Click to select/deselect</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 p-2 border border-zinc-200 rounded-lg bg-zinc-50/50">
-                  {ALL_SECTORS.map((sec) => {
-                    const isSelected = mentorSectors.includes(sec);
-                    return (
-                      <button
-                        key={sec}
-                        type="button"
-                        onClick={() => toggleMentorSector(sec)}
-                        className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
-                          isSelected
-                            ? 'bg-indigo-600 text-white border-indigo-600 font-medium shadow-2xs'
-                            : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
-                        }`}
-                      >
-                        {isSelected ? '✓ ' : '+ '}{sec}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Row 6: Stage Focus */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <Label className="text-xs font-bold text-zinc-700">
-                    Stage Focus ({mentorStages.length} selected)
-                  </Label>
-                  <span className="text-[11px] text-zinc-400">Click to select/deselect</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 p-2 border border-zinc-200 rounded-lg bg-zinc-50/50">
-                  {ALL_STAGES.map((stg) => {
-                    const isSelected = mentorStages.includes(stg);
-                    return (
-                      <button
-                        key={stg}
-                        type="button"
-                        onClick={() => toggleMentorStage(stg)}
-                        className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
-                          isSelected
-                            ? 'bg-emerald-600 text-white border-emerald-600 font-medium shadow-2xs'
-                            : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400'
-                        }`}
-                      >
-                        {isSelected ? '✓ ' : '+ '}{stg}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Row 7: Bio */}
-              <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-zinc-700">Background & Biography</Label>
-                <textarea
-                  value={mentorBio}
-                  onChange={(e) => setMentorBio(e.target.value)}
-                  placeholder="Summarize the mentor's past achievements, executive leadership background, domain expertise, and advisory experience..."
-                  rows={3}
-                  className="w-full text-sm border border-zinc-300 rounded-lg p-2.5 bg-white text-zinc-900 focus:outline-hidden focus:ring-2 focus:ring-blue-500"
-                />
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between pt-4 border-t border-zinc-100 shrink-0">
+              <div className={modalStyles.footer}>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   onClick={() => setAddMentorModalOpen(false)}
                   disabled={isSubmittingMentor}
                 >
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  disabled={isSubmittingMentor}
-                  className="bg-[var(--md-primary)] hover:bg-blue-700 text-white font-semibold gap-1.5 shadow-2xs"
-                >
+                <Button type="submit" variant="violet" disabled={isSubmittingMentor}>
                   {isSubmittingMentor ? (
                     'Adding Mentor...'
                   ) : (
                     <>
-                      <UserPlus className="h-4 w-4" />
-                      <span>Save & Add Mentor</span>
+                      <UserPlus />
+                      <span>Save &amp; Add Mentor</span>
                     </>
                   )}
                 </Button>

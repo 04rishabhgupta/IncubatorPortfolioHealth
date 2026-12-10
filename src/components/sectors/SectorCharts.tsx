@@ -10,21 +10,25 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
+import { Activity, BarChart3, CalendarClock, Newspaper, type LucideIcon } from 'lucide-react';
 import { Sector } from '@/types';
 import { ScoredRegulation } from '@/lib/sectorIntel';
+import { TONES, ToneIcon, type AccentTone } from '@/lib/tones';
+import { EmptyState } from '@/components/ui/empty-state';
 import { useSectorFeed } from '@/components/sectors/SectorUI';
 
 /*
- * Colours come from the Folio OS palette (same hexes used across the app):
- *   red #bb152c (critical / high impact) · blue-600 #163c6a (primary) · amber #2b6485 (watch / medium)
- * Validated with the dataviz palette validator (light surface): all checks pass when stacked in the
- * order High → Opportunity → Medium, which keeps red and amber from touching. Every chart also has a
- * legend and a table view.
+ * Colours come from the Folio OS tone system (src/lib/tones.tsx), so impact reads the same as the pills:
+ *   High → rose #F43F5E · Medium → amber #F59E0B · Opportunity → emerald #10B981
+ * Bars stack in the order High → Opportunity → Medium, which keeps rose and amber from touching, and every
+ * segment has a white edge. Single series use --chart-1 (ocean). Every chart also has a legend and a table view.
  */
-export const IMPACT_COLORS = { High: '#bb152c', Opportunity: '#163c6a', Medium: '#2b6485' } as const;
-const SERIES_BLUE = '#163c6a';
-const GRID = '#dde3ea';
-const AXIS_TICK = { fontSize: 11, fill: '#7e858b' };
+export const IMPACT_COLORS = { High: TONES.rose.hex, Opportunity: TONES.emerald.hex, Medium: TONES.amber.hex } as const;
+const SERIES = 'var(--chart-1)';
+const GRID = 'var(--chart-grid)';
+const AXIS_TICK = { fontSize: 11, fill: '#667085' };
+const CURSOR = { fill: '#F2F5FA' };
+const LABEL_FILL = '#475467';
 
 const impactConfig = {
   High: { label: 'High impact', color: IMPACT_COLORS.High },
@@ -33,7 +37,7 @@ const impactConfig = {
 } satisfies ChartConfig;
 
 type ImpactKey = keyof typeof IMPACT_COLORS;
-// Stack order matters: blue sits between red and amber.
+// Stack order matters: emerald sits between rose and amber.
 const IMPACT_KEYS: ImpactKey[] = ['High', 'Opportunity', 'Medium'];
 
 // ---------------------------------------------------------------------------
@@ -45,27 +49,35 @@ export function ChartCard({
   description,
   children,
   table,
+  icon,
+  tone = 'ocean',
 }: {
   title: string;
   description?: string;
   children: React.ReactNode;
   table?: { columns: string[]; rows: (string | number)[][] };
+  /** Optional heading icon, drawn as a soft tone chip. */
+  icon?: LucideIcon;
+  tone?: AccentTone;
 }) {
   return (
-    <figure className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
-      <figcaption>
-        <h3 className="text-sm font-semibold text-zinc-900">{title}</h3>
-        {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
+    <figure className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]">
+      <figcaption className="flex items-start gap-3">
+        {icon && <ToneIcon tone={tone} icon={icon} size="sm" />}
+        <div className="min-w-0">
+          <h3 className="font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-[#101828]">{title}</h3>
+          {description && <p className="mt-0.5 text-[0.8125rem] leading-5 text-[#667085]">{description}</p>}
+        </div>
       </figcaption>
-      <div className="mt-3">{children}</div>
+      <div className="mt-4 flex-1">{children}</div>
       {table && table.rows.length > 0 && (
-        <details className="mt-2 text-xs">
-          <summary className="cursor-pointer select-none rounded font-semibold text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600">
+        <details className="mt-3 text-xs">
+          <summary className="w-fit cursor-pointer select-none rounded font-semibold text-[var(--tint-ocean-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]">
             View as table
           </summary>
-          <div className="mt-2 max-h-64 overflow-auto rounded-lg border border-[var(--md-outline-variant)]">
+          <div className="mt-2 max-h-64 overflow-auto rounded-xl border border-[#EEF0F3]">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[var(--md-surface)] text-zinc-500">
+              <thead className="sticky top-0 bg-[#F9FAFB] text-[#667085]">
                 <tr>
                   {table.columns.map((c) => (
                     <th key={c} scope="col" className="px-3 py-1.5 font-semibold">
@@ -74,7 +86,7 @@ export function ChartCard({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--md-surface-container)] text-zinc-800">
+              <tbody className="divide-y divide-[#F0F2F5] text-[#344054]">
                 {table.rows.map((r, i) => (
                   <tr key={i}>
                     {r.map((v, j) => (
@@ -93,19 +105,23 @@ export function ChartCard({
   );
 }
 
-function EmptyChart({ text }: { text: string }) {
+function EmptyChart({ text, icon = BarChart3 }: { text: string; icon?: LucideIcon }) {
   return (
-    <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-[var(--md-outline-variant)] text-xs text-zinc-500">
-      {text}
+    <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-[#E4E7EC] bg-[#FCFCFD]">
+      <EmptyState size="compact" icon={icon} tone="neutral" title={text} className="py-4" />
     </div>
   );
+}
+
+function ChartSkeleton() {
+  return <div className="h-48 rounded-2xl bg-[#F5F7FA] motion-safe:animate-pulse" aria-label="Loading chart" />;
 }
 
 // ---------------------------------------------------------------------------
 // 1. Live headline volume per day (sector page)
 // ---------------------------------------------------------------------------
 
-const volumeConfig = { count: { label: 'Headlines', color: SERIES_BLUE } } satisfies ChartConfig;
+const volumeConfig = { count: { label: 'Headlines', color: SERIES } } satisfies ChartConfig;
 
 function shortDate(d: string) {
   return new Date(`${d}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
@@ -121,18 +137,20 @@ export function HeadlineVolumeChart({ sector }: { sector: Sector }) {
       title="News momentum"
       description={`Relevant market headlines per day, last 30 days${total ? ` · ${total} in total` : ''}. Live.`}
       table={{ columns: ['Date', 'Headlines'], rows: data.filter((d) => d.count > 0).map((d) => [d.label, d.count]) }}
+      icon={Newspaper}
+      tone="ocean"
     >
       {loading && data.length === 0 ? (
-        <div className="h-48 rounded-xl bg-zinc-50 motion-safe:animate-pulse" aria-label="Loading chart" />
+        <ChartSkeleton />
       ) : peak === 0 ? (
-        <EmptyChart text="No relevant headlines in the last 30 days." />
+        <EmptyChart text="No relevant headlines in the last 30 days." icon={Newspaper} />
       ) : (
         <ChartContainer config={volumeConfig} className="aspect-auto h-48 w-full">
           <BarChart data={data} margin={{ top: 4, right: 4, left: -24, bottom: 0 }} barCategoryGap={2}>
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={6} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent hideIndicator />} />
+            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent hideIndicator />} />
             <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} maxBarSize={14} />
           </BarChart>
         </ChartContainer>
@@ -172,21 +190,23 @@ export function RegulatoryCalendarChart({ upcoming, today }: { upcoming: ScoredR
     <ChartCard
       title="Regulatory calendar"
       description="When upcoming rules take effect or close consultation, next 12 months."
+      icon={CalendarClock}
+      tone="amber"
       table={{
         columns: ['Month', 'High', 'Opportunity', 'Medium'],
         rows: data.filter((d) => d.High + d.Medium + d.Opportunity > 0).map((d) => [d.month, d.High, d.Opportunity, d.Medium]),
       }}
     >
       {total === 0 ? (
-        <EmptyChart text="No key regulatory dates in the next 12 months." />
+        <EmptyChart text="No key regulatory dates in the next 12 months." icon={CalendarClock} />
       ) : (
         <ChartContainer config={impactConfig} className="aspect-auto h-48 w-full">
           <BarChart data={data} margin={{ top: 4, right: 4, left: -24, bottom: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={0} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent className="text-zinc-700" />} />
+            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent />} />
+            <ChartLegend content={<ChartLegendContent className="text-[#475467]" />} />
             {IMPACT_KEYS.map((k, i) => (
               <Bar
                 key={k}
@@ -211,7 +231,7 @@ export function RegulatoryCalendarChart({ upcoming, today }: { upcoming: ScoredR
 // 3. Health of our startups in the sector (sector page, 2+ startups)
 // ---------------------------------------------------------------------------
 
-const healthConfig = { health: { label: 'Health score', color: SERIES_BLUE } } satisfies ChartConfig;
+const healthConfig = { health: { label: 'Health score', color: SERIES } } satisfies ChartConfig;
 
 export function PortfolioHealthChart({ data }: { data: { name: string; health: number }[] }) {
   return (
@@ -219,19 +239,21 @@ export function PortfolioHealthChart({ data }: { data: { name: string; health: n
       title="Health of our startups"
       description="Latest health score out of 100 (75+ is healthy)."
       table={{ columns: ['Startup', 'Health'], rows: data.map((d) => [d.name, d.health]) }}
+      icon={Activity}
+      tone="emerald"
     >
       <ChartContainer config={healthConfig} className="aspect-auto w-full" style={{ height: Math.max(120, data.length * 36) }}>
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 28, left: 0, bottom: 0 }} barCategoryGap={6}>
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis type="category" dataKey="name" width={140} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-          <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent hideIndicator />} />
+          <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent hideIndicator />} />
           <Bar
             dataKey="health"
             fill="var(--color-health)"
             radius={[0, 4, 4, 0]}
             maxBarSize={20}
-            label={{ position: 'right', fontSize: 11, fill: '#41484d' }}
+            label={{ position: 'right', fontSize: 11, fill: LABEL_FILL }}
           />
         </BarChart>
       </ChartContainer>
@@ -243,7 +265,7 @@ export function PortfolioHealthChart({ data }: { data: { name: string; health: n
 // 4. Live coverage by topic, last 30 days (sector page)
 // ---------------------------------------------------------------------------
 
-const topicConfig = { headlines: { label: 'Headlines', color: SERIES_BLUE } } satisfies ChartConfig;
+const topicConfig = { headlines: { label: 'Headlines', color: SERIES } } satisfies ChartConfig;
 
 export function CoverageByTopicChart({ sector }: { sector: Sector }) {
   const market = useSectorFeed(sector, 'market');
@@ -265,9 +287,11 @@ export function CoverageByTopicChart({ sector }: { sector: Sector }) {
       title="Coverage by topic"
       description="Relevant headlines per topic in the last 30 days. Live."
       table={{ columns: ['Topic', 'Headlines'], rows: data.map((d) => [d.topic, d.headlines]) }}
+      icon={BarChart3}
+      tone="violet"
     >
       {loading && total === 0 ? (
-        <div className="h-48 rounded-xl bg-zinc-50 motion-safe:animate-pulse" aria-label="Loading chart" />
+        <ChartSkeleton />
       ) : total === 0 ? (
         <EmptyChart text="No relevant headlines in the last 30 days." />
       ) : (
@@ -276,13 +300,13 @@ export function CoverageByTopicChart({ sector }: { sector: Sector }) {
             <CartesianGrid horizontal={false} stroke={GRID} />
             <XAxis type="number" allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="topic" width={84} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={{ fill: '#ebf1f8' }} content={<ChartTooltipContent hideIndicator />} />
+            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent hideIndicator />} />
             <Bar
               dataKey="headlines"
               fill="var(--color-headlines)"
               radius={[0, 4, 4, 0]}
               maxBarSize={22}
-              label={{ position: 'right', fontSize: 11, fill: '#41484d' }}
+              label={{ position: 'right', fontSize: 11, fill: LABEL_FILL }}
             />
           </BarChart>
         </ChartContainer>

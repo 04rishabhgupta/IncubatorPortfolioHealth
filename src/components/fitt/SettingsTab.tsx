@@ -14,6 +14,9 @@ import { uploadAuditExcelAction, createSignedUrlAction } from '@/app/actions/sto
 import { toast } from 'sonner';
 import styles from './fitt.module.css';
 import { cx, SECTOR_LABELS, STAGE_LABELS } from './helpers';
+import { Archive, Building2, KeyRound, Trash2 } from 'lucide-react';
+import { TonePill } from '@/lib/tones';
+import { SectionTitle } from './SectionTitle';
 
 const SECTORS = Object.keys(SECTOR_LABELS) as Sector[];
 const STAGES = Object.keys(STAGE_LABELS) as Stage[];
@@ -299,7 +302,7 @@ export function SettingsTab({
     return (
       <section className={styles.panel}>
         <div className={cx(styles.card, styles.deletedPanel)}>
-          <div style={{ fontSize: 20, fontWeight: 700 }}>{startup.name} was deleted</div>
+          <div className="font-heading text-xl font-semibold tracking-[-0.02em] text-[#101828]">{startup.name} was deleted</div>
           <p className={styles.note} style={{ fontSize: 14 }}>This startup is archived. It no longer appears in active portfolio views.</p>
         </div>
       </section>
@@ -309,15 +312,16 @@ export function SettingsTab({
   return (
     <section className={styles.panel}>
       <div className={styles.card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 16 }}>Startup details</div>
-            <div className={styles.note}>Shown in the header, portfolio table and founder portal.</div>
-          </div>
-          {canOpenModify && !editing && (
+        <SectionTitle
+          icon={Building2}
+          tone="neutral"
+          sub="Shown in the header, portfolio table and founder portal."
+          aside={canOpenModify && !editing && (
             <button className={cx(styles.btn, styles.btnPrimary)} onClick={handleModify}>Modify</button>
           )}
-        </div>
+        >
+          Startup details
+        </SectionTitle>
 
         <form className={cx(styles.setgrid, editing && styles.editing)} onSubmit={handleSubmit} noValidate>
           <label>Startup name
@@ -379,26 +383,12 @@ export function SettingsTab({
 
       {/* Founder Portal Magic Link Management */}
       <div className={styles.card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 16 }}>Founder Portal Access</div>
-            <div className={styles.note}>
-              Manage the secure time-bound magic link for {startup.name}&rsquo;s founder portal.
-            </div>
-          </div>
-          {linkStatus && (
-            <span
-              style={{
-                display: 'inline-block',
-                fontSize: 12,
-                fontWeight: 600,
-                padding: '3px 10px',
-                borderRadius: 999,
-                background: linkStatus.hasActiveLink ? '#bbfcff' : linkStatus.isRevoked ? '#ffedeb' : '#e5f2ff',
-                color: linkStatus.hasActiveLink ? '#004f52' : linkStatus.isRevoked ? '#92001c' : '#064c6b',
-                border: `1px solid ${linkStatus.hasActiveLink ? '#8cd2d5' : linkStatus.isRevoked ? '#ffb3b1' : '#c7e7ff'}`,
-              }}
-            >
+        <SectionTitle
+          icon={KeyRound}
+          tone="ocean"
+          sub={<>Manage the secure time-bound magic link for {startup.name}&rsquo;s founder portal.</>}
+          aside={linkStatus && (
+            <TonePill tone={linkStatus.hasActiveLink ? 'emerald' : linkStatus.isRevoked ? 'rose' : 'amber'} dot>
               {linkStatus.hasActiveLink
                 ? 'Active Link'
                 : linkStatus.isRevoked
@@ -406,11 +396,13 @@ export function SettingsTab({
                 : linkStatus.isExpired
                 ? 'Expired'
                 : 'No Active Link'}
-            </span>
+            </TonePill>
           )}
-        </div>
+        >
+          Founder Portal Access
+        </SectionTitle>
 
-        <div style={{ marginTop: 14, fontSize: 13 }}>
+        <div style={{ fontSize: 13 }}>
           {loadingLink ? (
             <div style={{ color: 'var(--text-3)' }}>Checking magic link status...</div>
           ) : (
@@ -431,14 +423,14 @@ export function SettingsTab({
               {generatedToken && (
                 <div
                   style={{
-                    background: '#e5feff',
-                    border: '1px solid #a8eff2',
-                    borderRadius: 8,
+                    background: 'var(--ok-bg)',
+                    border: '1px solid var(--ok-line)',
+                    borderRadius: 16,
                     padding: '12px 14px',
                     marginBottom: 14,
                   }}
                 >
-                  <div style={{ color: '#003739', fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+                  <div style={{ color: 'var(--ok-text)', fontWeight: 600, fontSize: 13, marginBottom: 8 }}>
                     New magic link generated:
                   </div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -452,18 +444,19 @@ export function SettingsTab({
                       style={{
                         flex: 1,
                         minWidth: 240,
-                        padding: '6px 10px',
+                        height: 36,
+                        padding: '0 12px',
                         fontSize: 12,
-                        fontFamily: 'monospace',
-                        borderRadius: 6,
-                        border: '1px solid #8cd2d5',
+                        fontFamily: 'var(--font-roboto-mono), monospace',
+                        borderRadius: 10,
+                        border: '1px solid var(--ok-line)',
                         background: '#FFFFFF',
                       }}
                     />
                     <button
                       type="button"
                       className={cx(styles.btn, styles.btnPrimary)}
-                      style={{ fontSize: 12, padding: '6px 12px' }}
+                      style={{ fontSize: 12, height: 36, padding: '0 14px' }}
                       onClick={handleCopyLink}
                     >
                       {copied ? 'Copied!' : 'Copy link'}
@@ -473,12 +466,12 @@ export function SettingsTab({
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.btn}
-                      style={{ fontSize: 12, padding: '6px 12px', textDecoration: 'none' }}
+                      style={{ fontSize: 12, height: 36, padding: '0 14px' }}
                     >
                       Open portal
                     </a>
                   </div>
-                  <div style={{ fontSize: 11, color: '#004f52', marginTop: 6 }}>
+                  <div style={{ fontSize: 11.5, color: 'var(--ok-text)', marginTop: 8 }}>
                     Copy this link and share it with the founder. Because tokens are hashed in the database, this plaintext URL is only shown once.
                   </div>
                 </div>
@@ -508,7 +501,7 @@ export function SettingsTab({
 
                   {revokeConfirm && (
                     <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <span style={{ fontSize: 12, color: 'var(--weak)' }}>Revoke immediate access?</span>
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--danger-text)' }}>Revoke immediate access?</span>
                       <button
                         type="button"
                         className={cx(styles.btn, styles.dangerfill)}
@@ -535,29 +528,20 @@ export function SettingsTab({
 
       {/* Storage & Audit Archive Card */}
       <div className={styles.card}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <div style={{ fontWeight: 700, fontSize: 16 }}>Storage & Audit Archive</div>
-            <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--text-2)' }}>
-              Secure cloud storage for raw Excel audit spreadsheets and milestone evidence artifacts.
-            </p>
-          </div>
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              padding: '3px 10px',
-              borderRadius: 999,
-              background: startup.excelAuditPath ? '#bbfcff' : '#ebf1f8',
-              color: startup.excelAuditPath ? '#004f52' : '#7e858b',
-              border: `1px solid ${startup.excelAuditPath ? '#8cd2d5' : '#c1c7ce'}`,
-            }}
-          >
-            {startup.excelAuditPath ? 'Audit File Archived' : 'No Audit File Stored'}
-          </span>
-        </div>
+        <SectionTitle
+          icon={Archive}
+          tone="ocean"
+          sub="Secure cloud storage for raw Excel audit spreadsheets and milestone evidence artifacts."
+          aside={
+            <TonePill tone={startup.excelAuditPath ? 'emerald' : 'neutral'} dot>
+              {startup.excelAuditPath ? 'Audit File Archived' : 'No Audit File Stored'}
+            </TonePill>
+          }
+        >
+          Storage & Audit Archive
+        </SectionTitle>
 
-        <div style={{ marginTop: 14, fontSize: 13, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <div style={{ fontSize: 13, display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
           {startup.excelAuditPath && (
             <button
               type="button"
@@ -589,8 +573,8 @@ export function SettingsTab({
 
       {canArchive && (
         <div className={cx(styles.card, styles.danger)}>
-          <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--weak)' }}>Delete startup</div>
-          <p style={{ margin: '6px 0 12px', fontSize: 14 }}>Removes {startup.name} and all its check-ins, reviews, support log, mentor connections and founder portal access. This can&rsquo;t be undone.</p>
+          <SectionTitle icon={Trash2} tone="rose" className="!mb-2">Delete startup</SectionTitle>
+          <p style={{ margin: '0 0 14px', fontSize: 14, color: '#475467' }}>Removes {startup.name} and all its check-ins, reviews, support log, mentor connections and founder portal access. This can&rsquo;t be undone.</p>
           {!deleteOpen && (
             <button className={cx(styles.btn, styles.dangerbtn)} onClick={handleDeleteOpen}>Delete startup</button>
           )}

@@ -35,7 +35,17 @@ import {
   IndianRupee,
   Presentation,
   Send,
+  Flag,
+  Inbox,
+  HeartPulse,
+  Users,
+  UsersRound,
+  Scale,
+  Settings2,
 } from 'lucide-react';
+import { PageHeader } from '@/components/ui/page-header';
+import { EmptyState } from '@/components/ui/empty-state';
+import { BandPill, TonePill, ToneAvatar, ToneIcon, bandTone, statusTone } from '@/lib/tones';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, LineChart, Line, Legend } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { useState, useRef } from 'react';
@@ -75,15 +85,15 @@ export default function StartupPage() {
     if (!isHydrated) {
       return (
         <div className="p-8 flex flex-col items-center justify-center min-h-[50vh] gap-3">
-          <div className="w-8 h-8 border-3 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-zinc-500 font-medium">Loading startup...</p>
+          <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#2563EB] border-t-transparent" />
+          <p className="text-sm font-medium text-[#667085]">Loading startup...</p>
         </div>
       );
     }
     return (
       <div className="p-8 flex flex-col items-center justify-center min-h-[50vh]">
-        <h1 className="text-4xl font-bold text-black mb-4">404</h1>
-        <p className="text-xl text-black/60">Startup not found.</p>
+        <h1 className="mb-2 font-heading text-4xl font-semibold tracking-[-0.04em] text-[#101828]">404</h1>
+        <p className="text-lg text-[#667085]">Startup not found.</p>
         <Button className="mt-4" onClick={() => router.push('/portfolio')}>Return to Portfolio</Button>
       </div>
     );
@@ -127,22 +137,22 @@ export default function StartupPage() {
   const dimensionChartConfig = {
     score: {
       label: 'Score',
-      color: '#163c6a',
+      color: 'var(--chart-2)',
     },
   } satisfies ChartConfig;
 
   const trendsChartConfig = {
     cash: {
       label: 'Cash Balance',
-      color: '#163c6a',
+      color: 'var(--chart-1)',
     },
     burn: {
       label: 'Net Burn',
-      color: '#bb152c',
+      color: 'var(--chart-negative)',
     },
     rev: {
       label: 'Revenue',
-      color: '#19686b',
+      color: 'var(--chart-3)',
     },
   } satisfies ChartConfig;
 
@@ -216,36 +226,47 @@ export default function StartupPage() {
     toast.success('Startup details updated');
   };
 
+  const healthTone = latestAss ? bandTone(latestAss.band) : 'neutral';
+
   return (
     <div className="space-y-6">
       <div>
-        <Button variant="ghost" size="sm" className="mb-4 text-black/60" onClick={() => router.back()}>
-          <ArrowLeft className="w-4 h-4 mr-2" /> Back
-        </Button>
-        <div className="flex justify-between items-start flex-wrap gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-black flex items-center gap-2">
-              {startup.name}
-              {startup.archived && <Badge variant="secondary" className="bg-gray-200">Archived</Badge>}
-            </h1>
-            <p className="text-lg text-black/60 mt-1">{startup.oneLiner}</p>
-            <div className="flex gap-2 mt-3 items-center text-sm flex-wrap">
-              <Badge variant="outline">{startup.sector}</Badge>
-              <Badge variant="outline">{startup.stage.replace('_', ' ')}</Badge>
-              <span className="text-black/60">TRL {startup.trl}</span>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#667085] transition-colors hover:text-[#101828]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back
+        </button>
+        <PageHeader
+          className="mb-0"
+          eyebrow={
+            <>
+              <TonePill tone="ocean">{startup.sector}</TonePill>
+              <TonePill tone="neutral">{startup.stage.replace('_', ' ')}</TonePill>
+              <TonePill tone="violet">TRL {startup.trl}</TonePill>
               {startup.website && (
-                <a href={startup.website} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline flex items-center">
-                  <ExternalLink className="w-3 h-3 ml-1 mr-1" /> Website
+                <a
+                  href={startup.website}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--tint-ocean-fg)] hover:underline"
+                >
+                  <ExternalLink className="h-3 w-3" aria-hidden /> Website
                 </a>
               )}
-            </div>
-          </div>
-          <div className="text-right text-sm text-black/60 space-y-1">
-            <div>Manager: <span className="font-medium text-black/80">{manager?.label}</span></div>
-            <div>Associate: <span className="font-medium text-black/80">{associate?.label || 'Unassigned'}</span></div>
-            <div>Cohort: <span className="font-medium text-black/80">{startup.cohort}</span></div>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
+            </>
+          }
+          title={
+            <span className="flex flex-wrap items-center gap-3">
+              <ToneAvatar name={startup.name} square size="lg" className="shadow-[var(--shadow-tone)]" />
+              {startup.name}
+              {startup.archived && <TonePill tone="neutral">Archived</TonePill>}
+            </span>
+          }
+          subtitle={startup.oneLiner}
+          actions={
+            <>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -253,26 +274,20 @@ export default function StartupPage() {
                 onChange={handleFileUpload}
                 className="hidden"
               />
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={syncing}
-                className="text-xs bg-blue-600 text-white hover:bg-blue-700 hover:text-white border-none gap-1 font-semibold"
-              >
-                {syncing ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
+              <Button size="sm" onClick={() => fileInputRef.current?.click()} disabled={syncing}>
+                {syncing ? <RefreshCw className="animate-spin" /> : <Upload />}
                 {syncing ? 'Syncing...' : 'Update via Excel (.xlsx)'}
               </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleExportExcel}
-                className="text-xs border-zinc-200 gap-1"
-              >
-                <Download className="w-3.5 h-3.5" /> Export Excel
+              <Button size="sm" variant="outline" onClick={handleExportExcel}>
+                <Download /> Export Excel
               </Button>
-            </div>
-          </div>
+            </>
+          }
+        />
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#667085]">
+          <span>Manager: <span className="font-semibold text-[#101828]">{manager?.label}</span></span>
+          <span>Associate: <span className="font-semibold text-[#101828]">{associate?.label || 'Unassigned'}</span></span>
+          <span>Cohort: <span className="font-semibold text-[#101828]">{startup.cohort}</span></span>
         </div>
       </div>
 
@@ -293,11 +308,11 @@ export default function StartupPage() {
         <div className="mt-6">
           <TabsContent value="overview" className="space-y-6">
             {attentionRules.length > 0 && (
-              <div className="bg-amber-50 border border-amber-200 rounded-md p-4">
-                <h3 className="font-semibold text-amber-900 flex items-center mb-2">
-                  <AlertCircle className="w-5 h-5 mr-2" /> Needs Attention
+              <div className="rounded-[var(--card-radius)] border border-[#FBD0D6] bg-[linear-gradient(120deg,#FFF5F6_0%,#FFF8EE_100%)] p-5 shadow-[0_12px_28px_-22px_rgb(225_29_72/0.45)]">
+                <h3 className="mb-3 flex items-center gap-3 font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+                  <ToneIcon tone="rose" icon={AlertCircle} gradient size="sm" /> Needs Attention
                 </h3>
-                <ul className="list-disc pl-6 text-sm text-amber-800 space-y-1">
+                <ul className="list-disc space-y-1 pl-[3.25rem] text-sm text-[var(--tint-rose-fg)] marker:text-[#FB7185]">
                   {attentionRules.map((r, i) => <li key={i}>{r.text}</li>)}
                 </ul>
               </div>
@@ -308,52 +323,46 @@ export default function StartupPage() {
                 title="Operational Runway"
                 value={`${runway.toFixed(1)}m`}
                 icon={Clock}
+                tone={runway < 3 ? 'rose' : 'amber'}
                 trend="~ Monthly cash burn"
                 subtitle="available"
-                valueClassName={runway < 3 ? "text-destructive" : ""}
               />
               <StatCard
                 title="Health Band"
                 value={latestAss ? latestAss.band : '-'}
                 icon={Activity}
+                tone={healthTone === 'neutral' ? undefined : healthTone}
                 trend="~ Latest evaluation"
                 subtitle="approved"
-                valueClassName={
-                  latestAss?.band === 'HEALTHY'
-                    ? 'text-emerald-600'
-                    : latestAss?.band === 'WATCH'
-                    ? 'text-amber-600'
-                    : latestAss?.band === 'AT_RISK'
-                    ? 'text-orange-600'
-                    : 'text-destructive'
-                }
+                emptyHint="No approved assessment yet"
               />
               <StatCard
                 title="Monthly Net Burn"
                 value={latestMetrics ? formatINR(latestMetrics.monthlyBurn) : '-'}
                 icon={IndianRupee}
+                tone="ocean"
                 trend="~ Last recorded cycle"
                 subtitle="burn"
+                emptyHint="No metrics recorded yet"
               />
               <StatCard
                 title="Milestones Completed"
                 value={`${sMilestones.filter((m) => m.status === 'COMPLETED').length} / ${sMilestones.length}`}
                 icon={CheckCircle2}
+                tone={sMilestones.length > 0 ? 'emerald' : undefined}
                 trend="~ Targets completed"
                 subtitle="on track"
               />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="border-zinc-200 shadow-2xs">
+              <Card tone="violet">
                 <CardHeader className="pb-2">
-                  <div className="flex items-center gap-2">
-                    <Target className="h-4 w-4 text-blue-600 stroke-[2.25]" />
-                    <CardTitle className="text-sm sm:text-base text-zinc-900 font-bold tracking-tight">
-                      Health Dimensions (Latest)
-                    </CardTitle>
-                  </div>
-                  <CardDescription className="text-xs text-zinc-500 font-normal mt-0.5">
+                  <CardTitle>
+                    <Target />
+                    Health Dimensions (Latest)
+                  </CardTitle>
+                  <CardDescription>
                     Score breakdown across core operational dimensions.
                   </CardDescription>
                 </CardHeader>
@@ -364,17 +373,20 @@ export default function StartupPage() {
                         <XAxis type="number" domain={[0, 100]} hide />
                         <YAxis dataKey="name" type="category" width={80} tick={{ fontSize: 10 }} axisLine={false} tickLine={false} />
                         <ChartTooltip content={<ChartTooltipContent />} />
-                        <Bar dataKey="score" fill="#163c6a" radius={[0, 4, 4, 0]} />
+                        <Bar dataKey="score" fill="var(--color-score)" radius={[0, 6, 6, 0]} />
                       </BarChart>
                     </ChartContainer>
-                  ) : <div className="text-zinc-500 text-sm">No approved assessments yet.</div>}
+                  ) : <EmptyState size="compact" icon={Target} tone="violet" title="No approved assessments yet." />}
                 </CardContent>
               </Card>
 
-              <Card className="border-zinc-200 shadow-2xs">
+              <Card tone="emerald">
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-sm sm:text-base text-zinc-900 font-bold tracking-tight">Milestones</CardTitle>
-                  <CardDescription className="text-xs text-zinc-500 font-normal mt-0.5">
+                  <CardTitle>
+                    <Flag />
+                    Milestones
+                  </CardTitle>
+                  <CardDescription>
                     Active deliverables and completion status.
                   </CardDescription>
                 </CardHeader>
@@ -382,14 +394,14 @@ export default function StartupPage() {
                   <div className="space-y-4">
                     {sMilestones.map(m => (
                       <div key={m.id} className="flex items-start gap-3">
-                        {m.status === 'COMPLETED' ? <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5" /> : m.status === 'DELAYED' ? <XCircle className="w-5 h-5 text-red-600 mt-0.5" /> : <Clock className="w-5 h-5 text-amber-500 mt-0.5" />}
+                        {m.status === 'COMPLETED' ? <CheckCircle2 className="mt-0.5 h-5 w-5 text-[#10B981]" /> : m.status === 'DELAYED' ? <XCircle className="mt-0.5 h-5 w-5 text-[#E11D48]" /> : <Clock className="mt-0.5 h-5 w-5 text-[#F59E0B]" />}
                         <div>
-                          <div className="font-semibold text-sm text-zinc-900">{m.title}</div>
-                          <div className="text-xs text-zinc-500 tabular-nums">Target: {m.targetDate} {m.revisedDate && `(Revised: ${m.revisedDate})`}</div>
+                          <div className="text-sm font-semibold text-[#101828]">{m.title}</div>
+                          <div className="text-xs tabular-nums text-[#667085]">Target: {m.targetDate} {m.revisedDate && `(Revised: ${m.revisedDate})`}</div>
                         </div>
                       </div>
                     ))}
-                    {sMilestones.length === 0 && <div className="text-sm text-zinc-500">No milestones recorded.</div>}
+                    {sMilestones.length === 0 && <EmptyState size="compact" icon={Flag} tone="emerald" title="No milestones recorded." />}
                   </div>
                 </CardContent>
               </Card>
@@ -401,38 +413,39 @@ export default function StartupPage() {
           </TabsContent>
 
           <TabsContent value="metrics">
-            <Card className="border-zinc-200 shadow-2xs">
+            <Card tone="ocean">
               <CardHeader className="pb-2">
-                <div className="flex items-center gap-2">
-                  <TrendingUp className="h-4 w-4 text-blue-600 stroke-[2.25]" />
-                  <CardTitle className="text-sm sm:text-base text-zinc-900 font-bold tracking-tight">
-                    Cash & Burn Trends
-                  </CardTitle>
-                </div>
-                <CardDescription className="text-xs text-zinc-500 font-normal mt-0.5">
+                <CardTitle>
+                  <TrendingUp />
+                  Cash & Burn Trends
+                </CardTitle>
+                <CardDescription>
                   Monthly cash reserves, net burn rate, and revenue (₹ Lakhs).
                 </CardDescription>
               </CardHeader>
               <CardContent className="h-72">
                 <ChartContainer config={trendsChartConfig} className="h-72 w-full">
                   <LineChart data={metricsHistoryData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde3ea" />
+                    <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                     <XAxis dataKey="month" tick={{ fontSize: 12 }} />
                     <YAxis tick={{ fontSize: 12 }} />
                     <ChartTooltip content={<ChartTooltipContent formatter={(value) => `${formatINR(Number(value) * 100000)}`} />} />
                     <Legend />
-                    <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="#163c6a" strokeWidth={2} />
-                    <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="#bb152c" strokeWidth={2} />
-                    <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="#19686b" strokeWidth={2} />
+                    <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="var(--color-cash)" strokeWidth={2.25} dot={false} />
+                    <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="var(--color-burn)" strokeWidth={2.25} dot={false} />
+                    <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="var(--color-rev)" strokeWidth={2.25} dot={false} />
                   </LineChart>
                 </ChartContainer>
               </CardContent>
             </Card>
             
-            <Card className="mt-6 shadow-2xs overflow-hidden">
-              <CardHeader className="p-4 sm:p-5">
-                <CardTitle className="text-base font-bold tracking-tight">Metrics History</CardTitle>
-                <CardDescription className="text-xs">Historical financial and customer metrics logged across cycles.</CardDescription>
+            <Card tone="ocean" className="mt-6">
+              <CardHeader>
+                <CardTitle>
+                  <Activity />
+                  Metrics History
+                </CardTitle>
+                <CardDescription>Historical financial and customer metrics logged across cycles.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
@@ -450,8 +463,8 @@ export default function StartupPage() {
                       <TableRow key={m.id} className="hover:bg-muted/50">
                         <TableCell className="px-4 py-3 tabular-nums text-xs font-medium text-foreground">{m.month}</TableCell>
                         <TableCell className="px-4 py-3 tabular-nums text-xs">{formatINR(m.cashBalance)}</TableCell>
-                        <TableCell className="px-4 py-3 tabular-nums text-xs text-destructive">{formatINR(m.monthlyBurn)}</TableCell>
-                        <TableCell className="px-4 py-3 tabular-nums text-xs text-emerald-600">{formatINR(m.monthlyRevenue)}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs text-[var(--tint-rose-fg)]">{formatINR(m.monthlyBurn)}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs text-[var(--tint-emerald-fg)]">{formatINR(m.monthlyRevenue)}</TableCell>
                         <TableCell className="px-4 py-3 tabular-nums text-xs">{m.customerConversations}</TableCell>
                       </TableRow>
                     ))}
@@ -462,21 +475,21 @@ export default function StartupPage() {
           </TabsContent>
 
           <TabsContent value="founder-updates">
-            <Card>
-              <CardHeader><CardTitle>Founder Updates</CardTitle></CardHeader>
+            <Card tone="ocean">
+              <CardHeader><CardTitle><Inbox />Founder Updates</CardTitle></CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {sDataRequests.length === 0 && <p className="text-sm text-black/60">No requests found.</p>}
+                  {sDataRequests.length === 0 && <EmptyState size="compact" icon={Inbox} title="No requests found." />}
                   {sDataRequests.map(req => {
                     const sub = sSubmissions.find(s => s.requestId === req.id);
                     return (
-                      <div key={req.id} className="border rounded-md p-4 flex justify-between items-center">
+                      <div key={req.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#EAECF0] bg-white p-4 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
                         <div>
-                          <div className="font-medium">{req.title} <Badge className="ml-2" variant="outline">{req.type}</Badge></div>
-                          <div className="text-sm text-black/60">Due: {req.dueDate} • Status: {req.status}</div>
+                          <div className="font-medium text-[#101828]">{req.title} <Badge className="ml-2" variant="outline">{req.type}</Badge></div>
+                          <div className="text-sm text-[#667085]">Due: {req.dueDate} • Status: {req.status}</div>
                         </div>
                         <div>
-                          {sub && <Badge className={`${sub.status === 'ACCEPTED' ? 'bg-green-600' : 'bg-amber-600'} text-white`}>{sub.status}</Badge>}
+                          {sub && <TonePill tone={sub.status === 'ACCEPTED' ? 'emerald' : 'amber'} dot>{sub.status}</TonePill>}
                         </div>
                       </div>
                     );
@@ -487,23 +500,23 @@ export default function StartupPage() {
           </TabsContent>
 
           <TabsContent value="assessments">
-             <Card>
-              <CardHeader><CardTitle>Health Assessments</CardTitle></CardHeader>
+             <Card tone="violet">
+              <CardHeader><CardTitle><HeartPulse />Health Assessments</CardTitle></CardHeader>
               <CardContent>
                 <div className="space-y-4">
-                  {sAssessments.length === 0 && <p className="text-sm text-black/60">No assessments found.</p>}
+                  {sAssessments.length === 0 && <EmptyState size="compact" icon={HeartPulse} tone="violet" title="No assessments found." />}
                   {sAssessments.map(a => (
                     <div key={a.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
                       <div className="flex justify-between items-center mb-2">
-                        <div className="font-bold text-base text-zinc-900">{a.month} <Badge className="ml-2" variant="outline">{a.status}</Badge></div>
+                        <div className="font-heading text-base font-semibold text-[#101828]">{a.month} <TonePill tone={statusTone(a.status)} className="ml-2">{a.status}</TonePill></div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xl tabular-nums text-zinc-900">{a.total}</span>
-                          <Badge className={`${a.band === 'HEALTHY' ? 'bg-emerald-600' : a.band === 'WATCH' ? 'bg-amber-600' : a.band === 'AT_RISK' ? 'bg-orange-600' : 'bg-red-600'} text-white`}>{a.band}</Badge>
+                          <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.03em] text-[#101828]">{a.total}</span>
+                          <BandPill band={a.band}>{a.band}</BandPill>
                         </div>
                       </div>
-                      <div className="text-sm text-zinc-600 space-y-1">
-                        <div><span className="font-semibold text-zinc-900">Strengths:</span> {a.strengths}</div>
-                        <div><span className="font-semibold text-zinc-900">Concerns:</span> {a.concerns}</div>
+                      <div className="space-y-1 text-sm text-[#475467]">
+                        <div><span className="font-semibold text-[var(--tint-emerald-fg)]">Strengths:</span> {a.strengths}</div>
+                        <div><span className="font-semibold text-[var(--tint-rose-fg)]">Concerns:</span> {a.concerns}</div>
                       </div>
                     </div>
                   ))}
@@ -513,21 +526,21 @@ export default function StartupPage() {
           </TabsContent>
 
           <TabsContent value="mentors">
-             <Card className="border-zinc-200 shadow-2xs">
-              <CardHeader><CardTitle className="text-base text-zinc-900 font-bold">Mentor Connections</CardTitle></CardHeader>
+             <Card tone="violet">
+              <CardHeader><CardTitle><Users />Mentor Connections</CardTitle></CardHeader>
               <CardContent>
-                {sMatches.length === 0 ? <p className="text-sm text-zinc-500">No active mentor matches.</p> : (
+                {sMatches.length === 0 ? <EmptyState size="compact" icon={Users} tone="violet" title="No active mentor matches." /> : (
                   <div className="space-y-4">
                     {sMatches.map(m => (
                       <div key={m.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
-                        <div className="font-semibold text-zinc-900 text-sm">Mentor ID: {m.mentorId} <Badge className="ml-2 bg-emerald-600 text-white">{m.status}</Badge></div>
-                        <div className="text-sm text-zinc-500 mt-1 tabular-nums">Confirmed: {m.confirmedOn}</div>
+                        <div className="text-sm font-semibold text-[#101828]">Mentor ID: {m.mentorId} <TonePill tone={statusTone(m.status)} className="ml-2">{m.status}</TonePill></div>
+                        <div className="mt-1 text-sm tabular-nums text-[#667085]">Confirmed: {m.confirmedOn}</div>
                         <div className="mt-3 text-sm">
-                          <div className="font-semibold text-zinc-900">Sessions ({m.sessions.length})</div>
+                          <div className="font-semibold text-[#101828]">Sessions ({m.sessions.length})</div>
                           {m.sessions.map(sess => (
-                            <div key={sess.id} className="mt-1 pl-2 border-l-2 border-zinc-200">
-                              <div className="text-zinc-900">{sess.date} - {sess.topic}</div>
-                              <div className="text-xs text-zinc-500">Next step: {sess.nextStep}</div>
+                            <div key={sess.id} className="mt-1.5 border-l-2 border-[var(--tint-violet-ring)] pl-3">
+                              <div className="text-[#101828]">{sess.date} - {sess.topic}</div>
+                              <div className="text-xs text-[#667085]">Next step: {sess.nextStep}</div>
                             </div>
                           ))}
                         </div>
@@ -540,41 +553,46 @@ export default function StartupPage() {
           </TabsContent>
 
           <TabsContent value="regulatory">
-             <Card className="border-zinc-200 shadow-2xs">
-              <CardHeader><CardTitle className="text-base text-zinc-900 font-bold">Regulatory Feed (Linked)</CardTitle></CardHeader>
+             <Card tone="amber">
+              <CardHeader><CardTitle><Scale />Regulatory Feed (Linked)</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-sm text-zinc-500">Regulatory items associated with {startup.sector} and specific tags will appear here.</p>
-                <div className="flex gap-2 mt-2">
-                  {startup.regTags?.map(t => <Badge key={t} variant="outline" className="border-zinc-200 text-zinc-700">{t}</Badge>)}
+                <p className="text-sm text-[#667085]">Regulatory items associated with {startup.sector} and specific tags will appear here.</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {startup.regTags?.map(t => <TonePill key={t} tone="amber">{t}</TonePill>)}
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="team">
-             <Card className="border-zinc-200 shadow-2xs">
-              <CardHeader><CardTitle className="text-base text-zinc-900 font-bold">Team</CardTitle></CardHeader>
+             <Card tone="ocean">
+              <CardHeader><CardTitle><UsersRound />Team</CardTitle></CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {sTeam.map(t => (
                     <div key={t.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
-                      <div className="font-bold text-base text-zinc-900">{t.name}</div>
-                      <div className="text-sm text-blue-600 font-semibold">{t.role} {t.isFounder && '(Founder)'}</div>
-                      <div className="text-sm text-zinc-500 mt-1">{t.email} • {t.fullTime ? 'Full-time' : 'Part-time'}</div>
+                      <div className="flex items-start gap-3">
+                        <ToneAvatar name={t.name} size="md" />
+                        <div className="min-w-0">
+                          <div className="font-heading text-base font-semibold text-[#101828]">{t.name}</div>
+                          <div className="text-sm font-semibold text-[var(--tint-ocean-fg)]">{t.role} {t.isFounder && '(Founder)'}</div>
+                          <div className="mt-1 text-sm text-[#667085]">{t.email} • {t.fullTime ? 'Full-time' : 'Part-time'}</div>
+                        </div>
+                      </div>
                     </div>
                   ))}
-                  {sTeam.length === 0 && <p className="text-sm text-zinc-500">No team members listed.</p>}
+                  {sTeam.length === 0 && <EmptyState size="compact" icon={UsersRound} className="md:col-span-2" title="No team members listed." />}
                 </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="pitches">
-            <Card className="border-zinc-200 shadow-2xs">
-              <CardHeader className="flex flex-row items-center justify-between pb-3">
+            <Card tone="emerald">
+              <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 pb-3">
                 <div>
-                  <CardTitle className="text-base text-zinc-900 font-bold">Investor & VC Introductions</CardTitle>
-                  <CardDescription className="text-xs text-zinc-500 mt-0.5">
+                  <CardTitle><Send />Investor & VC Introductions</CardTitle>
+                  <CardDescription className="mt-0.5">
                     Active syndicate pitch tracks, due diligence progress, and demo day invitations
                   </CardDescription>
                 </div>
@@ -583,34 +601,34 @@ export default function StartupPage() {
                     size="sm"
                     variant="outline"
                     onClick={() => router.push('/demo-day')}
-                    className="text-xs"
                   >
-                    <Presentation className="h-3 w-3 mr-1" />
+                    <Presentation />
                     Demo Day Platform
                   </Button>
                   <Button
                     size="sm"
                     onClick={() => setConnectModalOpen(true)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
                   >
-                    <Send className="h-3 w-3 mr-1" />
+                    <Send />
                     Pitch to Investor
                   </Button>
                 </div>
               </CardHeader>
               <CardContent>
                 {pitchConnections.filter((p) => p.startupId === startup.id).length === 0 ? (
-                  <div className="p-8 text-center bg-gray-50 rounded-xl border border-dashed border-gray-200">
-                    <p className="text-sm text-zinc-500 mb-3">No pitch connections recorded for {startup.name} yet.</p>
-                    <Button
-                      size="sm"
-                      onClick={() => setConnectModalOpen(true)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold"
-                    >
-                      <Send className="h-3 w-3 mr-1.5" />
-                      Introduce to an Investor or VC
-                    </Button>
-                  </div>
+                  <EmptyState
+                    framed
+                    size="compact"
+                    icon={Send}
+                    tone="emerald"
+                    title={`No pitch connections recorded for ${startup.name} yet.`}
+                    action={
+                      <Button size="sm" onClick={() => setConnectModalOpen(true)}>
+                        <Send />
+                        Introduce to an Investor or VC
+                      </Button>
+                    }
+                  />
                 ) : (
                   <div className="space-y-3">
                     {pitchConnections
@@ -624,21 +642,21 @@ export default function StartupPage() {
                           >
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-bold text-sm text-zinc-900">{inv?.firm || 'Investor Firm'}</span>
-                                <span className="text-xs text-zinc-500">({inv?.name || 'Partner'} • {p.round})</span>
-                                <Badge className="bg-blue-100 text-blue-800 text-[10px] font-semibold">{p.status}</Badge>
+                                <span className="text-sm font-semibold text-[#101828]">{inv?.firm || 'Investor Firm'}</span>
+                                <span className="text-xs text-[#667085]">({inv?.name || 'Partner'} • {p.round})</span>
+                                <TonePill tone={statusTone(p.status)}>{p.status}</TonePill>
                               </div>
-                              <div className="text-xs text-zinc-600 mt-1">
-                                Target Ask: <b className="text-emerald-700 font-semibold">{p.askAmount}</b>
+                              <div className="mt-1 text-xs text-[#475467]">
+                                Target Ask: <b className="font-semibold text-[var(--tint-emerald-fg)]">{p.askAmount}</b>
                                 {p.nextAction && <span> • Next: {p.nextAction}</span>}
                               </div>
-                              {p.notes && <p className="text-xs text-zinc-500 mt-1">{p.notes}</p>}
+                              {p.notes && <p className="mt-1 text-xs text-[#667085]">{p.notes}</p>}
                             </div>
                             <Button
                               size="sm"
                               variant="ghost"
                               onClick={() => router.push('/demo-day')}
-                              className="text-xs text-blue-600 shrink-0"
+                              className="shrink-0 text-[var(--tint-ocean-fg)]"
                             >
                               Manage Track →
                             </Button>
@@ -653,26 +671,26 @@ export default function StartupPage() {
 
           {canEdit && (
             <TabsContent value="settings">
-              <Card className="border-zinc-200 shadow-2xs">
-                <CardHeader><CardTitle className="text-base text-zinc-900 font-bold">Edit Details</CardTitle></CardHeader>
+              <Card>
+                <CardHeader><CardTitle><Settings2 />Edit Details</CardTitle></CardHeader>
                 <CardContent className="space-y-4 max-w-lg">
                   <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-zinc-700">Startup Name</Label>
+                    <Label className="text-[13px] font-medium text-[#344054]">Startup Name</Label>
                     <Input value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-zinc-700">One-Liner</Label>
+                    <Label className="text-[13px] font-medium text-[#344054]">One-Liner</Label>
                     <Input value={formData.oneLiner} onChange={e => setFormData({...formData, oneLiner: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-zinc-700">Website</Label>
+                    <Label className="text-[13px] font-medium text-[#344054]">Website</Label>
                     <Input value={formData.website} onChange={e => setFormData({...formData, website: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-zinc-700">City</Label>
+                    <Label className="text-[13px] font-medium text-[#344054]">City</Label>
                     <Input value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} />
                   </div>
-                  <Button onClick={handleSaveSettings} className="bg-blue-600 text-white hover:bg-blue-700 font-semibold">Save Changes</Button>
+                  <Button onClick={handleSaveSettings}>Save Changes</Button>
                 </CardContent>
               </Card>
             </TabsContent>

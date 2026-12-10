@@ -50,7 +50,7 @@ export function DonutChartComponent({
                   const item = payload[0].payload as DonutSegment;
                   return (
                     <div className="bg-white px-3 py-1.5 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-gray-900">{item.name}</p>
+                      <p className="font-semibold text-[#101828]">{item.name}</p>
                       <p className="font-bold tabular-nums" style={{ color: item.color }}>
                         {item.value}%
                       </p>
@@ -90,17 +90,17 @@ export function DonutChartComponent({
 
         {/* Center Typography */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-          <span className="text-[11px] font-semibold text-black/50">
+          <span className="text-[11px] font-semibold text-[#667085]">
             {activeSegment ? activeSegment.name : centerLabel}
           </span>
-          <span className="text-xl font-bold tabular-nums text-gray-900">
+          <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.03em] text-[#101828]">
             {activeSegment ? `${activeSegment.value}%` : centerValue}
           </span>
         </div>
       </div>
 
       {showLegend && (
-        <div className="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div className="grid w-full flex-1 grid-cols-[repeat(auto-fill,minmax(170px,1fr))] gap-2 text-xs">
           {data.map((item, idx) => {
             const isHovered = activeIndex === idx;
             return (
@@ -108,25 +108,25 @@ export function DonutChartComponent({
                 key={item.name}
                 onMouseEnter={() => setActiveIndex(idx)}
                 onMouseLeave={() => setActiveIndex(null)}
-                className={`flex items-center justify-between p-2 rounded-lg border transition-all cursor-pointer ${
+                className={`flex cursor-pointer items-center justify-between rounded-xl border px-2.5 py-2 transition-all ${
                   isHovered
-                    ? 'border-gray-400 bg-gray-50 shadow-xs'
-                    : 'border-[var(--md-outline-variant)] bg-white hover:bg-gray-50/50'
+                    ? 'border-[#D0D5DD] bg-[#F8FAFC] shadow-[0_6px_14px_-10px_rgb(16_24_40/0.35)]'
+                    : 'border-[#EEF1F5] bg-white hover:bg-[#F8FAFC]'
                 }`}
               >
                 <div className="flex items-center gap-2 overflow-hidden">
                   <span
-                    className="w-3 h-3 rounded-md shrink-0"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{ backgroundColor: item.color }}
                   />
                   <div className="truncate">
-                    <p className="font-semibold text-gray-800 truncate">{item.name}</p>
+                    <p className="truncate font-medium text-[#344054]">{item.name}</p>
                     {item.subtitle && (
-                      <p className="text-[10px] text-gray-500 truncate">{item.subtitle}</p>
+                      <p className="truncate text-[10px] text-[#667085]">{item.subtitle}</p>
                     )}
                   </div>
                 </div>
-                <span className="font-bold tabular-nums text-gray-900 shrink-0 ml-2">
+                <span className="ml-2 shrink-0 font-semibold tabular-nums text-[#101828]">
                   {item.value}%
                 </span>
               </div>

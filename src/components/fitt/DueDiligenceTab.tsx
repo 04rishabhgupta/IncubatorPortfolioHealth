@@ -2,6 +2,10 @@ import type React from 'react';
 import { FittDDSection, FittTracker } from '@/types';
 import styles from './fitt.module.css';
 import { cx } from './helpers';
+import { CircleCheck, CircleSlash, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { TonePill, type Tone } from '@/lib/tones';
+import { Kpi } from './Kpi';
+import { SectionTitle } from './SectionTitle';
 
 function counts(items: FittDDSection['items']) {
   const compliant = items.filter(i => i.status === 'COMPLIANT').length;
@@ -11,6 +15,7 @@ function counts(items: FittDDSection['items']) {
 }
 
 const STATUS_LABEL: Record<string, string> = { COMPLIANT: 'Compliant', ISSUE: 'Issue found', WAIVED: 'Waived' };
+const STATUS_TONE: Record<string, Tone> = { COMPLIANT: 'emerald', ISSUE: 'rose', WAIVED: 'neutral' };
 
 export function DueDiligenceTab({ tracker }: { tracker: FittTracker }) {
   const all = tracker.dueDiligence.flatMap(s => s.items);
@@ -19,26 +24,26 @@ export function DueDiligenceTab({ tracker }: { tracker: FittTracker }) {
   return (
     <section className={styles.panel}>
       <div className={cx(styles.grid, styles.kpis)}>
-        <div className={styles.kpi}><span>Compliant</span><b style={{ color: 'var(--strong)' }}>{totals.compliant}</b></div>
-        <div className={styles.kpi}><span>Issue found</span><b style={{ color: 'var(--weak)' }}>{totals.issue}</b></div>
-        <div className={styles.kpi}><span>Waived</span><b>{totals.waived}</b></div>
+        <Kpi tone="emerald" icon={CircleCheck} label="Compliant" value={totals.compliant} />
+        <Kpi tone="rose" icon={ShieldAlert} label="Issue found" value={totals.issue} />
+        <Kpi tone="brand" icon={CircleSlash} label="Waived" value={totals.waived} />
       </div>
 
       <div className={styles.card}>
-        <p className={styles.lbl}>By section &middot; expand for checklist items</p>
+        <SectionTitle icon={ShieldCheck} tone="ocean">By section &middot; expand for checklist items</SectionTitle>
         {tracker.dueDiligence.map(sec => {
           const c = counts(sec.items);
           return (
             <details className={styles.details} key={sec.label}>
               <summary>
-                <div className={styles.row} style={{ display: 'inline-flex', width: 'calc(100% - 20px)', margin: 0 }}>
+                <div className={styles.row} style={{ flex: 1, minWidth: 0, margin: 0, fontWeight: 600 }}>
                   <span className={styles.name} style={{ width: 190 }}>{sec.label}</span>
                   <div className={styles.stack} style={{ flex: 1, height: 12 }}>
                     <i style={{ width: `${(c.compliant / c.total) * 100}%`, background: 'var(--strong)' }} />
                     <i style={{ width: `${(c.issue / c.total) * 100}%`, background: 'var(--weak)' }} />
                     <i style={{ width: `${(c.waived / c.total) * 100}%`, background: 'var(--grey)' }} />
                   </div>
-                  <span className={styles.val} style={{ width: 70 }}>{c.issue} issues</span>
+                  <span className={styles.val} style={{ width: 76 }}>{c.issue} issues</span>
                 </div>
               </summary>
               <table className={styles.table} style={{ marginTop: 8 }}>
@@ -49,7 +54,7 @@ export function DueDiligenceTab({ tracker }: { tracker: FittTracker }) {
                   {sec.items.map((it, i) => (
                     <tr key={i}>
                       <td>{it.item}</td>
-                      <td style={{ color: it.status === 'ISSUE' ? 'var(--weak)' : it.status === 'COMPLIANT' ? 'var(--strong)' : 'var(--text-2)' }}>{STATUS_LABEL[it.status]}</td>
+                      <td><TonePill tone={STATUS_TONE[it.status] ?? 'neutral'}>{STATUS_LABEL[it.status]}</TonePill></td>
                       <td className={styles.note}>{it.reference}</td>
                       <td className={styles.note}>{it.notes}</td>
                     </tr>

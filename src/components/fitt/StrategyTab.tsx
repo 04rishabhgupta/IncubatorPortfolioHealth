@@ -1,6 +1,9 @@
 import { FittTracker } from '@/types';
 import styles from './fitt.module.css';
 import { band, cx } from './helpers';
+import { AlertTriangle, Lightbulb, ShieldAlert, TrendingUp, Workflow } from 'lucide-react';
+import { ToneIcon, TonePill } from '@/lib/tones';
+import { SectionTitle } from './SectionTitle';
 
 import { HorizontalBarChartComponent } from './charts';
 
@@ -9,29 +12,28 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
   return (
     <section className={styles.panel}>
       <div className={cx(styles.grid, styles.g2e)}>
-        <div className={styles.swot} style={{ background: 'var(--ok-bg)' }}>
-          <b style={{ color: 'var(--strong)' }}>Strengths</b>
+        <div className={cx(styles.swot, styles.swotS)}>
+          <b><ToneIcon tone="emerald" icon={TrendingUp} gradient size="sm" />Strengths</b>
           <ol>{s.strengths.map((t, i) => <li key={i}>{t}</li>)}</ol>
         </div>
-        <div className={styles.swot} style={{ background: 'var(--danger-bg)' }}>
-          <b style={{ color: 'var(--weak)' }}>Weaknesses</b>
+        <div className={cx(styles.swot, styles.swotW)}>
+          <b><ToneIcon tone="rose" icon={AlertTriangle} gradient size="sm" />Weaknesses</b>
           <ol>{s.weaknesses.map((t, i) => <li key={i}>{t}</li>)}</ol>
         </div>
-        <div className={styles.swot} style={{ background: 'var(--info-bg)' }}>
-          <b style={{ color: 'var(--info-text)' }}>Opportunities</b>
+        <div className={cx(styles.swot, styles.swotO)}>
+          <b><ToneIcon tone="ocean" icon={Lightbulb} gradient size="sm" />Opportunities</b>
           <ol>{s.opportunities.map((t, i) => <li key={i}>{t}</li>)}</ol>
         </div>
-        <div className={styles.swot} style={{ background: 'var(--warn-bg)' }}>
-          <b style={{ color: 'var(--warn-text)' }}>Threats</b>
+        <div className={cx(styles.swot, styles.swotT)}>
+          <b><ToneIcon tone="amber" icon={ShieldAlert} gradient size="sm" />Threats</b>
           <ol>{s.threats.map((t, i) => <li key={i}>{t}</li>)}</ol>
         </div>
       </div>
 
       <div className={styles.card}>
-        <div className="flex items-center justify-between mb-2">
-          <p className={styles.lbl} style={{ margin: 0 }}>Value chain &middot; score 1-5 &middot; red outline = bottleneck</p>
-          <span className="text-xs tabular-nums text-gray-500">6 Stages Diagnostic</span>
-        </div>
+        <SectionTitle icon={Workflow} tone="amber" aside={<TonePill tone="neutral">6 Stages Diagnostic</TonePill>}>
+          Value chain &middot; score 1-5 &middot; red outline = bottleneck
+        </SectionTitle>
         <div className={styles.vc}>
           {tracker.valueChain.map((v, i) => (
             <div className={cx(styles.vcs, v.bottleneck && styles.vcsBn)} key={v.stage}>
@@ -45,14 +47,14 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
           ))}
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[var(--md-outline-variant)]">
-          <p className={styles.lbl}>Value chain performance breakdown</p>
+        <div className="mt-5 border-t border-[#F0F2F5] pt-1">
+          <p className={styles.lbl2}>Value chain performance breakdown</p>
           <HorizontalBarChartComponent
             data={tracker.valueChain.map((v, i) => ({
               label: `${i + 1}. ${v.stage}`,
               value: v.score,
               max: v.max,
-              color: v.bottleneck ? '#bb152c' : (v.score >= 4 ? '#19686b' : '#2b6485'),
+              color: v.bottleneck ? 'var(--weak)' : (v.score >= 4 ? 'var(--strong)' : 'var(--moderate)'),
               badge: v.bottleneck ? 'Bottleneck' : undefined,
             }))}
             height={220}

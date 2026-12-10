@@ -2,6 +2,9 @@ import { FittTracker } from '@/types';
 import styles from './fitt.module.css';
 import { Bars } from './Bars';
 import { cx } from './helpers';
+import { BarChart3, ClipboardList, Radar, Target } from 'lucide-react';
+import { TonePill } from '@/lib/tones';
+import { SectionTitle } from './SectionTitle';
 import { RadarChartComponent, FunnelChartComponent, HorizontalBarChartComponent } from './charts';
 
 export function SixMonthReviewTab({ tracker }: { tracker: FittTracker }) {
@@ -14,19 +17,20 @@ export function SixMonthReviewTab({ tracker }: { tracker: FittTracker }) {
     <section className={styles.panel}>
       <div className={cx(styles.grid, styles.g2e)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Supporting scores (not weighted)</p>
+          <SectionTitle icon={BarChart3} tone="ocean">Supporting scores (not weighted)</SectionTitle>
           <HorizontalBarChartComponent
             data={review.supporting.map(p => ({ label: p.label, value: p.score, max: p.max }))}
             height={240}
           />
         </div>
         <div className={styles.card}>
-          <div className="flex items-center justify-between mb-1">
-            <p className={styles.lbl} style={{ margin: 0 }}>Porter&rsquo;s 5 forces</p>
-            <span className="text-xs tabular-nums font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded">
-              {porterTotal} / {porterMax} pts
-            </span>
-          </div>
+          <SectionTitle
+            icon={Radar}
+            tone="violet"
+            aside={<TonePill tone="violet" className="tabular-nums">{porterTotal} / {porterMax} pts</TonePill>}
+          >
+            Porter&rsquo;s 5 forces
+          </SectionTitle>
           <RadarChartComponent
             data={review.porter.map(p => ({
               dimension: p.label,
@@ -40,7 +44,7 @@ export function SixMonthReviewTab({ tracker }: { tracker: FittTracker }) {
 
       <div className={cx(styles.grid, styles.g2e)}>
         <div className={styles.card}>
-          <p className={styles.lbl}>Market sizing (₹ Cr)</p>
+          <SectionTitle icon={Target} tone="ocean">Market sizing (₹ Cr)</SectionTitle>
           <FunnelChartComponent
             stages={[
               { label: 'TAM', name: 'Total Addressable Market', value: ms.tamCr },
@@ -52,7 +56,7 @@ export function SixMonthReviewTab({ tracker }: { tracker: FittTracker }) {
           />
         </div>
         <div className={styles.card}>
-          <p className={styles.lbl}>Section detail</p>
+          <SectionTitle icon={ClipboardList} tone="violet">Section detail</SectionTitle>
           {review.sections.map((s, i) => (
             <details className={styles.details} key={s.label} open={i === 0}>
               <summary>{s.label} · {s.total} / {s.max}</summary>
