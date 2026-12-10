@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
+import { TODAY } from '@/lib/clock';
 import { usePathname, useRouter } from 'next/navigation';
 import { useStore } from '@/store';
 import { AppNotification } from '@/types';
@@ -17,6 +18,7 @@ import {
   Sparkles,
   X,
   ChevronDown,
+  CalendarDays,
   LogOut,
   ExternalLink,
   Building2,
@@ -287,8 +289,8 @@ export function TopNavbar() {
       )}
 
       {/* ── M3 Top app bar ── */}
-      <header className="sticky top-0 z-50 w-full bg-md-surface">
-        <div className="flex h-16 items-center gap-2 sm:gap-3 px-2 sm:px-4 lg:px-6 w-full">
+      <header className="sticky top-0 z-50 w-full bg-transparent backdrop-blur-md">
+        <div className="flex h-[72px] items-center gap-2 sm:gap-3 px-2 sm:px-4 lg:px-5 w-full">
           <button
             onClick={() => setMobileMenuOpen(true)}
             className="lg:hidden md-state h-12 w-12 rounded-full flex items-center justify-center text-md-on-surface"
@@ -300,15 +302,15 @@ export function TopNavbar() {
 
           {/* M3 Search bar */}
           <div ref={searchRef} className="relative hidden md:block flex-1 max-w-[560px]">
-            <div className="relative flex h-12 items-center rounded-full bg-md-surface-container-high transition-shadow focus-within:shadow-xs">
-              <Search className="absolute left-4 h-5 w-5 text-md-on-surface-variant" />
+            <div className="relative flex h-12 items-center rounded-full border border-[#ECEEF1] bg-white transition-[box-shadow,border-color] focus-within:border-[#457B9D] focus-within:shadow-[0_0_0_4px_rgb(69_123_157/0.12)]">
+              <Search className="absolute left-4 h-[18px] w-[18px] text-[#344054]" />
               <input
                 type="text"
                 placeholder="Search startups, sectors…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
-                className="h-full w-full rounded-full bg-transparent pl-12 pr-14 text-base tracking-[0.031em] text-md-on-surface placeholder:text-md-on-surface-variant focus:outline-none"
+                className="h-full w-full rounded-full bg-transparent pl-11 pr-16 text-[15px] text-[#101828] placeholder:text-[#667085] focus:outline-none"
               />
               {searchQuery ? (
                 <button
@@ -319,9 +321,10 @@ export function TopNavbar() {
                   <X className="h-5 w-5" />
                 </button>
               ) : (
-                <kbd className="pointer-events-none absolute right-4 hidden select-none items-center rounded-xs bg-md-surface-container-highest px-1.5 py-0.5 font-mono text-[11px] font-medium text-md-on-surface-variant sm:flex">
-                  ⌘K
-                </kbd>
+                <span className="pointer-events-none absolute right-4 hidden select-none items-center gap-0.5 sm:flex">
+                  <kbd className="text-[12px] font-semibold text-[#344054]">⌘</kbd>
+                  <kbd className="text-[12px] font-semibold text-[#344054]">K</kbd>
+                </span>
               )}
             </div>
 
@@ -363,6 +366,12 @@ export function TopNavbar() {
           </div>
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
+            {/* Date pill */}
+            <span className="hidden lg:inline-flex h-11 items-center gap-2 rounded-full border border-[#ECEEF1] bg-white px-4 text-[13px] font-medium text-[#344054]">
+              <CalendarDays className="h-4 w-4 text-[#667085]" />
+              {new Date(TODAY).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </span>
+            <span className="mx-1 hidden h-6 w-px bg-[#E4E7EC] lg:block" aria-hidden="true" />
             {/* Add Startup — compact filled button on small screens */}
             <Button onClick={() => setUploadModalOpen(true)} className="lg:hidden" size="icon" aria-label="Add Startup">
               <Plus className="h-5 w-5" />
@@ -372,14 +381,14 @@ export function TopNavbar() {
             <div ref={notifRef} className="relative">
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
-                className={`md-state relative h-12 w-12 rounded-full flex items-center justify-center ${
-                  notifOpen ? 'bg-md-secondary-container text-md-on-secondary-container' : 'text-md-on-surface-variant'
+                className={`md-state relative h-11 w-11 rounded-full border border-[#ECEEF1] bg-white flex items-center justify-center ${
+                  notifOpen ? 'text-[#101828] shadow-[0_0_0_4px_rgb(69_123_157/0.12)]' : 'text-[#344054]'
                 }`}
                 aria-label="Open notifications"
               >
-                <Bell className="h-6 w-6" />
+                <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-2 right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-md-error px-1 text-[11px] font-medium leading-none text-md-on-error">
+                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#E63946] px-1 text-[10px] font-bold leading-none text-white">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -471,23 +480,23 @@ export function TopNavbar() {
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="md-state flex items-center gap-2 rounded-full pl-1 pr-1 md:pr-3 h-12 text-md-on-surface shrink-0"
+                className="md-state flex items-center gap-2.5 rounded-full bg-[#1D3557] pl-1 pr-1 md:pr-4 h-11 text-white shrink-0"
                 aria-label="Account menu"
               >
-                <div className="h-10 w-10 rounded-full bg-md-primary text-md-on-primary flex items-center justify-center text-base font-medium uppercase shrink-0">
+                <div className="h-9 w-9 rounded-full bg-white/15 ring-1 ring-white/25 text-white flex items-center justify-center text-xs font-bold shrink-0">
                   {currentUser.label.charAt(0)}
                 </div>
-                <div className="hidden md:flex flex-col text-left">
-                  <span className="text-sm font-medium tracking-[0.007em] truncate max-w-[140px]">{currentUser.label}</span>
-                  <span className="text-xs tracking-[0.033em] text-md-on-surface-variant whitespace-nowrap">{getRoleLabel()}</span>
+                <div className="hidden md:flex flex-col text-left leading-tight">
+                  <span className="text-[13px] font-semibold truncate max-w-[140px]">{currentUser.label}</span>
+                  <span className="text-[11px] text-white/70 whitespace-nowrap">{getRoleLabel()}</span>
                 </div>
-                <ChevronDown className="hidden md:block h-[18px] w-[18px] text-md-on-surface-variant shrink-0" />
+                <ChevronDown className="hidden md:block h-4 w-4 text-white/70 shrink-0" />
               </button>
 
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-72 rounded-xs bg-md-surface-container shadow-md py-2 z-50">
                   <div className="px-4 py-3 flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-md-primary text-md-on-primary flex items-center justify-center text-base font-medium uppercase shrink-0">
+                    <div className="h-10 w-10 rounded-full bg-md-primary text-md-on-primary flex items-center justify-center text-base font-medium shrink-0">
                       {currentUser.label.charAt(0)}
                     </div>
                     <div className="min-w-0">

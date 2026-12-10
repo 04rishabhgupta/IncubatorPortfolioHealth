@@ -109,7 +109,7 @@ export function ConnectStartupModal({
               <Presentation className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-base font-normal">Connect Startup to Investor / VC</h2>
+              <h2 className="text-base font-bold">Connect Startup to Investor / VC</h2>
               <p className="text-xs text-white/80">
                 Facilitate demo day pitch introduction or direct syndicate connection
               </p>

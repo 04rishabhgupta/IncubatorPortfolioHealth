@@ -106,7 +106,7 @@ export function ScheduleDemoDayModal({ isOpen, onClose }: ScheduleDemoDayModalPr
               <Presentation className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-base font-normal">Schedule Demo Day & Pitch Event</h2>
+              <h2 className="text-base font-bold">Schedule Demo Day & Pitch Event</h2>
               <p className="text-xs text-white/80">
                 Organize an investor showcase event with startup pitches and VC speed-networking
               </p>

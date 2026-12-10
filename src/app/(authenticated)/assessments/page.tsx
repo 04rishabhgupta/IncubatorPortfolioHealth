@@ -71,7 +71,7 @@ export default function AssessmentsPage() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-border gap-4">
         <div>
           <h1 className="heading-display text-foreground">Health Assessments</h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-1">
@@ -102,7 +102,7 @@ export default function AssessmentsPage() {
           icon={Clock}
           trend="~ Pending action"
           subtitle="submitted by portfolio managers"
-          valueClassName={awaiting.length > 0 ? "text-amber-600" : ""}
+          valueClassName={awaiting.length > 0 ? "text-[#457B9D]" : ""}
         />
         <StatCard
           title="Draft In-Progress"
@@ -137,7 +137,7 @@ export default function AssessmentsPage() {
 
       {/* Table Card */}
       <Card className="shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 border-b border-border flex items-center justify-between">
+        <CardHeader className="p-4 sm:p-5 flex items-center justify-between">
           <div>
             <CardTitle className="text-base font-bold tracking-tight">Assessment Scorecard Registry</CardTitle>
             <CardDescription className="text-xs">Continuous quarterly evaluation of technology milestones, operations, and governance.</CardDescription>
@@ -145,15 +145,15 @@ export default function AssessmentsPage() {
         </CardHeader>
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startup</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Assessment Cycle</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Approval Status</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Health Score & Band</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Prepared By</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Approved By</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Actions</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Assessment Cycle</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Approval Status</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Health Score & Band</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Prepared By</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Approved By</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -172,7 +172,7 @@ export default function AssessmentsPage() {
                         <ExternalLink className="h-3 w-3 text-muted-foreground" />
                       </Link>
                     </TableCell>
-                    <TableCell className="px-5 py-3 font-mono text-xs text-muted-foreground font-medium">{a.month}</TableCell>
+                    <TableCell className="px-5 py-3 tabular-nums text-xs text-muted-foreground font-medium">{a.month}</TableCell>
                     <TableCell className="px-5 py-3">
                       <Badge
                         variant="outline"
@@ -189,7 +189,7 @@ export default function AssessmentsPage() {
                     </TableCell>
                     <TableCell className="px-5 py-3">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-sm text-foreground">{a.total}</span>
+                        <span className="tabular-nums font-bold text-sm text-foreground">{a.total}</span>
                         <Badge
                           className={`text-[10px] font-bold ${
                             a.band === 'HEALTHY'

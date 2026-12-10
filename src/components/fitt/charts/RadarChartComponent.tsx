@@ -35,7 +35,7 @@ export function RadarChartComponent({
   return (
     <div className="w-full flex flex-col items-center">
       {title && (
-        <div className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2 self-start">
+        <div className="text-xs font-semibold text-zinc-500 mb-2 self-start">
           {title}
         </div>
       )}
@@ -58,7 +58,7 @@ export function RadarChartComponent({
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as RadarDataPoint;
                   return (
-                    <div className="bg-white px-3 py-2 border border-[var(--md-outline-variant)] rounded-lg shadow-sm text-xs">
+                    <div className="bg-white px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
                       <p className="font-semibold text-zinc-900">{item.dimension}</p>
                       <p className="text-blue-600 font-bold">
                         Score: {item.score} / {item.fullMark}

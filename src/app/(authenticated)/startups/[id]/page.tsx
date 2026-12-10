@@ -82,7 +82,7 @@ export default function StartupPage() {
     }
     return (
       <div className="p-8 flex flex-col items-center justify-center min-h-[50vh]">
-        <h1 className="text-4xl font-normal text-black mb-4">404</h1>
+        <h1 className="text-4xl font-bold text-black mb-4">404</h1>
         <p className="text-xl text-black/60">Startup not found.</p>
         <Button className="mt-4" onClick={() => router.push('/portfolio')}>Return to Portfolio</Button>
       </div>
@@ -142,7 +142,7 @@ export default function StartupPage() {
     },
     rev: {
       label: 'Revenue',
-      color: '#006e2d',
+      color: '#19686b',
     },
   } satisfies ChartConfig;
 
@@ -224,7 +224,7 @@ export default function StartupPage() {
         </Button>
         <div className="flex justify-between items-start flex-wrap gap-4">
           <div>
-            <h1 className="text-3xl font-normal text-black flex items-center gap-2">
+            <h1 className="text-3xl font-bold text-black flex items-center gap-2">
               {startup.name}
               {startup.archived && <Badge variant="secondary" className="bg-gray-200">Archived</Badge>}
             </h1>
@@ -385,7 +385,7 @@ export default function StartupPage() {
                         {m.status === 'COMPLETED' ? <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5" /> : m.status === 'DELAYED' ? <XCircle className="w-5 h-5 text-red-600 mt-0.5" /> : <Clock className="w-5 h-5 text-amber-500 mt-0.5" />}
                         <div>
                           <div className="font-semibold text-sm text-zinc-900">{m.title}</div>
-                          <div className="text-xs text-zinc-500 font-mono">Target: {m.targetDate} {m.revisedDate && `(Revised: ${m.revisedDate})`}</div>
+                          <div className="text-xs text-zinc-500 tabular-nums">Target: {m.targetDate} {m.revisedDate && `(Revised: ${m.revisedDate})`}</div>
                         </div>
                       </div>
                     ))}
@@ -423,36 +423,36 @@ export default function StartupPage() {
                     <Legend />
                     <Line type="monotone" dataKey="cash" name="Cash Balance (₹L)" stroke="#163c6a" strokeWidth={2} />
                     <Line type="monotone" dataKey="burn" name="Net Burn (₹L)" stroke="#bb152c" strokeWidth={2} />
-                    <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="#006e2d" strokeWidth={2} />
+                    <Line type="monotone" dataKey="rev" name="Revenue (₹L)" stroke="#19686b" strokeWidth={2} />
                   </LineChart>
                 </ChartContainer>
               </CardContent>
             </Card>
             
             <Card className="mt-6 shadow-2xs overflow-hidden">
-              <CardHeader className="p-4 sm:p-5 border-b border-border">
+              <CardHeader className="p-4 sm:p-5">
                 <CardTitle className="text-base font-bold tracking-tight">Metrics History</CardTitle>
                 <CardDescription className="text-xs">Historical financial and customer metrics logged across cycles.</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
                 <Table>
-                  <TableHeader className="bg-muted/50">
+                  <TableHeader>
                     <TableRow>
-                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Month</TableHead>
-                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Cash</TableHead>
-                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Burn</TableHead>
-                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Revenue</TableHead>
-                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Cust Convs</TableHead>
+                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground">Month</TableHead>
+                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground">Cash</TableHead>
+                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground">Burn</TableHead>
+                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground">Revenue</TableHead>
+                      <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground">Cust Convs</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {[...sMetrics].reverse().map(m => (
                       <TableRow key={m.id} className="hover:bg-muted/50">
-                        <TableCell className="px-4 py-3 font-mono text-xs font-medium text-foreground">{m.month}</TableCell>
-                        <TableCell className="px-4 py-3 font-mono text-xs">{formatINR(m.cashBalance)}</TableCell>
-                        <TableCell className="px-4 py-3 font-mono text-xs text-destructive">{formatINR(m.monthlyBurn)}</TableCell>
-                        <TableCell className="px-4 py-3 font-mono text-xs text-emerald-600">{formatINR(m.monthlyRevenue)}</TableCell>
-                        <TableCell className="px-4 py-3 font-mono text-xs">{m.customerConversations}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs font-medium text-foreground">{m.month}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs">{formatINR(m.cashBalance)}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs text-destructive">{formatINR(m.monthlyBurn)}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs text-emerald-600">{formatINR(m.monthlyRevenue)}</TableCell>
+                        <TableCell className="px-4 py-3 tabular-nums text-xs">{m.customerConversations}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -493,11 +493,11 @@ export default function StartupPage() {
                 <div className="space-y-4">
                   {sAssessments.length === 0 && <p className="text-sm text-black/60">No assessments found.</p>}
                   {sAssessments.map(a => (
-                    <div key={a.id} className="border border-zinc-200 rounded-lg p-4 bg-white">
+                    <div key={a.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
                       <div className="flex justify-between items-center mb-2">
                         <div className="font-bold text-base text-zinc-900">{a.month} <Badge className="ml-2" variant="outline">{a.status}</Badge></div>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-xl font-mono text-zinc-900">{a.total}</span>
+                          <span className="font-bold text-xl tabular-nums text-zinc-900">{a.total}</span>
                           <Badge className={`${a.band === 'HEALTHY' ? 'bg-emerald-600' : a.band === 'WATCH' ? 'bg-amber-600' : a.band === 'AT_RISK' ? 'bg-orange-600' : 'bg-red-600'} text-white`}>{a.band}</Badge>
                         </div>
                       </div>
@@ -519,9 +519,9 @@ export default function StartupPage() {
                 {sMatches.length === 0 ? <p className="text-sm text-zinc-500">No active mentor matches.</p> : (
                   <div className="space-y-4">
                     {sMatches.map(m => (
-                      <div key={m.id} className="border border-zinc-200 rounded-lg p-4 bg-white">
+                      <div key={m.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
                         <div className="font-semibold text-zinc-900 text-sm">Mentor ID: {m.mentorId} <Badge className="ml-2 bg-emerald-600 text-white">{m.status}</Badge></div>
-                        <div className="text-sm text-zinc-500 mt-1 font-mono">Confirmed: {m.confirmedOn}</div>
+                        <div className="text-sm text-zinc-500 mt-1 tabular-nums">Confirmed: {m.confirmedOn}</div>
                         <div className="mt-3 text-sm">
                           <div className="font-semibold text-zinc-900">Sessions ({m.sessions.length})</div>
                           {m.sessions.map(sess => (
@@ -557,7 +557,7 @@ export default function StartupPage() {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {sTeam.map(t => (
-                    <div key={t.id} className="border border-zinc-200 rounded-lg p-4 bg-white">
+                    <div key={t.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
                       <div className="font-bold text-base text-zinc-900">{t.name}</div>
                       <div className="text-sm text-blue-600 font-semibold">{t.role} {t.isFounder && '(Founder)'}</div>
                       <div className="text-sm text-zinc-500 mt-1">{t.email} • {t.fullTime ? 'Full-time' : 'Part-time'}</div>
@@ -620,7 +620,7 @@ export default function StartupPage() {
                         return (
                           <div
                             key={p.id}
-                            className="p-4 rounded-xl border border-zinc-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                            className="p-4 rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--shadow-card)]"
                           >
                             <div>
                               <div className="flex items-center gap-2">

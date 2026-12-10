@@ -5,9 +5,12 @@ import { TODAY } from '@/lib/clock';
 import { getLatestApprovedAssessment, getRunwayMonths, getNeedsAttentionRules } from '@/lib/derived';
 import { formatINRExact } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { StatCard } from '@/components/ui/stat-card';
+
+import {
+  StatCard,
+} from '@/components/ui/stat-card';
+import { OverviewHighlights } from '@/components/portfolio/OverviewHighlights';
+import { atRiskSeries, avgHealthSeries, lastMonths, runwayUnder3Series, usableSeries } from '@/lib/kpiSeries';
 import {
   Table,
   TableBody,
@@ -17,37 +20,22 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import Link from 'next/link';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  BarChart,
-  Bar,
-  Legend,
-  ReferenceArea,
-} from 'recharts';
-import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
+
 import { useRouter } from 'next/navigation';
 import {
+  Radar,
+  ArrowUpRight,
   Building2,
-  Activity,
-  AlertTriangle,
-  Clock,
   IndianRupee,
-  FileCheck2,
   Users,
   FileText,
-  TrendingUp,
-  BarChart2,
-  ExternalLink,
   ShieldAlert,
   Presentation,
 } from 'lucide-react';
 
 export default function AdminOverview() {
   const router = useRouter();
+  const currentUser = useStore((st) => st.currentUser);
   const { startups, metrics, assessments, submissions, mentorMatches, milestones, dataRequests, users, investors, demoDays, pitchConnections } = useStore();
 
   const managers = users.filter((u) => u.role === 'INVESTMENT_MANAGER');
@@ -87,10 +75,7 @@ export default function AdminOverview() {
     if (hasApprovedPrev) currentMonthAssApproved++;
   });
 
-  const avgHealth = healthCount > 0 ? Math.round(totalHealth / healthCount) : 0;
   const pendingSubmissions = submissions.filter((s) => s.status === 'PENDING_REVIEW').length;
-  const healthGrade = avgHealth >= 75 ? 'Grade A' : avgHealth >= 60 ? 'Grade B' : avgHealth >= 45 ? 'Grade C' : 'Grade D';
-  const healthTrend = avgHealth >= 70 ? '~ Healthy' : avgHealth >= 50 ? '~ Watch' : avgHealth >= 35 ? '~ At Risk' : '~ Critical';
 
   // Manager Comparison Data
   const managerRows = managers.map((mgr) => {
@@ -176,7 +161,9 @@ export default function AdminOverview() {
       return c > 0 ? Math.round(mHealthHistory[mon] / c) : 0;
     });
 
-    const change3m = historyData[3] - historyData[0];
+    // 3-month change from real history (latest approved score as of each month); null if not comparable.
+    const hist3 = avgHealthSeries(mStartups, assessments, lastMonths(TODAY, 4));
+    const change3m: number | null = hist3[0] !== null && hist3[3] !== null ? hist3[3] - hist3[0] : null;
 
     return {
       mgr,
@@ -197,58 +184,6 @@ export default function AdminOverview() {
     };
   });
 
-  const months = ['2026-06', '2026-07', '2026-08', '2026-09'];
-  const healthOverTimeData = months.map((mon, i) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const point: any = { name: mon };
-    managerRows.forEach((row) => {
-      point[row.mgr.label] = row.historyData[i];
-    });
-    return point;
-  });
-
-  const bandDistributionData = managerRows.map((row) => ({
-    name: row.mgr.label.replace('Portfolio Head ', 'PH '),
-    HEALTHY: row.mBands.HEALTHY,
-    WATCH: row.mBands.WATCH,
-    AT_RISK: row.mBands.AT_RISK,
-    CRITICAL: row.mBands.CRITICAL,
-  }));
-
-  const healthOverTimeConfig = {
-    'Portfolio Head 1': {
-      label: 'Portfolio Head 1',
-      color: '#163c6a',
-    },
-    'Portfolio Head 2': {
-      label: 'Portfolio Head 2',
-      color: '#732ee4',
-    },
-    'Portfolio Head 3': {
-      label: 'Portfolio Head 3',
-      color: '#5c8c8e',
-    },
-  } satisfies ChartConfig;
-
-  const bandDistributionConfig = {
-    HEALTHY: {
-      label: 'Healthy',
-      color: '#006e2d',
-    },
-    WATCH: {
-      label: 'Watch',
-      color: '#904d00',
-    },
-    AT_RISK: {
-      label: 'At Risk',
-      color: '#a73a00',
-    },
-    CRITICAL: {
-      label: 'Critical',
-      color: '#bb152c',
-    },
-  } satisfies ChartConfig;
-
   // Cross portfolio attention
   const crossPortfolioAttention = managers.map((mgr) => {
     const mStartups = startups.filter((s) => s.managerId === mgr.id && !s.archived);
@@ -263,24 +198,35 @@ export default function AdminOverview() {
     return { mgr, attention: mAttention };
   });
 
+  const kpiMonths = lastMonths(TODAY, 6);
+  const riskSeries = usableSeries(atRiskSeries(startups, assessments, kpiMonths));
+  const runwaySeries = usableSeries(runwayUnder3Series(startups, metrics, kpiMonths));
+
   return (
     <div className="space-y-6 lg:space-y-8 animate-in fade-in-50 duration-200">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-[var(--md-outline-variant)]">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="heading-display text-zinc-900">Admin Executive Overview</h1>
-          <p className="text-xs sm:text-sm text-zinc-500 mt-1">
-            Enterprise portfolio governance, manager performance trajectories, and capital allocation across deeptech ventures.
+          <h1 className="heading-display text-md-on-surface">
+            Welcome back, {(currentUser?.label || 'Admin').split(' ')[0]} <span aria-hidden="true">👋</span>
+          </h1>
+          <p className="text-sm text-md-on-surface-variant mt-1">
+            Admin Executive Overview · portfolio governance, manager performance and capital allocation across deeptech ventures.
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Link href="/sectors">
+            <Button variant="outline" className="h-11 gap-2 rounded-full border-[#ECEEF1] bg-white px-5 text-[#344054]">
+              <Radar className="h-4 w-4" />
+              Sector intel
+            </Button>
+          </Link>
           <Link href="/portfolio">
-            <Button
-              variant="outline"
-              className="border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-[var(--md-primary)] hover:text-white text-xs font-semibold h-9  gap-1.5"
-            >
-              <Building2 className="h-3.5 w-3.5" />
-              <span>View Portfolio</span>
+            <Button className="h-11 gap-2.5 rounded-full bg-[#1D3557] pl-1.5 pr-5 text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
+                <Building2 className="h-4 w-4" />
+              </span>
+              View portfolio
             </Button>
           </Link>
         </div>
@@ -307,6 +253,7 @@ export default function AdminOverview() {
           value={formatINRExact(totalDisbursed)}
           icon={IndianRupee}
           trend={totalSanctioned > 0 ? `~ ${Math.round((totalDisbursed / totalSanctioned) * 100)}% deployed` : '~ Capital deployed'}
+          progress={totalSanctioned > 0 ? (totalDisbursed / totalSanctioned) * 100 : undefined}
           subtitle={totalSanctioned > 0 ? `of ${formatINRExact(totalSanctioned)} sanctioned` : 'of sanctioned'}
         />
         <StatCard
@@ -318,305 +265,228 @@ export default function AdminOverview() {
         />
       </div>
 
-      {/* Secondary Manager Governance Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <StatCard
-          title="Portfolio Avg Health"
-          value={healthCount > 0 ? `${avgHealth}/100` : '-'}
-          icon={Activity}
-          trend={healthCount > 0 ? healthTrend : '~ No data'}
-          subtitle={healthCount > 0 ? healthGrade : 'No evaluations'}
-        />
-        <StatCard
-          title="At-Risk & Critical"
-          value={atRiskCritical}
-          icon={AlertTriangle}
-          trend="~ Immediate review"
-          subtitle="high priority"
-          valueClassName={atRiskCritical > 0 ? "text-destructive" : ""}
-        />
-        <StatCard
-          title="Runway < 3 Months"
-          value={runwayUnder3}
-          icon={Clock}
-          trend="~ Capital alert"
-          subtitle="urgent fundraising"
-          valueClassName={runwayUnder3 > 0 ? "text-amber-600" : ""}
-        />
-        <StatCard
-          title="Quarterly Assessments"
-          value={`${currentMonthAssApproved} / ${startups.length}`}
-          icon={FileCheck2}
-          trend="~ Approved records"
-          subtitle="finalized scorecards"
-        />
-      </div>
+      <OverviewHighlights
+        startups={startups}
+        assessments={assessments}
+        runwayUnder3={runwayUnder3}
+        atRiskCritical={atRiskCritical}
+        assessedCount={currentMonthAssApproved}
+        runwaySeries={runwaySeries}
+        riskSeries={riskSeries}
+      />
 
-      {/* Manager Comparison Table Card */}
-      <Card className="shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 border-b border-border">
-          <CardTitle className="text-base font-bold tracking-tight">Portfolio Head Comparison</CardTitle>
-          <CardDescription className="text-xs">Click any portfolio head row to inspect their executive top-level portfolio drilldown.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+      {/* Portfolio head comparison — reference "Recent Transaction" style */}
+      <Panel>
+        <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
+          <PanelHeading icon={Users} subtitle="Click a portfolio head to open their drilldown.">Portfolio head comparison</PanelHeading>
+          <Link href="/portfolio">
+            <Button className="h-10 gap-2.5 rounded-full bg-[#1D3557] pl-1.5 pr-4 text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+                <Building2 className="h-3.5 w-3.5" />
+              </span>
+              Open portfolio
+            </Button>
+          </Link>
+        </div>
+        <div className="mt-4 px-2 pb-3">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Portfolio Head</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Portfolio Managers</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startups</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Avg Health</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">3M Change</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider min-w-[130px]">Band Mix</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">At Risk</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Median Runway</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-center">Runway &lt; 3m</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Milestones Overdue</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Assessed</TableHead>
-                <TableHead className="h-9 px-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Action</TableHead>
+                <TableHead>Portfolio head</TableHead>
+                <TableHead>Startups</TableHead>
+                <TableHead>Avg health</TableHead>
+                <TableHead>3M change</TableHead>
+                <TableHead className="min-w-[140px]">Band mix</TableHead>
+                <TableHead className="text-center">At risk</TableHead>
+                <TableHead>Median runway</TableHead>
+                <TableHead className="text-center">Runway &lt; 3m</TableHead>
+                <TableHead className="text-center">Overdue</TableHead>
+                <TableHead>Assessed</TableHead>
+                <TableHead className="text-right"> </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {managerRows.map((row) => {
                 const bTotal = row.mBands.HEALTHY + row.mBands.WATCH + row.mBands.AT_RISK + row.mBands.CRITICAL;
                 return (
-                  <TableRow
-                    key={row.mgr.id}
-                    className="hover:bg-muted/50 cursor-pointer"
-                    onClick={() => router.push(`/admin/managers/${row.mgr.id}`)}
-                  >
-                    <TableCell className="px-4 py-3 font-semibold text-primary whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <span>{row.mgr.label}</span>
-                        <ExternalLink className="h-3 w-3 text-muted-foreground" />
+                  <TableRow key={row.mgr.id} className="cursor-pointer" onClick={() => router.push(`/admin/managers/${row.mgr.id}`)}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EAF0F7] text-xs font-semibold text-[#1D3557]">
+                          {row.mgr.label.replace('Portfolio Head ', 'PH')}
+                        </span>
+                        <div className="leading-tight">
+                          <p className="font-medium text-[#101828]">{row.mgr.label}</p>
+                          <p className="mt-0.5 text-xs text-[#98A2B3]">{row.associatesCount} portfolio managers</p>
+                        </div>
                       </div>
                     </TableCell>
-                    <TableCell className="px-4 py-3 font-medium text-foreground">{row.associatesCount}</TableCell>
-                    <TableCell className="px-4 py-3 font-bold text-foreground">{row.startupsCount}</TableCell>
-                    <TableCell className="px-4 py-3 font-bold text-foreground font-mono">{row.avgHealth}/100</TableCell>
-                    <TableCell className="px-4 py-3 whitespace-nowrap font-mono font-semibold">
-                      <span className={row.change3m >= 0 ? 'text-emerald-600' : 'text-destructive'}>
-                        {row.change3m > 0 ? '▲' : '▼'} {Math.abs(row.change3m).toFixed(1)}
-                      </span>
-                    </TableCell>
-                    <TableCell className="px-4 py-3">
-                      <div className="flex h-2 w-full rounded-full overflow-hidden bg-muted">
-                        {row.mBands.HEALTHY > 0 && (
-                          <div style={{ width: `${(row.mBands.HEALTHY / bTotal) * 100}%` }} className="bg-emerald-600" />
-                        )}
-                        {row.mBands.WATCH > 0 && (
-                          <div style={{ width: `${(row.mBands.WATCH / bTotal) * 100}%` }} className="bg-amber-500" />
-                        )}
-                        {row.mBands.AT_RISK > 0 && (
-                          <div style={{ width: `${(row.mBands.AT_RISK / bTotal) * 100}%` }} className="bg-orange-500" />
-                        )}
-                        {row.mBands.CRITICAL > 0 && (
-                          <div style={{ width: `${(row.mBands.CRITICAL / bTotal) * 100}%` }} className="bg-destructive" />
-                        )}
+                    <TableCell className="tabular-nums">{row.startupsCount}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <span className="w-12 tabular-nums font-medium">{row.avgHealth}/100</span>
+                        <span className="h-1.5 w-14 overflow-hidden rounded-full bg-[#EEF1F5]">
+                          <span className="block h-full rounded-full bg-[#1D3557]" style={{ width: `${row.avgHealth}%` }} />
+                        </span>
                       </div>
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-center font-bold">
-                      <span className={row.mAtRisk >= 3 ? 'text-destructive' : 'text-foreground'}>{row.mAtRisk}</span>
+                    <TableCell>
+                      {row.change3m === null ? (
+                        <span className="text-[#98A2B3]" title="Not enough assessment history">—</span>
+                      ) : (
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                            row.change3m > 0 ? 'bg-[#E3F3F4] text-[#2F6F72]' : row.change3m < 0 ? 'bg-[#FDECEE] text-[#C1121F]' : 'bg-[#F2F4F7] text-[#475467]'
+                          }`}
+                        >
+                          {row.change3m > 0 ? '+' : row.change3m < 0 ? '−' : ''}
+                          {Math.abs(row.change3m)} pts
+                        </span>
+                      )}
                     </TableCell>
-                    <TableCell className="px-4 py-3 font-mono text-xs">{row.mMedianRunway.toFixed(1)}m</TableCell>
-                    <TableCell className="px-4 py-3 text-center font-bold">
-                      <span className={row.mRunwayU3 > 0 ? 'text-destructive' : 'text-foreground'}>{row.mRunwayU3}</span>
+                    <TableCell>
+                      <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-[#EEF1F5]">
+                        {row.mBands.HEALTHY > 0 && <div style={{ width: `${(row.mBands.HEALTHY / bTotal) * 100}%` }} className="rounded-full bg-[#3E8E91]" />}
+                        {row.mBands.WATCH > 0 && <div style={{ width: `${(row.mBands.WATCH / bTotal) * 100}%` }} className="rounded-full bg-[#457B9D]" />}
+                        {row.mBands.AT_RISK > 0 && <div style={{ width: `${(row.mBands.AT_RISK / bTotal) * 100}%` }} className="rounded-full bg-[#F08A93]" />}
+                        {row.mBands.CRITICAL > 0 && <div style={{ width: `${(row.mBands.CRITICAL / bTotal) * 100}%` }} className="rounded-full bg-[#E63946]" />}
+                      </div>
                     </TableCell>
-                    <TableCell className="px-4 py-3 text-foreground">{row.mOverdueMilestones}</TableCell>
-                    <TableCell className="px-4 py-3 font-medium text-foreground">
+                    <TableCell className="text-center">
+                      {row.mAtRisk > 0 ? (
+                        <span className="rounded-full bg-[#FDECEE] px-2 py-0.5 text-xs font-semibold text-[#C1121F]">{row.mAtRisk}</span>
+                      ) : (
+                        <span className="text-[#98A2B3]">0</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="tabular-nums">{row.mMedianRunway >= 99 ? '—' : `${row.mMedianRunway.toFixed(1)} mo`}</TableCell>
+                    <TableCell className="text-center">
+                      {row.mRunwayU3 > 0 ? (
+                        <span className="rounded-full bg-[#FDECEE] px-2 py-0.5 text-xs font-semibold text-[#C1121F]">{row.mRunwayU3}</span>
+                      ) : (
+                        <span className="text-[#98A2B3]">0</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">{row.mOverdueMilestones}</TableCell>
+                    <TableCell className="tabular-nums">
                       {row.currentAssApproved} / {row.startupsCount}
                     </TableCell>
-                    <TableCell className="px-4 py-3">
-                      <Button
-                        size="sm"
-                        variant="outline"
+                    <TableCell className="text-right">
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           router.push(`/admin/managers/${row.mgr.id}`);
                         }}
-                        className="text-[11px] h-7 px-2.5"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] text-[#344054] hover:bg-[#F6F7F9]"
+                        aria-label={`Open ${row.mgr.label}`}
                       >
-                        Drilldown
-                      </Button>
+                        <ArrowUpRight className="h-4 w-4" />
+                      </button>
                     </TableCell>
                   </TableRow>
                 );
               })}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        </div>
+      </Panel>
 
-      {/* Charts Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="shadow-2xs">
-          <CardHeader className="p-5 pb-0">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-blue-600 stroke-[2.25]" />
-              <CardTitle className="text-sm sm:text-base font-bold text-zinc-900 tracking-tight">
-                Average Portfolio Health Over Time
-              </CardTitle>
+      {/* Demo Day pipeline */}
+      <Panel className="p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <PanelHeading icon={Presentation} subtitle="Investor connections, directory and cohort showcases">Demo Day &amp; VC pitch pipeline</PanelHeading>
+          <Button onClick={() => router.push('/demo-day')} className="h-10 gap-2.5 rounded-full bg-[#1D3557] pl-4 pr-1.5 text-white">
+            Open Demo Day
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
+          </Button>
+        </div>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[
+            { label: 'Active pitch tracks', value: pitchConnections.filter((p) => p.status !== 'PASSED').length },
+            { label: 'Investors in directory', value: investors.length },
+            { label: 'Upcoming demo days', value: demoDays.filter((d) => d.status === 'UPCOMING' || d.status === 'LIVE').length },
+            { label: 'Term sheet / committed', value: pitchConnections.filter((p) => p.status === 'TERM_SHEET' || p.status === 'COMMITTED').length },
+          ].map((t) => (
+            <div key={t.label} className="rounded-2xl bg-[#F6F7F9] p-4">
+              <p className="text-xs text-[#667085]">{t.label}</p>
+              <p className="mt-3 font-heading text-[1.75rem] font-semibold leading-none tracking-[-0.03em] text-[#101828]">{t.value}</p>
             </div>
-            <CardDescription className="text-xs text-zinc-500 font-normal mt-0.5">
-              Historical performance trajectory across portfolio heads.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-5 pt-4">
-            <ChartContainer config={healthOverTimeConfig} className="h-64 w-full">
-              <LineChart data={healthOverTimeData} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <ReferenceArea y1={75} y2={100} fill="#006e2d" fillOpacity={0.06} />
-                <ReferenceArea y1={55} y2={75} fill="#904d00" fillOpacity={0.06} />
-                <ReferenceArea y1={35} y2={55} fill="#a73a00" fillOpacity={0.06} />
-                <ReferenceArea y1={0} y2={35} fill="#bb152c" fillOpacity={0.06} />
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde3ea" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Line type="monotone" dataKey="Portfolio Head 1" stroke="#163c6a" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Portfolio Head 2" stroke="#732ee4" strokeWidth={2.5} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="Portfolio Head 3" stroke="#5c8c8e" strokeWidth={2.5} dot={{ r: 3 }} />
-              </LineChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
+          ))}
+        </div>
+      </Panel>
 
-        <Card className="shadow-2xs">
-          <CardHeader className="p-5 pb-0">
-            <div className="flex items-center gap-2">
-              <BarChart2 className="h-4 w-4 text-blue-600 stroke-[2.25]" />
-              <CardTitle className="text-sm sm:text-base font-bold text-zinc-900 tracking-tight">
-                Health Band Distribution by Manager
-              </CardTitle>
+      {/* Attention */}
+      <Panel className="p-5">
+        <PanelHeading icon={ShieldAlert} subtitle="Startups with open runway, reporting or milestone issues">Ventures requiring attention</PanelHeading>
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {crossPortfolioAttention.map((group) => (
+            <div key={group.mgr.id} className="rounded-[18px] border border-[#E4E7EC] p-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex items-center gap-2.5 text-sm font-medium text-[#101828]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EAF0F7] text-[11px] font-semibold text-[#1D3557]">
+                    {group.mgr.label.replace('Portfolio Head ', 'PH')}
+                  </span>
+                  {group.mgr.label}
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                    group.attention.length ? 'bg-[#FDECEE] text-[#C1121F]' : 'bg-[#E3F3F4] text-[#2F6F72]'
+                  }`}
+                >
+                  {group.attention.length ? `${group.attention.length} open` : 'All clear'}
+                </span>
+              </div>
+              <div className="mt-3 divide-y divide-[#EEF0F3]">
+                {group.attention.map((item) => (
+                  <Link key={item.startup.id} href={`/startups/${item.startup.id}`} className="group flex items-start gap-3 py-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-xs font-semibold text-[#344054]">
+                      {item.startup.name.charAt(0)}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-[#101828] group-hover:underline">
+                        {item.startup.name.replace(/ Private Limited$/, '')}
+                      </span>
+                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                      {item.rules.map((rule: any, i: number) => (
+                        <span key={i} className="mt-1 flex items-center gap-1.5 text-xs text-[#667085]">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E63946]" />
+                          {rule.text}
+                        </span>
+                      ))}
+                    </span>
+                    <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#98A2B3]" />
+                  </Link>
+                ))}
+                {group.attention.length === 0 && (
+                  <p className="py-3 text-sm text-[#667085]">All ventures under this head are in good standing.</p>
+                )}
+              </div>
             </div>
-            <CardDescription className="text-xs text-zinc-500 font-normal mt-0.5">
-              Portfolio companies categorized by health band for each manager.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-5 pt-4">
-            <ChartContainer config={bandDistributionConfig} className="h-64 w-full">
-              <BarChart data={bandDistributionData} margin={{ top: 5, right: 20, left: -20, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#dde3ea" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <ChartTooltip content={<ChartTooltipContent />} />
-                <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                <Bar dataKey="HEALTHY" stackId="a" fill="#006e2d" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="WATCH" stackId="a" fill="#904d00" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="AT_RISK" stackId="a" fill="#a73a00" radius={[0, 0, 0, 0]} />
-                <Bar dataKey="CRITICAL" stackId="a" fill="#bb152c" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ChartContainer>
-          </CardContent>
-        </Card>
+          ))}
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return (
+    <section className={`overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white ${className}`}>{children}</section>
+  );
+}
+
+function PanelHeading({ icon: Icon, subtitle, children }: { icon: typeof Users; subtitle?: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E4E7EC] text-[#344054]">
+        <Icon className="h-[18px] w-[18px]" />
+      </span>
+      <div>
+        <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">{children}</h2>
+        {subtitle && <p className="text-[0.8125rem] text-[#667085]">{subtitle}</p>}
       </div>
-
-      {/* Demo Day & Investor Introductions Overview */}
-      <Card className="shadow-2xs border border-blue-200/80 bg-gradient-to-br from-blue-50/40 via-white to-indigo-50/40">
-        <CardHeader className="p-5 pb-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 bg-blue-600 text-white rounded-lg">
-                <Presentation className="h-4 w-4" />
-              </div>
-              <div>
-                <CardTitle className="text-sm font-bold tracking-tight">
-                  Demo Day & VC Pitch Pipeline
-                </CardTitle>
-                <CardDescription className="text-xs text-muted-foreground">
-                  Institutional venture connections, investor directory & cohort showcases
-                </CardDescription>
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => router.push('/demo-day')}
-                className="text-xs font-semibold border-blue-300 text-blue-700 hover:bg-blue-100/60"
-              >
-                Go to Demo Day & Pitching →
-              </Button>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent className="p-5 pt-0">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
-            <div className="bg-white p-3 rounded-lg border border-border">
-              <div className="text-[11px] font-semibold text-muted-foreground">Active Pitch Tracks</div>
-              <div className="text-lg font-bold text-foreground mt-0.5">
-                {pitchConnections.filter((p) => p.status !== 'PASSED').length}
-              </div>
-            </div>
-            <div className="bg-white p-3 rounded-lg border border-border">
-              <div className="text-[11px] font-semibold text-muted-foreground">Investors in Directory</div>
-              <div className="text-lg font-bold text-foreground mt-0.5">{investors.length}</div>
-            </div>
-            <div className="bg-white p-3 rounded-lg border border-border">
-              <div className="text-[11px] font-semibold text-muted-foreground">Upcoming Demo Days</div>
-              <div className="text-lg font-bold text-violet-700 mt-0.5">
-                {demoDays.filter((d) => d.status === 'UPCOMING' || d.status === 'LIVE').length}
-              </div>
-            </div>
-            <div className="bg-white p-3 rounded-lg border border-border">
-              <div className="text-[11px] font-semibold text-muted-foreground">Term Sheet / Committed</div>
-              <div className="text-lg font-bold text-emerald-700 mt-0.5">
-                {pitchConnections.filter((p) => p.status === 'TERM_SHEET' || p.status === 'COMMITTED').length}
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Cross-portfolio Attention Items */}
-      <Card className="shadow-2xs">
-        <CardHeader className="p-5 pb-2">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-amber-600" />
-            <CardTitle className="text-sm font-bold tracking-tight">Cross-Portfolio Ventures Requiring Attention</CardTitle>
-          </div>
-        </CardHeader>
-        <CardContent className="p-5 pt-2">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {crossPortfolioAttention.map((group) => (
-              <div key={group.mgr.id} className="space-y-2.5 bg-muted/50 p-3.5 rounded-lg border border-border">
-                <div className="flex items-center justify-between border-b border-border pb-2">
-                  <span className="font-bold text-xs text-foreground">{group.mgr.label}</span>
-                  <Badge className="bg-amber-100 text-amber-900 text-[10px] font-semibold border-amber-300">
-                    {group.attention.length} Attention Items
-                  </Badge>
-                </div>
-                <div className="space-y-2">
-                  {group.attention.map((item) => (
-                    <div key={item.startup.id} className="bg-background rounded-lg p-2.5 border border-border text-xs">
-                      <Link
-                        href={`/startups/${item.startup.id}`}
-                        className="font-bold text-primary hover:underline flex items-center justify-between"
-                      >
-                        <span>{item.startup.name}</span>
-                        <ExternalLink className="h-3 w-3 text-muted-foreground" />
-                      </Link>
-                      <div className="text-[11px] text-muted-foreground mt-1 space-y-0.5">
-                        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                        {item.rules.map((rule: any, i: number) => (
-                          <div key={i} className="text-amber-800">
-                            • {rule.text}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                  {group.attention.length === 0 && (
-                    <div className="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-lg border border-emerald-200">
-                      ✓ All ventures under this manager are in healthy standing.
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

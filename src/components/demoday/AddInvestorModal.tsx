@@ -128,7 +128,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
               <Briefcase className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-base font-normal">Add Investor / VC Fund</h2>
+              <h2 className="text-base font-bold">Add Investor / VC Fund</h2>
               <p className="text-xs text-white/80">
                 Register venture capital funds, angel networks, and family offices for portfolio demo days
               </p>

@@ -29,7 +29,7 @@ export default function AdminUsersPage() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-border gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-border gap-4">
         <div>
           <h1 className="heading-display text-foreground" style={{ fontSize: 'var(--type-display)' }}>
             Users & Governance
@@ -84,18 +84,18 @@ export default function AdminUsersPage() {
 
       {/* Users Table */}
       <Card className="shadow-2xs overflow-hidden">
-        <CardHeader className="p-4 sm:p-5 border-b border-border">
+        <CardHeader className="p-4 sm:p-5">
           <CardTitle className="text-base font-bold tracking-tight">Active Team Directory</CardTitle>
           <CardDescription className="text-xs">Role based access levels and reporting hierarchy across IIT Delhi FITT.</CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <Table>
-            <TableHeader className="bg-muted/50">
+            <TableHeader>
               <TableRow>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">User</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Email</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Role</TableHead>
-                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Direct Portfolio Head</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">User</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Email</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Role</TableHead>
+                <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Direct Portfolio Head</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -109,7 +109,7 @@ export default function AdminUsersPage() {
                       </div>
                       <span>{u.label}</span>
                     </TableCell>
-                    <TableCell className="px-5 py-3.5 font-mono text-xs text-muted-foreground">{u.email}</TableCell>
+                    <TableCell className="px-5 py-3.5 tabular-nums text-xs text-muted-foreground">{u.email}</TableCell>
                     <TableCell className="px-5 py-3.5">
                       <Badge
                         className={`text-[10px] font-semibold ${

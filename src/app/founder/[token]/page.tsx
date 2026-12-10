@@ -44,16 +44,16 @@ export default async function FounderPortalPage({ params }: PageProps) {
   if (linkError || !link) {
     return (
       <div className="min-h-screen bg-[var(--md-surface-container-low)] flex flex-col items-center justify-center p-6 text-center antialiased">
-        <div className="max-w-md w-full bg-white border border-zinc-200/80 rounded-2xl p-8 shadow-sm space-y-5">
+        <div className="max-w-md w-full bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-8 space-y-5 shadow-[var(--shadow-card)]">
           <div className="w-14 h-14 rounded-2xl bg-red-50 border border-red-200 flex items-center justify-center mx-auto text-red-600 shadow-2xs">
             <ShieldAlert className="w-7 h-7" />
           </div>
 
           <div className="space-y-2">
-            <span className="text-[11px] font-bold tracking-wider uppercase text-red-600 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full inline-block">
+            <span className="text-[11px] font-bold text-red-600 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full inline-block">
               Access Restricted
             </span>
-            <h1 className="text-2xl font-normal text-zinc-950">
+            <h1 className="text-2xl font-bold text-zinc-950">
               Invalid or Expired Link
             </h1>
             <p className="text-sm text-zinc-500 leading-relaxed">

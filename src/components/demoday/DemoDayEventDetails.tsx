@@ -7,16 +7,16 @@ import { Badge } from '@/components/ui/badge';
 import { Calendar, MapPin, Clock, Mic, Target, Handshake, Users, Sparkles, XCircle } from 'lucide-react';
 
 const INTEREST: Record<DemoDayInterest, { label: string; className: string }> = {
-  HIGH: { label: 'Strong interest', className: 'bg-green-100 text-green-800' },
-  MEDIUM: { label: 'Interested', className: 'bg-amber-100 text-amber-800' },
-  LOW: { label: 'Tracking', className: 'bg-zinc-100 text-zinc-700' },
-  PASSED: { label: 'Passed', className: 'bg-red-100 text-red-800' },
+  HIGH: { label: 'Strong interest', className: 'bg-[#1D3557] text-white' },
+  MEDIUM: { label: 'Interested', className: 'bg-[color-mix(in_oklab,#457B9D_16%,white)] text-[#2E5E7C]' },
+  LOW: { label: 'Tracking', className: 'bg-[color-mix(in_oklab,#A8DADC_40%,white)] text-[#255C5F]' },
+  PASSED: { label: 'Passed', className: 'bg-[color-mix(in_oklab,#E63946_11%,white)] text-[#B0141F]' },
 };
 
 function PitchCard({ pitch }: { pitch: DemoDayPitch }) {
   const strong = pitch.investors.filter((i) => i.interest === 'HIGH').length;
   return (
-    <div className="rounded-lg border border-md-outline-variant bg-md-surface-container-lowest p-4 sm:p-5 space-y-4">
+    <div className="rounded-[var(--card-radius)] border border-[var(--card-border)] bg-md-surface-container-lowest p-4 sm:p-5 space-y-4 shadow-[var(--shadow-card)]">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -33,7 +33,7 @@ function PitchCard({ pitch }: { pitch: DemoDayPitch }) {
             <Target className="h-3.5 w-3.5" /> Ask: {pitch.ask}
           </Badge>
           {strong > 0 && (
-            <Badge className="bg-green-100 text-green-800">{strong} strong lead{strong > 1 ? 's' : ''}</Badge>
+            <Badge className="bg-[color-mix(in_oklab,#A8DADC_40%,white)] text-[#255C5F]">{strong} strong lead{strong > 1 ? 's' : ''}</Badge>
           )}
         </div>
       </div>
@@ -89,7 +89,7 @@ export function DemoDayEventDetails({
           <>
             <DialogHeader>
               <div className="flex flex-wrap items-center gap-2">
-                <Badge className="bg-violet-100 text-violet-800">{event.status}</Badge>
+                <Badge className="bg-[color-mix(in_oklab,#457B9D_16%,white)] text-[#2E5E7C]">{event.status}</Badge>
                 <span className="text-xs tracking-[0.033em] text-md-on-surface-variant">Cohort: {event.cohort}</span>
               </div>
               <DialogTitle>{event.title}</DialogTitle>
@@ -109,12 +109,12 @@ export function DemoDayEventDetails({
                 { label: 'Strong interest', value: strong, icon: Sparkles },
                 { label: 'Passed', value: passed, icon: XCircle },
               ].map((s) => (
-                <div key={s.label} className="rounded-lg bg-md-surface-container-lowest p-4">
+                <div key={s.label} className="rounded-[var(--card-radius)] border border-[var(--card-border)] bg-md-surface-container-lowest p-4 shadow-[var(--shadow-card)]">
                   <div className="flex items-center justify-between text-sm font-medium text-md-on-surface-variant">
                     {s.label}
                     <s.icon className="h-5 w-5 text-md-primary" />
                   </div>
-                  <p className="mt-2 text-[1.75rem] leading-9 text-md-on-surface tabular-nums">{s.value}</p>
+                  <p className="text-metric mt-2 text-md-on-surface">{s.value}</p>
                 </div>
               ))}
             </div>

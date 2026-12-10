@@ -364,7 +364,7 @@ export default function MentorConnectPage() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="heading-display text-zinc-900" style={{ fontSize: 'var(--type-display)' }}>
@@ -383,7 +383,7 @@ export default function MentorConnectPage() {
             <Button
               onClick={() => setAddMentorModalOpen(true)}
               variant="outline"
-              className="text-xs font-semibold h-9  gap-1.5 border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-blue-50"
+              className="text-xs font-semibold h-9 gap-1.5 border-[var(--md-primary)] text-[var(--md-primary)] hover:bg-blue-50"
             >
               <UserPlus className="h-3.5 w-3.5" />
               <span>Add Mentor</span>
@@ -391,7 +391,7 @@ export default function MentorConnectPage() {
           )}
           <Button
             onClick={() => setRequestModalOpen(true)}
-            className="text-xs font-semibold h-9  gap-1.5 shadow-2xs"
+            className="text-xs font-semibold h-9 gap-1.5 shadow-2xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Mentor Request</span>
@@ -421,7 +421,7 @@ export default function MentorConnectPage() {
           icon={Clock}
           trend="~ Needs proposal"
           subtitle="awaiting match"
-          valueClassName={pendingRequests > 0 ? "text-amber-600" : ""}
+          valueClassName={pendingRequests > 0 ? "text-[#457B9D]" : ""}
         />
         <StatCard
           title="Sessions Logged"
@@ -458,7 +458,7 @@ export default function MentorConnectPage() {
         {/* TAB 1: ACTIVE MATCHES */}
         <TabsContent value="matches" className="mt-4">
           <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5 border-b border-border">
+            <CardHeader className="p-4 sm:p-5">
               <CardTitle className="text-base font-bold tracking-tight flex items-center justify-between">
                 <span>Active Mentoring Engagements</span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -468,14 +468,14 @@ export default function MentorConnectPage() {
             </CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startup</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Matched Mentor</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Confirmed By</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Sessions Logged</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Actions</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Startup</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Matched Mentor</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Confirmed By</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Status</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Sessions Logged</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -522,7 +522,7 @@ export default function MentorConnectPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="px-6 py-3.5 text-xs">
-                            <span className="font-bold text-foreground font-mono">{m.sessions.length}</span> sessions
+                            <span className="font-bold text-foreground tabular-nums">{m.sessions.length}</span> sessions
                           </TableCell>
                           <TableCell className="px-6 py-3.5 text-right">
                             <Button
@@ -547,7 +547,7 @@ export default function MentorConnectPage() {
         {/* TAB 2: REQUESTS & RESPONSES */}
         <TabsContent value="requests" className="mt-4">
           <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5 border-b border-border">
+            <CardHeader className="p-4 sm:p-5">
               <CardTitle className="text-base font-bold tracking-tight flex items-center justify-between">
                 <span>Mentor Requests & Incoming Responses</span>
                 <span className="text-xs font-normal text-muted-foreground">
@@ -557,14 +557,14 @@ export default function MentorConnectPage() {
             </CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startup</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Challenge / Area</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Required Expertise</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Logged Date</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</TableHead>
-                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Action</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Startup</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Challenge / Area</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Required Expertise</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Logged Date</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground">Status</TableHead>
+                    <TableHead className="h-9 px-6 text-xs font-semibold text-muted-foreground text-right">Action</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -602,7 +602,7 @@ export default function MentorConnectPage() {
                               ))}
                             </div>
                           </TableCell>
-                          <TableCell className="px-6 py-3.5 text-xs text-muted-foreground font-mono">{r.createdOn}</TableCell>
+                          <TableCell className="px-6 py-3.5 text-xs text-muted-foreground tabular-nums">{r.createdOn}</TableCell>
                           <TableCell className="px-6 py-3.5">
                             <Badge
                               className={
@@ -648,7 +648,7 @@ export default function MentorConnectPage() {
         <TabsContent value="pool" className="mt-4">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-normal text-zinc-900">Vetted Mentor Network ({mentors.length})</h2>
+              <h2 className="text-base font-bold text-zinc-900">Vetted Mentor Network ({mentors.length})</h2>
               <p className="text-xs text-zinc-500">Domain experts, functional advisors, and institutional leaders</p>
             </div>
             {canManageMentor && (
@@ -664,11 +664,11 @@ export default function MentorConnectPage() {
           </div>
 
           {mentors.length === 0 ? (
-            <div className="bg-white border border-[var(--md-outline-variant)] rounded-2xl p-12 text-center shadow-xs">
+            <div className="bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-12 text-center shadow-[var(--shadow-card)]">
               <div className="mx-auto w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mb-3">
                 <UserPlus className="h-6 w-6" />
               </div>
-              <h3 className="font-medium text-base text-zinc-900">No mentors in network pool yet</h3>
+              <h3 className="font-semibold text-base text-zinc-900">No mentors in network pool yet</h3>
               <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1 mb-5">
                 Portfolio Heads and Portfolio Managers can add mentors with their expertise, sectors, stage focus, and capacity to match with portfolio startups.
               </p>
@@ -693,17 +693,17 @@ export default function MentorConnectPage() {
                 return (
                   <div
                     key={m.id}
-                    className="bg-white border border-[var(--md-outline-variant)] rounded-2xl p-5 shadow-xs flex flex-col justify-between"
+                    className="bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-5 flex flex-col justify-between shadow-[var(--shadow-card)]"
                   >
                     <div>
                       <div className="flex items-start justify-between">
                         <div>
-                          <h3 className="font-medium text-base text-zinc-900">{m.name}</h3>
+                          <h3 className="font-semibold text-base text-zinc-900">{m.name}</h3>
                           <p className="text-xs text-zinc-500">{m.title}</p>
                           {(m.phone || m.linkedin) && (
                             <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
                               {m.phone && (
-                                <span className="flex items-center gap-1 font-mono">
+                                <span className="flex items-center gap-1 tabular-nums">
                                   <Phone className="h-2.5 w-2.5 text-zinc-400" />
                                   {m.phone}
                                 </span>
@@ -783,7 +783,7 @@ export default function MentorConnectPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
             <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
-              <h3 className="font-medium text-base">New Mentor Request</h3>
+              <h3 className="font-semibold text-base">New Mentor Request</h3>
               <button onClick={() => setRequestModalOpen(false)} className="text-white/70 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
@@ -868,7 +868,7 @@ export default function MentorConnectPage() {
           <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-lg overflow-hidden animate-in fade-in-50 zoom-in-95">
             <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
               <div>
-                <h3 className="font-medium text-base">Match Mentor to Request</h3>
+                <h3 className="font-semibold text-base">Match Mentor to Request</h3>
                 <p className="text-xs text-white/80">
                   {accessibleStartups.find((s) => s.id === respondingRequest.startupId)?.name}
                 </p>
@@ -928,7 +928,7 @@ export default function MentorConnectPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
           <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-md overflow-hidden animate-in fade-in-50 zoom-in-95">
             <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between">
-              <h3 className="font-medium text-base">Log Advisory Session</h3>
+              <h3 className="font-semibold text-base">Log Advisory Session</h3>
               <button onClick={() => setSessionModalMatch(null)} className="text-white/70 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
@@ -994,7 +994,7 @@ export default function MentorConnectPage() {
           <div className="bg-white rounded-2xl shadow-2xl border border-[var(--md-outline-variant)] w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-in fade-in-50 zoom-in-95 my-auto">
             <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
               <div>
-                <h3 className="font-medium text-base flex items-center gap-2">
+                <h3 className="font-semibold text-base flex items-center gap-2">
                   <UserPlus className="h-4 w-4" />
                   <span>Add Mentor</span>
                 </h3>

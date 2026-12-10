@@ -134,7 +134,7 @@ export default function SubmissionsPage() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="heading-display text-zinc-900" style={{ fontSize: 'var(--type-display)' }}>
             Founder Submissions
@@ -146,7 +146,7 @@ export default function SubmissionsPage() {
         <div className="flex items-center gap-2">
           <Button
             onClick={() => setRequestModalOpen(true)}
-            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-9  gap-1.5 shadow-2xs"
+            className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold h-9 gap-1.5 shadow-2xs"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>New Data Request</span>
@@ -162,7 +162,7 @@ export default function SubmissionsPage() {
           icon={Clock}
           trend="~ Needs action"
           subtitle="awaiting verification"
-          valueClassName={pending.length > 0 ? "text-amber-600" : ""}
+          valueClassName={pending.length > 0 ? "text-[#457B9D]" : ""}
         />
         <StatCard
           title="Accepted Submissions"
@@ -205,19 +205,19 @@ export default function SubmissionsPage() {
         {/* TAB 1: PENDING */}
         <TabsContent value="pending" className="mt-4">
           <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5 border-b border-border">
+            <CardHeader className="p-4 sm:p-5">
               <CardTitle className="text-base font-bold tracking-tight">Submissions Awaiting Verification</CardTitle>
               <CardDescription className="text-xs">Founders have submitted data files. Review and verify to update venture records.</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startup</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Submitted On</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Request Title</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider text-right">Actions</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Submitted On</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Request Title</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Category</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground text-right">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -236,7 +236,7 @@ export default function SubmissionsPage() {
                             '-'
                           )}
                         </TableCell>
-                        <TableCell className="px-5 py-3 font-mono text-xs text-muted-foreground">{sub.submittedOn}</TableCell>
+                        <TableCell className="px-5 py-3 tabular-nums text-xs text-muted-foreground">{sub.submittedOn}</TableCell>
                         <TableCell className="px-5 py-3 font-medium text-foreground">{req?.title || 'Monthly Operating Update'}</TableCell>
                         <TableCell className="px-5 py-3">
                           <Badge variant="outline" className="text-[10px]">
@@ -280,19 +280,19 @@ export default function SubmissionsPage() {
         {/* TAB 2: ACCEPTED */}
         <TabsContent value="accepted" className="mt-4">
           <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5 border-b border-border">
+            <CardHeader className="p-4 sm:p-5">
               <CardTitle className="text-base font-bold tracking-tight">Accepted Submissions History</CardTitle>
               <CardDescription className="text-xs">Historical record of all approved filings, metrics, and certificates.</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startup</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Submitted On</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Request Title</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Reviewed By</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Submitted On</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Request Title</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Reviewed By</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -311,7 +311,7 @@ export default function SubmissionsPage() {
                             '-'
                           )}
                         </TableCell>
-                        <TableCell className="px-5 py-3 font-mono text-xs text-muted-foreground">{sub.submittedOn}</TableCell>
+                        <TableCell className="px-5 py-3 tabular-nums text-xs text-muted-foreground">{sub.submittedOn}</TableCell>
                         <TableCell className="px-5 py-3 font-medium text-foreground">{req?.title || 'Operating Metrics'}</TableCell>
                         <TableCell className="px-5 py-3 text-muted-foreground font-medium text-xs">{sub.reviewedBy || 'Associate Review'}</TableCell>
                         <TableCell className="px-5 py-3">
@@ -336,19 +336,19 @@ export default function SubmissionsPage() {
         {/* TAB 3: OPEN REQUESTS */}
         <TabsContent value="requests" className="mt-4">
           <Card className="shadow-2xs overflow-hidden">
-            <CardHeader className="p-4 sm:p-5 border-b border-border">
+            <CardHeader className="p-4 sm:p-5">
               <CardTitle className="text-base font-bold tracking-tight">Active Data Requests</CardTitle>
               <CardDescription className="text-xs">Formal data requests issued to portfolio founders with statutory deadlines.</CardDescription>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
-                <TableHeader className="bg-muted/50">
+                <TableHeader>
                   <TableRow>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Startup</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Request Title</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Category</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Due Date</TableHead>
-                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Startup</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Request Title</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Category</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Due Date</TableHead>
+                    <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Status</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -403,8 +403,8 @@ export default function SubmissionsPage() {
       {requestModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-[var(--md-outline-variant)] animate-in fade-in-50 zoom-in-95">
-            <div className="flex justify-between items-center pb-3 border-b border-[var(--md-outline-variant)]">
-              <h2 className="text-lg font-normal text-zinc-900">Create New Data Request</h2>
+            <div className="flex justify-between items-center">
+              <h2 className="text-lg font-bold text-zinc-900">Create New Data Request</h2>
               <button
                 onClick={() => setRequestModalOpen(false)}
                 className="text-zinc-400 hover:text-zinc-600 p-1 rounded-md"

@@ -44,9 +44,9 @@ export function HorizontalBarChartComponent({
   // Band color resolver if no custom color provided
   const resolveColor = (val: number, max: number) => {
     const pct = (val / max) * 100;
-    if (pct >= 75) return '#006e2d'; // Strong
-    if (pct >= 60) return '#904d00'; // Moderate
-    if (pct >= 45) return '#a73a00'; // Watch
+    if (pct >= 75) return '#19686b'; // Strong
+    if (pct >= 60) return '#2b6485'; // Moderate
+    if (pct >= 45) return '#2b6485'; // Watch
     return '#bb152c'; // Weak
   };
 
@@ -87,13 +87,13 @@ export function HorizontalBarChartComponent({
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as HorizontalBarItem & { pct: number; resolvedColor: string };
                   return (
-                    <div className="bg-white px-3 py-2 border border-[var(--md-outline-variant)] rounded-lg shadow-sm text-xs">
+                    <div className="bg-white px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
                       <p className="font-semibold text-zinc-900">{item.label}</p>
-                      <p className="font-mono font-bold mt-0.5" style={{ color: item.resolvedColor }}>
+                      <p className="tabular-nums font-bold mt-0.5" style={{ color: item.resolvedColor }}>
                         {valuePrefix}{item.value}{valueSuffix} / {item.max}{item.unit || ''} ({item.pct}%)
                       </p>
                       {item.badge && (
-                        <span className="inline-block mt-1 text-[10px] uppercase font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">
+                        <span className="inline-block mt-1 text-[10px] font-bold text-red-600 bg-red-50 px-1.5 py-0.5 rounded">
                           {item.badge}
                         </span>
                       )}

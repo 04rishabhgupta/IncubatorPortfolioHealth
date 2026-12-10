@@ -107,7 +107,7 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="staff-email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Label htmlFor="staff-email" className="text-xs font-semibold text-muted-foreground">
               Official Email
             </Label>
             <Input
@@ -123,7 +123,7 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="staff-name" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Label htmlFor="staff-name" className="text-xs font-semibold text-muted-foreground">
               Full Name &amp; Title
             </Label>
             <Input
@@ -139,7 +139,7 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Label className="text-xs font-semibold text-muted-foreground">
               Governance Role
             </Label>
             <div className="grid grid-cols-3 gap-2">
@@ -192,7 +192,7 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
 
           {role === 'INVESTMENT_ASSOCIATE' && (
             <div className="space-y-1.5 animate-in fade-in-50 duration-150">
-              <Label htmlFor="staff-manager" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="staff-manager" className="text-xs font-semibold text-muted-foreground">
                 Supervising Portfolio Head <span className="text-red-500">*</span>
               </Label>
               <select

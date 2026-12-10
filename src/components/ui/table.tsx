@@ -22,7 +22,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b", className)}
+      className={cn("[&_tr]:border-b [&_tr]:border-[#EEF0F3] [&_tr:hover]:bg-transparent", className)}
       {...props}
     />
   )
@@ -43,7 +43,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        "border-t border-md-outline-variant bg-md-surface-container-low font-medium [&>tr]:last:border-b-0",
+        "bg-md-surface-container-low font-medium [&>tr]:last:border-b-0",
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-md-outline-variant transition-colors hover:bg-md-on-surface/[0.04] has-aria-expanded:bg-md-on-surface/[0.04] data-[state=selected]:bg-md-secondary-container",
+        "border-b border-[color-mix(in_oklab,var(--md-outline-variant)_45%,white)] transition-colors hover:bg-[color-mix(in_oklab,var(--md-primary)_4%,white)] has-aria-expanded:bg-[color-mix(in_oklab,var(--md-primary)_4%,white)] data-[state=selected]:bg-md-secondary-container",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-12 px-3 text-left align-middle text-xs font-medium tracking-[0.042em] whitespace-nowrap text-md-on-surface-variant [&:has([role=checkbox])]:pr-0",
+        "h-11 px-4 text-left align-middle text-[0.8125rem] font-normal normal-case tracking-normal whitespace-nowrap text-[#667085] [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-4 py-4 align-middle whitespace-nowrap text-[#101828] [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

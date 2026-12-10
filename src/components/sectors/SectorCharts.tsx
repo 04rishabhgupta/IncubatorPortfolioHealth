@@ -16,12 +16,12 @@ import { useSectorFeed } from '@/components/sectors/SectorUI';
 
 /*
  * Colours come from the Folio OS palette (same hexes used across the app):
- *   red #bb152c (critical / high impact) · blue-600 #163c6a (primary) · amber #904d00 (watch / medium)
+ *   red #bb152c (critical / high impact) · blue-600 #163c6a (primary) · amber #2b6485 (watch / medium)
  * Validated with the dataviz palette validator (light surface): all checks pass when stacked in the
  * order High → Opportunity → Medium, which keeps red and amber from touching. Every chart also has a
  * legend and a table view.
  */
-export const IMPACT_COLORS = { High: '#bb152c', Opportunity: '#163c6a', Medium: '#904d00' } as const;
+export const IMPACT_COLORS = { High: '#bb152c', Opportunity: '#163c6a', Medium: '#2b6485' } as const;
 const SERIES_BLUE = '#163c6a';
 const GRID = '#dde3ea';
 const AXIS_TICK = { fontSize: 11, fill: '#7e858b' };
@@ -54,7 +54,7 @@ export function ChartCard({
   return (
     <figure className="rounded-2xl border border-[var(--md-outline-variant)] bg-white p-4">
       <figcaption>
-        <h3 className="text-sm font-medium text-zinc-900">{title}</h3>
+        <h3 className="text-sm font-semibold text-zinc-900">{title}</h3>
         {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}
       </figcaption>
       <div className="mt-3">{children}</div>

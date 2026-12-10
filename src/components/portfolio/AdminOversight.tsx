@@ -120,8 +120,8 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
   const allOpen = visible.length > 0 && visible.every((r) => expanded[r.startup.id]);
 
   return (
-    <Card className="shadow-xs border border-[var(--md-outline-variant)] bg-white rounded-2xl overflow-hidden">
-      <CardHeader className="border-b border-[var(--md-outline-variant)] pb-4 space-y-4">
+    <Card className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
+      <CardHeader className="pb-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <CardTitle className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
@@ -205,8 +205,8 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
               {open && (
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 px-4 pb-4 pt-1 bg-zinc-50/60">
                   {/* Health */}
-                  <section className="bg-white border border-[var(--md-outline-variant)] rounded-xl p-3 space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-zinc-500 flex items-center gap-1.5">
+                  <section className="bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-3 space-y-2 shadow-[var(--shadow-card)]">
+                    <h4 className="text-xs font-bold text-zinc-500 flex items-center gap-1.5">
                       <HeartPulse className="h-3.5 w-3.5" /> Startup health
                     </h4>
                     <HealthBadge health={r.health} />
@@ -242,8 +242,8 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                   </section>
 
                   {/* Red flags */}
-                  <section className="lg:col-span-2 bg-white border border-[var(--md-outline-variant)] rounded-xl p-3 space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wide text-zinc-500 flex items-center gap-1.5">
+                  <section className="lg:col-span-2 bg-white border border-[var(--card-border)] rounded-[var(--card-radius)] p-3 space-y-2 shadow-[var(--shadow-card)]">
+                    <h4 className="text-xs font-bold text-zinc-500 flex items-center gap-1.5">
                       <AlertTriangle className="h-3.5 w-3.5" /> Red flags ({r.flags.length})
                     </h4>
                     {r.flags.length === 0 && <p className="text-xs text-[var(--color-green-600)]">No active red flags.</p>}
@@ -306,8 +306,8 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
   );
 
   return (
-    <Card className="shadow-xs border border-[var(--md-outline-variant)] bg-white rounded-2xl overflow-hidden">
-      <CardHeader className="border-b border-[var(--md-outline-variant)] pb-4 space-y-4">
+    <Card className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
+      <CardHeader className="pb-4 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <CardTitle className="text-xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">

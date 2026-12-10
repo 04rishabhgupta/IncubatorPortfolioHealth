@@ -20,7 +20,7 @@ export function GaugeChartComponent({
   unit = '%',
 }: GaugeChartProps) {
   const isDanger = dangerAbove ? value >= threshold : value <= threshold;
-  const color = isDanger ? '#bb152c' : '#006e2d';
+  const color = isDanger ? '#bb152c' : '#19686b';
   const bgColor = '#ebf1f8';
 
   // Semi-circle SVG coordinates
@@ -57,10 +57,10 @@ export function GaugeChartComponent({
 
         {/* Center reading */}
         <div className="absolute bottom-1 left-0 right-0 flex flex-col items-center">
-          <span className="text-2xl font-black font-mono tracking-tight" style={{ color }}>
+          <span className="text-2xl font-black tabular-nums tracking-tight" style={{ color }}>
             {value}{unit}
           </span>
-          <span className="text-[11px] font-semibold text-black/50 uppercase tracking-wider">
+          <span className="text-[11px] font-semibold text-black/50">
             {title}
           </span>
         </div>

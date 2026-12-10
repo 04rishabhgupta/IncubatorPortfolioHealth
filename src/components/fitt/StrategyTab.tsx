@@ -30,7 +30,7 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
       <div className={styles.card}>
         <div className="flex items-center justify-between mb-2">
           <p className={styles.lbl} style={{ margin: 0 }}>Value chain &middot; score 1-5 &middot; red outline = bottleneck</p>
-          <span className="text-xs font-mono text-gray-500">6 Stages Diagnostic</span>
+          <span className="text-xs tabular-nums text-gray-500">6 Stages Diagnostic</span>
         </div>
         <div className={styles.vc}>
           {tracker.valueChain.map((v, i) => (
@@ -52,7 +52,7 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
               label: `${i + 1}. ${v.stage}`,
               value: v.score,
               max: v.max,
-              color: v.bottleneck ? '#bb152c' : (v.score >= 4 ? '#006e2d' : '#904d00'),
+              color: v.bottleneck ? '#bb152c' : (v.score >= 4 ? '#19686b' : '#2b6485'),
               badge: v.bottleneck ? 'Bottleneck' : undefined,
             }))}
             height={220}

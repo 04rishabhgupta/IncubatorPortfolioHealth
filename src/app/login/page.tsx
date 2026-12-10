@@ -157,7 +157,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <h1 className="!text-[2.25rem] !leading-[2.75rem] !font-normal !tracking-normal text-md-on-surface">Welcome back</h1>
+            <h1 className="!text-[2.25rem] !leading-[2.75rem] !font-bold !tracking-normal text-md-on-surface">Welcome back</h1>
             <p className="mt-2 text-base tracking-[0.031em] text-md-on-surface-variant">Sign in to access your portfolio dashboard</p>
 
             <form

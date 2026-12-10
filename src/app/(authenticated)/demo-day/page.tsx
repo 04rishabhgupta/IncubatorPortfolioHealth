@@ -160,20 +160,12 @@ export default function DemoDayPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-blue-900 p-6 md:p-8 rounded-2xl text-white shadow-lg">
-        <div className="space-y-2 max-w-2xl">
-          <div className="flex items-center gap-2.5">
-            <span className="p-2 bg-blue-500/20 rounded-xl backdrop-blur-xs border border-blue-400/30">
-              <Presentation className="h-6 w-6 text-blue-300" />
-            </span>
-            <Badge className="bg-blue-500/20 text-blue-200 border-blue-400/30 text-xs px-2.5 py-0.5">
-              Investor Connect & Syndicate Showcase
-            </Badge>
-          </div>
-          <h1 className="text-2xl md:text-3xl font-normal">Demo Day & Pitching</h1>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Connect incubation cohort startups directly with venture capital, angel syndicates, and institutional funds. Track pitch pipelines, due diligence, and scheduled demo days.
+      {/* Page header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="max-w-2xl">
+          <h1 className="heading-display text-[#101828]">Demo Day &amp; Pitching</h1>
+          <p className="mt-1 text-sm text-[#667085]">
+            Connect cohort startups with venture capital, angel syndicates and institutional funds. Track pitch pipelines, due diligence and scheduled demo days.
           </p>
         </div>
 
@@ -186,7 +178,7 @@ export default function DemoDayPage() {
               setPreselectedDemoDayId(undefined);
               setConnectModalOpen(true);
             }}
-            className="bg-blue-600 hover:bg-blue-500 text-white font-semibold flex items-center gap-2 shadow-sm"
+            className="h-10 gap-2"
           >
             <Send className="h-4 w-4" />
             Connect Startup to VC
@@ -197,7 +189,7 @@ export default function DemoDayPage() {
               <Button
                 onClick={() => setAddInvestorModalOpen(true)}
                 variant="outline"
-                className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-medium flex items-center gap-1.5"
+                className="h-10 gap-2 border-[var(--card-border)] bg-white text-[#344054] shadow-[var(--shadow-card)]"
               >
                 <Plus className="h-4 w-4" />
                 Add Investor / VC
@@ -205,7 +197,7 @@ export default function DemoDayPage() {
               <Button
                 onClick={() => setScheduleModalOpen(true)}
                 variant="outline"
-                className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-medium flex items-center gap-1.5"
+                className="h-10 gap-2 border-[var(--card-border)] bg-white text-[#344054] shadow-[var(--shadow-card)]"
               >
                 <Calendar className="h-4 w-4" />
                 Schedule Demo Day
@@ -245,7 +237,7 @@ export default function DemoDayPage() {
 
       {/* Main Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'pipeline' | 'events' | 'investors')} className="space-y-5">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-gray-200 pb-3">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <TabsList className="">
             <TabsTrigger value="pipeline" className="flex items-center gap-2">
               <TrendingUp className="h-3.5 w-3.5" />
@@ -291,7 +283,7 @@ export default function DemoDayPage() {
         {/* TAB 1: PITCH PIPELINE */}
         <TabsContent value="pipeline" className="space-y-4">
           {/* Status Filter Buttons */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-xl border border-gray-200">
+          <div className="flex flex-wrap items-center gap-1.5 bg-white p-2.5 rounded-[var(--card-radius)] border border-[var(--card-border)] shadow-[var(--shadow-card)]">
             <span className="text-xs font-semibold text-gray-500 mr-2 flex items-center gap-1">
               <Filter className="h-3 w-3" /> Filter by Stage:
             </span>
@@ -325,7 +317,7 @@ export default function DemoDayPage() {
                 <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto">
                   <Presentation className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-medium text-gray-900">No Pitch Connections Found</h3>
+                <h3 className="text-base font-semibold text-gray-900">No Pitch Connections Found</h3>
                 <p className="text-xs text-gray-500">
                   {searchQuery || statusFilter !== 'ALL'
                     ? 'No connections match the selected filters. Try clearing filters or search query.'
@@ -498,7 +490,7 @@ export default function DemoDayPage() {
         <TabsContent value="events" className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-normal text-gray-900">Scheduled Demo Day Showcases</h2>
+              <h2 className="text-sm font-bold text-gray-900">Scheduled Demo Day Showcases</h2>
               <p className="text-xs text-gray-500">
                 Incubator-curated pitch days connecting startups with participating investors
               </p>
@@ -520,7 +512,7 @@ export default function DemoDayPage() {
                 <div className="w-12 h-12 rounded-full bg-violet-50 text-violet-600 flex items-center justify-center mx-auto">
                   <Calendar className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-medium text-gray-900">No Demo Days Scheduled</h3>
+                <h3 className="text-base font-semibold text-gray-900">No Demo Days Scheduled</h3>
                 <p className="text-xs text-gray-500">
                   Organize an annual or quarterly cohort showcase. Select participating ventures and invite investors from the directory.
                 </p>
@@ -646,7 +638,7 @@ export default function DemoDayPage() {
         <TabsContent value="investors" className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             {/* Entity Type Filter */}
-            <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-xl border border-gray-200">
+            <div className="flex flex-wrap items-center gap-1.5 bg-white p-2 rounded-[var(--card-radius)] border border-[var(--card-border)] shadow-[var(--shadow-card)]">
               <span className="text-xs font-semibold text-gray-500 mr-2 flex items-center gap-1">
                 <Filter className="h-3 w-3" /> Entity Type:
               </span>
@@ -689,7 +681,7 @@ export default function DemoDayPage() {
                 <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                   <Briefcase className="h-6 w-6" />
                 </div>
-                <h3 className="text-base font-medium text-gray-900">No Investors Found</h3>
+                <h3 className="text-base font-semibold text-gray-900">No Investors Found</h3>
                 <p className="text-xs text-gray-500">
                   {searchQuery || typeFilter !== 'ALL'
                     ? 'No investors match your search criteria. Try clearing search filters.'
@@ -739,7 +731,7 @@ export default function DemoDayPage() {
 
                       {/* Sectors */}
                       <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-gray-500">
                           Sectors:
                         </span>
                         <div className="flex flex-wrap gap-1">
@@ -758,7 +750,7 @@ export default function DemoDayPage() {
 
                       {/* Stages */}
                       <div className="space-y-1">
-                        <span className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
+                        <span className="text-[11px] font-semibold text-gray-500">
                           Stages:
                         </span>
                         <div className="flex flex-wrap gap-1">

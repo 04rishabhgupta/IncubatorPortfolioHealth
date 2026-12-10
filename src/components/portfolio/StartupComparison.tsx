@@ -70,7 +70,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
       <Card className="border-[var(--md-outline-variant)] bg-white shadow-xs">
         <CardContent className="p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+            <div className="text-xs font-bold text-gray-500">
               Select Startups to Compare (2 - 4 Ventures)
             </div>
             <p className="text-xs text-gray-500 mt-0.5">
@@ -102,10 +102,10 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
 
       {/* Comparison Grid */}
       <div className="overflow-x-auto">
-        <div className="min-w-[760px] bg-white rounded-xl border border-[var(--md-outline-variant)] shadow-sm divide-y divide-[var(--md-outline-variant)]">
+        <div className="min-w-[760px] bg-white rounded-[var(--card-radius)] border border-[var(--card-border)] divide-y divide-[var(--md-outline-variant)] shadow-[var(--shadow-card)]">
           {/* Header Row: Company Names & Action Links */}
           <div className="grid grid-cols-5 p-4 bg-[var(--md-surface)] items-center">
-            <div className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Metrics & Dimensions</div>
+            <div className="text-xs font-bold text-zinc-500">Metrics & Dimensions</div>
             {selectedStartups.map((s) => (
               <div key={s.id} className="px-3">
                 <Link
@@ -132,7 +132,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               return (
                 <div key={s.id} className="px-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-2xl font-black text-zinc-900 font-mono">{inv?.total ?? 75}/100</span>
+                    <span className="text-2xl font-black text-zinc-900 tabular-nums">{inv?.total ?? 75}/100</span>
                     <Badge
                       className={`text-xs font-bold ${
                         inv?.grade === 'A+' || inv?.grade === 'A'
@@ -167,7 +167,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               return (
                 <div key={s.id} className="px-3">
                   <div className="flex items-center gap-2">
-                    <span className="text-xl font-bold font-mono text-zinc-900">{ass?.total ?? '-'}</span>
+                    <span className="text-xl font-bold tabular-nums text-zinc-900">{ass?.total ?? '-'}</span>
                     {ass && <Badge className={`${bandColor} text-white text-[10px]`}>{ass.band}</Badge>}
                   </div>
                   {isBest && (
@@ -180,28 +180,28 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
 
           {/* Section: Investibility Breakdown */}
           <div className="grid grid-cols-5 p-4 items-center bg-zinc-50/50">
-            <div className="text-xs font-bold text-zinc-500 uppercase tracking-wider">Investibility Breakdown</div>
+            <div className="text-xs font-bold text-zinc-500">Investibility Breakdown</div>
             {selectedStartups.map((s) => {
               const b = s.investibility?.breakdown;
               return (
                 <div key={s.id} className="px-3 text-xs space-y-1">
-                  <div className="flex justify-between text-zinc-600 font-mono">
+                  <div className="flex justify-between text-zinc-600 tabular-nums">
                     <span>Team:</span>
                     <b className="text-zinc-900">{b?.teamScore ?? 16}/20</b>
                   </div>
-                  <div className="flex justify-between text-zinc-600 font-mono">
+                  <div className="flex justify-between text-zinc-600 tabular-nums">
                     <span>Market:</span>
                     <b className="text-zinc-900">{b?.marketScore ?? 18}/25</b>
                   </div>
-                  <div className="flex justify-between text-zinc-600 font-mono">
+                  <div className="flex justify-between text-zinc-600 tabular-nums">
                     <span>Tech / IP:</span>
                     <b className="text-zinc-900">{b?.technologyScore ?? 17}/20</b>
                   </div>
-                  <div className="flex justify-between text-zinc-600 font-mono">
+                  <div className="flex justify-between text-zinc-600 tabular-nums">
                     <span>Financial:</span>
                     <b className="text-zinc-900">{b?.financialScore ?? 14}/20</b>
                   </div>
-                  <div className="flex justify-between text-zinc-600 font-mono">
+                  <div className="flex justify-between text-zinc-600 tabular-nums">
                     <span>Traction:</span>
                     <b className="text-zinc-900">{b?.tractionScore ?? 10}/15</b>
                   </div>
@@ -240,10 +240,10 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               return (
                 <div key={s.id} className="px-3 text-xs space-y-0.5">
                   <div className="text-zinc-600">
-                    Cash: <b className="text-zinc-900 font-mono">{formatINR(m?.cashBalance || 0)}</b>
+                    Cash: <b className="text-zinc-900 tabular-nums">{formatINR(m?.cashBalance || 0)}</b>
                   </div>
                   <div className="text-zinc-600">
-                    Burn: <b className="text-zinc-900 font-mono">{formatINR(m?.monthlyBurn || 0)}/mo</b>
+                    Burn: <b className="text-zinc-900 tabular-nums">{formatINR(m?.monthlyBurn || 0)}/mo</b>
                   </div>
                 </div>
               );

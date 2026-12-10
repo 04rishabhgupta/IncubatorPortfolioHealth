@@ -159,7 +159,7 @@ function HealthCard({ startups, avg }: { startups: Scored[]; avg: number }) {
 
   return (
     <div className="w-full rounded-2xl border border-white/10 bg-zinc-900/70 p-4 shadow-2xl shadow-black/40 backdrop-blur-xl">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Avg. health score</p>
+      <p className="text-[11px] font-semibold text-zinc-400">Avg. health score</p>
       <p className="mt-1 flex items-baseline gap-1">
         <span className="text-3xl font-bold tabular-nums text-white">{shown}</span>
         <span className="text-sm text-zinc-500">/100</span>
@@ -224,7 +224,7 @@ function ActivityFeed({ startups }: { startups: Scored[] }) {
   return (
     <div className="w-full rounded-2xl border border-white/10 bg-zinc-900/70 p-3 shadow-2xl shadow-black/40 backdrop-blur-xl">
       <div className="mb-2 flex items-center justify-between px-1">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-zinc-400">Live activity</p>
+        <p className="text-[11px] font-semibold text-zinc-400">Live activity</p>
         <span className="flex items-center gap-1.5 text-[11px] text-emerald-400">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" style={{ animation: 'ls-blink 1.6s ease-in-out infinite' }} />
           Live

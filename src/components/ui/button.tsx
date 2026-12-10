@@ -9,10 +9,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /* Filled */
-        default: "bg-md-primary text-md-on-primary hover:shadow-xs",
+        default: "bg-[#1D3557] text-white hover:bg-[#223e66]",
         /* Outlined */
         outline:
-          "border-md-outline-variant bg-transparent text-md-on-surface-variant aria-expanded:bg-md-secondary-container aria-expanded:text-md-on-secondary-container",
+          "border-[#E4E7EC] bg-white text-[#344054] hover:border-[#D0D5DD] aria-expanded:bg-[#F6F7F9]",
         /* Filled tonal */
         secondary:
           "bg-md-secondary-container text-md-on-secondary-container hover:shadow-xs aria-expanded:bg-md-secondary-container",
@@ -47,7 +47,7 @@ const buttonVariants = cva(
     compoundVariants: [
       { variant: "default", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-md-on-primary" },
       { variant: ["secondary", "tonal"], size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-md-on-secondary-container" },
-      { variant: "outline", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "border-md-outline" },
+      { variant: "outline", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "border-[#E4E7EC] text-[#344054]" },
       { variant: "ghost", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-md-on-surface-variant" },
     ],
     defaultVariants: {
