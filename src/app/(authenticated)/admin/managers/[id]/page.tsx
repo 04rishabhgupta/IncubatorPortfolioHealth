@@ -201,10 +201,10 @@ export default function ManagerDrillDown() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-normal text-zinc-900">{manager.label} Portfolio</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900">{manager.label} Portfolio</h1>
             <span className="text-[11px] bg-[var(--md-primary)] text-white px-2.5 py-0.5 rounded-full font-bold">
               Top-Level View
             </span>
@@ -236,43 +236,43 @@ export default function ManagerDrillDown() {
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
         <Card className="shadow-2xs">
           <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Startups</div>
-            <div className="text-2xl font-bold text-foreground font-mono tracking-tight mt-1">{mStartups.length}</div>
+            <div className="text-[11px] text-muted-foreground font-bold">Startups</div>
+            <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight mt-1">{mStartups.length}</div>
             <span className="text-[11px] text-emerald-600 font-medium block mt-0.5">Active ventures</span>
           </CardContent>
         </Card>
         <Card className="shadow-2xs">
           <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Avg Health</div>
-            <div className="text-2xl font-bold text-foreground font-mono tracking-tight mt-1">{avgHealth}</div>
+            <div className="text-[11px] text-muted-foreground font-bold">Avg Health</div>
+            <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight mt-1">{avgHealth}</div>
             <span className="text-[11px] text-muted-foreground font-medium block mt-0.5">0-100 score</span>
           </CardContent>
         </Card>
         <Card className="shadow-2xs">
           <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Investibility</div>
-            <div className="text-2xl font-bold text-emerald-600 font-mono tracking-tight mt-1">{avgInvest}/100</div>
+            <div className="text-[11px] text-muted-foreground font-bold">Investibility</div>
+            <div className="text-2xl font-bold text-emerald-600 tabular-nums tracking-tight mt-1">{avgInvest}/100</div>
             <span className="text-[11px] text-emerald-600 font-medium block mt-0.5">Grade A</span>
           </CardContent>
         </Card>
         <Card className="shadow-2xs">
           <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Disbursed</div>
-            <div className="text-xl font-bold text-foreground font-mono tracking-tight mt-1">{formatINR(totalDisbursed)}</div>
+            <div className="text-[11px] text-muted-foreground font-bold">Disbursed</div>
+            <div className="text-xl font-bold text-foreground tabular-nums tracking-tight mt-1">{formatINR(totalDisbursed)}</div>
             <span className="text-[11px] text-muted-foreground font-medium block mt-0.5">Grants</span>
           </CardContent>
         </Card>
         <Card className="shadow-2xs">
           <CardContent className="p-4">
-            <div className="text-[11px] text-muted-foreground uppercase font-bold tracking-wider">Median Runway</div>
-            <div className="text-2xl font-bold text-foreground font-mono tracking-tight mt-1">{mMedianRunway.toFixed(1)}m</div>
+            <div className="text-[11px] text-muted-foreground font-bold">Median Runway</div>
+            <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight mt-1">{mMedianRunway.toFixed(1)}m</div>
             <span className="text-[11px] text-muted-foreground font-medium block mt-0.5">Cash buffer</span>
           </CardContent>
         </Card>
         <Card className="shadow-2xs border-l-4 border-l-destructive">
           <CardContent className="p-4">
-            <div className="text-[11px] text-destructive uppercase font-bold tracking-wider">At Risk / Alerts</div>
-            <div className="text-2xl font-bold text-destructive font-mono tracking-tight mt-1">{mAtRisk}</div>
+            <div className="text-[11px] text-destructive font-bold">At Risk / Alerts</div>
+            <div className="text-2xl font-bold text-destructive tabular-nums tracking-tight mt-1">{mAtRisk}</div>
             <span className="text-[11px] text-destructive font-medium block mt-0.5">Requires review</span>
           </CardContent>
         </Card>
@@ -281,7 +281,7 @@ export default function ManagerDrillDown() {
       {/* TAB 1: Manager Top-Level Portfolio Table */}
       {activeTab === 'portfolio' && (
         <Card className="shadow-2xs overflow-hidden">
-          <CardHeader className="p-4 sm:p-5 border-b border-border">
+          <CardHeader className="p-4 sm:p-5">
             <CardTitle className="text-base font-bold tracking-tight">
               {manager.label} Portfolio Companies
             </CardTitle>
@@ -306,17 +306,17 @@ export default function ManagerDrillDown() {
       {/* TAB 3: Associates Breakdown */}
       {activeTab === 'associates' && (
         <Card className="shadow-2xs overflow-hidden">
-          <CardHeader className="p-4 sm:p-5 border-b border-border">
+          <CardHeader className="p-4 sm:p-5">
             <CardTitle className="text-base font-bold tracking-tight">Assigned Portfolio Managers</CardTitle>
             <CardDescription className="text-xs">Portfolio Managers reporting to {manager.label} and their respective portfolio health averages.</CardDescription>
           </CardHeader>
           <CardContent className="p-0">
             <Table>
-              <TableHeader className="bg-muted/50">
+              <TableHeader>
                 <TableRow>
-                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Portfolio Manager</TableHead>
-                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Assigned Startups</TableHead>
-                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Average Health</TableHead>
+                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Portfolio Manager</TableHead>
+                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Assigned Startups</TableHead>
+                  <TableHead className="h-9 px-5 text-xs font-semibold text-muted-foreground">Average Health</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -328,9 +328,9 @@ export default function ManagerDrillDown() {
                       </div>
                       <span>{row.assoc.label}</span>
                     </TableCell>
-                    <TableCell className="px-5 py-3.5 font-mono font-bold text-foreground">{row.startupsCount}</TableCell>
+                    <TableCell className="px-5 py-3.5 tabular-nums font-bold text-foreground">{row.startupsCount}</TableCell>
                     <TableCell className="px-5 py-3.5">
-                      <span className="font-mono font-bold text-sm text-primary">{row.avgHealth}</span>
+                      <span className="tabular-nums font-bold text-sm text-primary">{row.avgHealth}</span>
                       <span className="text-muted-foreground">/100</span>
                     </TableCell>
                   </TableRow>

@@ -46,15 +46,9 @@ export function ImpactBadge({ level }: { level: ImpactLevel }) {
 }
 
 export function GrowthBadge({ signal }: { signal: 'Strong' | 'Steady' | 'Cautious' }) {
-  const dot =
-    signal === 'Strong' ? 'bg-green-600' : signal === 'Steady' ? 'bg-md-secondary' : 'bg-amber-500';
-  const text =
-    signal === 'Strong' ? 'text-green-800' : signal === 'Steady' ? 'text-md-on-secondary-container' : 'text-amber-800';
+  const cls = signal === 'Strong' ? 'bg-[#1D3557] text-white' : signal === 'Steady' ? 'bg-[#457B9D] text-white' : 'bg-[#E63946] text-white';
   return (
-    <span
-      className={`inline-flex h-7 items-center gap-1.5 rounded-lg border border-md-outline-variant/70 bg-md-surface-container-lowest/85 px-2.5 text-xs font-medium tracking-[0.042em] backdrop-blur-sm ${text}`}
-    >
-      <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
+    <span className={`inline-flex h-7 shrink-0 items-center rounded-full px-3 text-xs font-medium ${cls}`}>
       {signal} growth
     </span>
   );
@@ -63,8 +57,8 @@ export function GrowthBadge({ signal }: { signal: 'Strong' | 'Steady' | 'Cautiou
 export function LiveDot() {
   return (
     <span className="relative inline-flex h-2 w-2" aria-hidden="true">
-      <span className="absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75 motion-safe:animate-ping" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-green-500" />
+      <span className="absolute inline-flex h-full w-full rounded-full bg-[#A8DADC] opacity-90 motion-safe:animate-ping" />
+      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#457B9D]" />
     </span>
   );
 }
@@ -130,10 +124,10 @@ export function LiveFeed({
   const headingId = `feed-${topic}`;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-2xl border border-[var(--md-outline-variant)] bg-white">
+    <section aria-labelledby={headingId} className="rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)]">
       <div className="flex items-start justify-between gap-3 border-b border-[var(--md-outline-variant)] px-4 py-3">
         <div>
-          <h3 id={headingId} className="flex items-center gap-2 text-sm font-medium text-zinc-900">
+          <h3 id={headingId} className="flex items-center gap-2 text-sm font-semibold text-zinc-900">
             <LiveDot /> {title}
           </h3>
           {description && <p className="mt-0.5 text-xs text-zinc-500">{description}</p>}

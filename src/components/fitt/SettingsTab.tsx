@@ -394,9 +394,9 @@ export function SettingsTab({
                 fontWeight: 600,
                 padding: '3px 10px',
                 borderRadius: 999,
-                background: linkStatus.hasActiveLink ? '#c5ffc8' : linkStatus.isRevoked ? '#ffedeb' : '#ffede3',
-                color: linkStatus.hasActiveLink ? '#005320' : linkStatus.isRevoked ? '#92001c' : '#6e3900',
-                border: `1px solid ${linkStatus.hasActiveLink ? '#62df7d' : linkStatus.isRevoked ? '#ffb3b1' : '#ffdcc3'}`,
+                background: linkStatus.hasActiveLink ? '#bbfcff' : linkStatus.isRevoked ? '#ffedeb' : '#e5f2ff',
+                color: linkStatus.hasActiveLink ? '#004f52' : linkStatus.isRevoked ? '#92001c' : '#064c6b',
+                border: `1px solid ${linkStatus.hasActiveLink ? '#8cd2d5' : linkStatus.isRevoked ? '#ffb3b1' : '#c7e7ff'}`,
               }}
             >
               {linkStatus.hasActiveLink
@@ -431,14 +431,14 @@ export function SettingsTab({
               {generatedToken && (
                 <div
                   style={{
-                    background: '#ebffe7',
-                    border: '1px solid #7ffc97',
+                    background: '#e5feff',
+                    border: '1px solid #a8eff2',
                     borderRadius: 8,
                     padding: '12px 14px',
                     marginBottom: 14,
                   }}
                 >
-                  <div style={{ color: '#003914', fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
+                  <div style={{ color: '#003739', fontWeight: 600, fontSize: 13, marginBottom: 6 }}>
                     New magic link generated:
                   </div>
                   <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
@@ -456,7 +456,7 @@ export function SettingsTab({
                         fontSize: 12,
                         fontFamily: 'monospace',
                         borderRadius: 6,
-                        border: '1px solid #62df7d',
+                        border: '1px solid #8cd2d5',
                         background: '#FFFFFF',
                       }}
                     />
@@ -478,7 +478,7 @@ export function SettingsTab({
                       Open portal
                     </a>
                   </div>
-                  <div style={{ fontSize: 11, color: '#005320', marginTop: 6 }}>
+                  <div style={{ fontSize: 11, color: '#004f52', marginTop: 6 }}>
                     Copy this link and share it with the founder. Because tokens are hashed in the database, this plaintext URL is only shown once.
                   </div>
                 </div>
@@ -548,9 +548,9 @@ export function SettingsTab({
               fontWeight: 600,
               padding: '3px 10px',
               borderRadius: 999,
-              background: startup.excelAuditPath ? '#c5ffc8' : '#ebf1f8',
-              color: startup.excelAuditPath ? '#005320' : '#7e858b',
-              border: `1px solid ${startup.excelAuditPath ? '#62df7d' : '#c1c7ce'}`,
+              background: startup.excelAuditPath ? '#bbfcff' : '#ebf1f8',
+              color: startup.excelAuditPath ? '#004f52' : '#7e858b',
+              border: `1px solid ${startup.excelAuditPath ? '#8cd2d5' : '#c1c7ce'}`,
             }}
           >
             {startup.excelAuditPath ? 'Audit File Archived' : 'No Audit File Stored'}

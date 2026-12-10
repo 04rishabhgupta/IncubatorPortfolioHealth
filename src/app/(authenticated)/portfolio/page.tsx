@@ -20,7 +20,7 @@ import { generateStartupExcel } from '@/lib/excelService';
 import { ConnectStartupModal } from '@/components/demoday/ConnectStartupModal';
 import { Startup } from '@/types';
 import { toast } from 'sonner';
-import { Send, Sparkles, ArrowLeft } from 'lucide-react';
+import { Send, Sparkles, ArrowLeft, Building2 } from 'lucide-react';
 import { generateInsights } from '@/lib/insights';
 import { regulatory as seedRegulatory } from '@/data/seed/regulatory';
 
@@ -95,7 +95,7 @@ function PortfolioContent() {
   if (tab === 'compare') {
     return (
       <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
               Startup Benchmarking
@@ -122,7 +122,7 @@ function PortfolioContent() {
 
     return (
       <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
               AI Diagnostics & Risk Signals
@@ -152,8 +152,8 @@ function PortfolioContent() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {insights.map((ins) => (
-              <Card key={ins.id} className="border border-[var(--md-outline-variant)] bg-white shadow-xs rounded-2xl overflow-hidden">
-                <CardHeader className="pb-2 bg-[var(--md-surface-container)] border-b border-[var(--md-outline-variant)] flex flex-row items-center justify-between">
+              <Card key={ins.id} className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
+                <CardHeader className="pb-2 bg-[var(--md-surface-container)] flex flex-row items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Badge
                       className={`text-[10px] ${
@@ -251,7 +251,7 @@ function PortfolioContent() {
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--md-outline-variant)] gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="heading-display text-zinc-950" style={{ fontSize: 'var(--type-display)' }}>
             Startup Directory
@@ -277,22 +277,19 @@ function PortfolioContent() {
       </div>
 
       {/* Startup Directory Table */}
-      <Card className="shadow-xs border border-[var(--md-outline-variant)] bg-white rounded-2xl overflow-hidden">
-        <CardHeader className="flex flex-row items-center justify-between border-b border-[var(--md-outline-variant)] pb-4">
-          <div>
-            <CardTitle className="text-xl font-bold tracking-tight text-zinc-900">
-              Active Cohort Startups ({startups.length})
-            </CardTitle>
-            <p className="text-xs text-zinc-500 mt-0.5">
-              Portfolio startups with real-time health, investibility rating, red flag detection, and action tools.
-            </p>
-          </div>
+      <Card className="border border-[var(--card-border)] bg-white rounded-[var(--card-radius)] overflow-hidden shadow-[var(--shadow-card)]">
+        <CardHeader className="flex flex-row items-center justify-between pb-0">
+          <CardTitle>
+            <Building2 />
+            Active cohort
+            <span className="rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-semibold text-[#344054]">{startups.length} startups</span>
+          </CardTitle>
         </CardHeader>
-        <CardContent className="p-4">
+        <CardContent className="px-4 pb-3 pt-0">
           <DataTable
             columns={columns.filter((c) => {
-              if (c.header === 'Portfolio Head') return currentUser.role === 'ADMIN';
-              if (c.header === 'Portfolio Manager')
+              if (c.header === 'Portfolio head') return currentUser.role === 'ADMIN';
+              if (c.header === 'Portfolio manager')
                 return currentUser.role === 'ADMIN' || currentUser.role === 'INVESTMENT_MANAGER';
               return true;
             })}

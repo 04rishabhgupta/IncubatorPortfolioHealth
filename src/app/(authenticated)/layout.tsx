@@ -3,9 +3,28 @@
 import { useStore } from '@/store';
 import { TopNavbar } from '@/components/layout/TopNavbar';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
+
+const CRUMBS: [RegExp, string][] = [
+  [/^\/admin\/users/, 'Users & Roles'],
+  [/^\/admin\/managers/, 'Portfolio head'],
+  [/^\/admin/, 'Overview'],
+  [/^\/portfolio/, 'Portfolio'],
+  [/^\/startups\//, 'Startup'],
+  [/^\/assessments/, 'Assessments'],
+  [/^\/mentor-connect/, 'Mentor Connect'],
+  [/^\/demo-day/, 'Demo Day'],
+  [/^\/submissions/, 'Submissions'],
+  [/^\/sectors\/./, 'Sector detail'],
+  [/^\/sectors/, 'Sector Intel'],
+];
 
 export default function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
   const { currentUser, users, hydrate, isHydrated } = useStore();
+  const pathname = usePathname();
+  const crumb = CRUMBS.find(([re]) => re.test(pathname))?.[1];
 
   // Render only after mount: the store is browser-side state, so server-rendering
   // these pages produced hydration mismatches (e.g. Base UI ids, table cells).
@@ -31,12 +50,21 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
   if (!activeUser) return null;
 
   return (
-    <div className="min-h-screen bg-md-surface flex flex-col font-sans text-md-on-surface antialiased lg:pl-[288px]">
+    <div className="folio-canvas min-h-screen flex flex-col font-sans text-md-on-surface antialiased lg:pl-[288px]">
       <TopNavbar />
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-6 xl:px-8 py-4 md:py-6">
-        {children}
+      <main className="flex-1 w-full px-2 sm:px-4 lg:px-5 pb-2">
+        <div className="min-h-full rounded-[28px] bg-[#F3F5F7] px-4 py-5 sm:px-6 sm:py-6">
+          {crumb && (
+            <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12.5px] text-[#667085]">
+              <Link href="/" className="hover:text-[#101828]">Folio OS</Link>
+              <ChevronRight className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden="true" />
+              <span className="font-medium text-[#101828]">{crumb}</span>
+            </nav>
+          )}
+          {children}
+        </div>
       </main>
-      <footer className="py-4 px-4 sm:px-6 lg:px-8 xl:px-10 text-center text-xs tracking-[0.033em] text-md-on-surface-variant">
+      <footer className="py-3 px-4 text-center text-xs text-[#98A2B3]">
         FolioOS Incubator Portfolio Health System • Enterprise Edition
       </footer>
     </div>

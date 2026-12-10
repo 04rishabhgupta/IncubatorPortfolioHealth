@@ -49,9 +49,9 @@ export function DonutChartComponent({
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as DonutSegment;
                   return (
-                    <div className="bg-white px-3 py-1.5 border border-[var(--md-outline-variant)] rounded-lg shadow-sm text-xs">
+                    <div className="bg-white px-3 py-1.5 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
                       <p className="font-semibold text-gray-900">{item.name}</p>
-                      <p className="font-bold font-mono" style={{ color: item.color }}>
+                      <p className="font-bold tabular-nums" style={{ color: item.color }}>
                         {item.value}%
                       </p>
                     </div>
@@ -90,10 +90,10 @@ export function DonutChartComponent({
 
         {/* Center Typography */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-          <span className="text-[11px] font-semibold text-black/50 uppercase tracking-wider">
+          <span className="text-[11px] font-semibold text-black/50">
             {activeSegment ? activeSegment.name : centerLabel}
           </span>
-          <span className="text-xl font-bold font-mono text-gray-900">
+          <span className="text-xl font-bold tabular-nums text-gray-900">
             {activeSegment ? `${activeSegment.value}%` : centerValue}
           </span>
         </div>
@@ -126,7 +126,7 @@ export function DonutChartComponent({
                     )}
                   </div>
                 </div>
-                <span className="font-bold font-mono text-gray-900 shrink-0 ml-2">
+                <span className="font-bold tabular-nums text-gray-900 shrink-0 ml-2">
                   {item.value}%
                 </span>
               </div>

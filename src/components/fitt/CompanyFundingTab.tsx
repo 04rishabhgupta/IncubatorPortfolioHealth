@@ -67,7 +67,7 @@ export function CompanyFundingTab({
               label: f.label,
               value: f.amountCr,
               max: b.fundingWidthDenominatorCr,
-              color: f.kind === 'GRANT' ? '#006e2d' : f.kind === 'SIGNING' ? '#a5acb2' : '#163c6a',
+              color: f.kind === 'GRANT' ? '#19686b' : f.kind === 'SIGNING' ? '#a5acb2' : '#163c6a',
               unit: ' Cr',
               badge: f.kind === 'GRANT' ? 'Grant' : f.kind === 'SIGNING' ? 'Signing' : 'Equity',
             }))}
@@ -179,7 +179,7 @@ export function CompanyFundingTab({
                       </Badge>
                     </div>
                     <div style={{ fontSize: '12px', color: '#595f65', marginTop: 4 }}>
-                      Ask: <b style={{ color: '#006c49' }}>{p.askAmount}</b>
+                      Ask: <b style={{ color: '#19686b' }}>{p.askAmount}</b>
                       {p.nextAction && <span> &middot; Next: {p.nextAction}</span>}
                     </div>
                     {p.notes && (

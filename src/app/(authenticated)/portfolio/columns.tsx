@@ -2,10 +2,8 @@
 
 import { ColumnDef } from '@tanstack/react-table';
 import { Startup } from '@/types';
-import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { ArrowUpDown, AlertTriangle, Download, ExternalLink } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { ArrowUpDown, Download, Eye, Pencil } from 'lucide-react';
 import { formatINR } from '@/lib/utils';
 import { useStore } from '@/store';
 
@@ -28,25 +26,60 @@ export type PortfolioRow = {
   onDownload?: (startup: Startup) => void;
 };
 
+
+/** 'ADVANCED_MATERIALS' -> 'Advanced materials', 'LATE_INCUBATION' -> 'Late incubation' */
+const pretty = (v: string) => {
+  const special: Record<string, string> = { AI_ML: 'AI / ML', MEDTECH: 'MedTech', AGRITECH: 'AgriTech', DEEPTECH: 'DeepTech', IOT: 'IoT' };
+  if (special[v]) return special[v];
+  const t = v.replace(/_/g, ' ').toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+function SortHeader({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button onClick={onClick} className="inline-flex items-center gap-1.5 text-[0.8125rem] font-normal text-[#667085] hover:text-[#101828]">
+      {label} <ArrowUpDown className="h-3.5 w-3.5 text-[#98A2B3]" />
+    </button>
+  );
+}
+
+function Person({ label }: { label?: string }) {
+  if (!label) return <span className="text-[#98A2B3]">Unassigned</span>;
+  const initials = label.split(' ').map((w) => w[0]).filter(Boolean).slice(0, 2).join('');
+  return (
+    <span className="flex items-center gap-2 whitespace-nowrap">
+      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EAF0F7] text-[10px] font-semibold text-[#1D3557]">{initials}</span>
+      {label}
+    </span>
+  );
+}
+
+const BAND_PILL: Record<string, string> = {
+  HEALTHY: 'bg-[#E3F3F4] text-[#2F6F72]',
+  WATCH: 'bg-[#E6EFF5] text-[#2E5E7C]',
+  AT_RISK: 'bg-[#FDECEE] text-[#E63946]',
+  CRITICAL: 'bg-[#FDECEE] text-[#B0141F]',
+};
+
+const iconBtn = 'inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#344054] hover:bg-[#F6F7F9]';
+
 export const columns: ColumnDef<PortfolioRow>[] = [
   {
     accessorKey: 'name',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Startup <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader label="Startup" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     accessorFn: (row) => row.startup.name,
     cell: ({ row }) => {
       const s = row.original.startup;
       return (
-        <div className="flex flex-col">
-          <Link href={`/startups/${s.id}`} className="font-semibold text-black hover:underline flex items-center gap-1">
-            <span>{s.name}</span>
-            <ExternalLink className="h-3 w-3 text-gray-400 opacity-0 group-hover:opacity-100" />
-          </Link>
-          <span className="text-xs text-black/60 truncate max-w-[200px]">{s.oneLiner}</span>
-        </div>
+        <Link href={`/startups/${s.id}`} className="group flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] font-heading text-sm font-semibold text-[#1D3557]">
+            {s.name.charAt(0)}
+          </span>
+          <span className="min-w-0 leading-tight">
+            <span className="block max-w-[220px] truncate font-medium text-[#101828] group-hover:underline">{s.name.replace(/ Private Limited$/, '')}</span>
+            <span className="mt-0.5 block max-w-[220px] truncate text-xs text-[#98A2B3]">{s.oneLiner}</span>
+          </span>
+        </Link>
       );
     },
   },
@@ -54,7 +87,9 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     accessorKey: 'sector',
     accessorFn: (row) => row.startup.sector,
     header: 'Sector',
-    cell: ({ row }) => <Badge variant="outline">{row.original.startup.sector}</Badge>,
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap rounded-full bg-[#F2F4F7] px-2.5 py-1 text-xs font-medium text-[#344054]">{pretty(row.original.startup.sector)}</span>
+    ),
     filterFn: (row, id, value: string[]) => {
       return value.includes(row.getValue(id));
     },
@@ -63,25 +98,21 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     accessorKey: 'stage',
     accessorFn: (row) => row.startup.stage,
     header: 'Stage',
-    cell: ({ row }) => <span className="text-sm">{row.original.startup.stage.replace('_', ' ')}</span>,
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap text-sm text-[#344054]">
+        {pretty(row.original.startup.stage)}
+        <span className="ml-2 rounded-full border border-[#E4E7EC] px-1.5 py-0.5 text-[10px] font-semibold text-[#475467]">TRL {row.original.startup.trl}</span>
+      </span>
+    ),
     filterFn: (row, id, value: string[]) => {
       return value.includes(row.getValue(id));
     },
   },
   {
-    accessorKey: 'trl',
-    accessorFn: (row) => row.startup.trl,
-    header: 'TRL',
-    cell: ({ row }) => <span className="text-sm font-semibold">TRL {row.original.startup.trl}</span>,
-  },
-  {
     accessorKey: 'managerId',
     accessorFn: (row) => row.startup.managerId,
-    header: 'Portfolio Head',
-    cell: ({ row }) => {
-      const u = useStore.getState().users.find((u) => u.id === row.original.startup.managerId);
-      return <span className="text-sm whitespace-nowrap">{u ? u.label : '-'}</span>;
-    },
+    header: 'Portfolio head',
+    cell: ({ row }) => <Person label={useStore.getState().users.find((u) => u.id === row.original.startup.managerId)?.label} />,
     filterFn: (row, id, value: string[]) => {
       return value.includes(row.getValue(id));
     },
@@ -89,11 +120,8 @@ export const columns: ColumnDef<PortfolioRow>[] = [
   {
     accessorKey: 'associateId',
     accessorFn: (row) => row.startup.associateId,
-    header: 'Portfolio Manager',
-    cell: ({ row }) => {
-      const u = useStore.getState().users.find((u) => u.id === row.original.startup.associateId);
-      return <span className="text-sm whitespace-nowrap">{u ? u.label : 'Unassigned'}</span>;
-    },
+    header: 'Portfolio manager',
+    cell: ({ row }) => <Person label={useStore.getState().users.find((u) => u.id === row.original.startup.associateId)?.label} />,
     filterFn: (row, id, value: string[]) => {
       return value.includes(row.getValue(id));
     },
@@ -101,88 +129,62 @@ export const columns: ColumnDef<PortfolioRow>[] = [
   {
     accessorKey: 'healthTotal',
     accessorFn: (row) => row.health?.total || 0,
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Health <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader label="Health" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     cell: ({ row }) => {
       const h = row.original.health;
-      if (!h) return '-';
-      const bg =
-        h.band === 'HEALTHY'
-          ? 'bg-[var(--color-green-600)]'
-          : h.band === 'WATCH'
-          ? 'bg-[var(--color-amber-600)]'
-          : h.band === 'AT_RISK'
-          ? 'bg-[var(--color-orange-600)]'
-          : 'bg-[var(--md-error)]';
+      if (!h) return <span className="text-[#98A2B3]">—</span>;
       return (
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <span className="font-semibold w-6">{h.total}</span>
-          <Badge className={`${bg} text-white`}>{h.band}</Badge>
-          {h.delta !== null && (
-            <span className={`text-xs w-8 ${h.delta >= 0 ? 'text-[var(--color-green-600)]' : 'text-[var(--md-error)]'}`}>
-              {h.delta > 0 ? '▲' : '▼'} {Math.abs(h.delta)}
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <span className="w-6 font-medium tabular-nums">{h.total}</span>
+          <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${BAND_PILL[h.band] ?? BAND_PILL.WATCH}`}>{pretty(h.band)}</span>
+          {h.delta !== null && h.delta !== 0 && (
+            <span className={`text-xs font-semibold ${h.delta > 0 ? 'text-[#2F6F72]' : 'text-[#C1121F]'}`}>
+              {h.delta > 0 ? '+' : '−'}
+              {Math.abs(h.delta)}
             </span>
           )}
-        </div>
+        </span>
       );
     },
   },
   {
     accessorKey: 'investibility',
     accessorFn: (row) => row.investibility?.total || 0,
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Investibility <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader label="Investibility" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     cell: ({ row }) => {
       const inv = row.original.investibility;
-      if (!inv) return '-';
-      const bg =
-        inv.grade === 'A+' || inv.grade === 'A'
-          ? 'bg-[var(--color-green-600)]'
-          : inv.grade === 'B'
-          ? 'bg-[var(--color-amber-600)]'
-          : 'bg-[var(--md-error)]';
+      if (!inv) return <span className="text-[#98A2B3]">—</span>;
+      const good = inv.grade === 'A+' || inv.grade === 'A';
       return (
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <span className="font-bold text-sm">{inv.total}/100</span>
-          <Badge className={`${bg} text-white text-[10px]`}>Grade {inv.grade}</Badge>
-        </div>
+        <span className="flex items-center gap-2 whitespace-nowrap">
+          <span className="font-medium tabular-nums">{inv.total}</span>
+          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${good ? 'bg-[#1D3557] text-white' : 'bg-[#E6EFF5] text-[#2E5E7C]'}`}>Grade {inv.grade}</span>
+        </span>
       );
     },
   },
   {
     accessorKey: 'redFlags',
-    header: 'Red Flags',
+    header: 'Red flags',
     cell: ({ row }) => {
       const flags = row.original.redFlags || [];
-      if (flags.length === 0) {
-        return <span className="text-xs text-[var(--color-green-600)] font-semibold">0 Flags</span>;
-      }
+      if (flags.length === 0) return <span className="text-[#98A2B3]">None</span>;
       return (
-        <Badge className="bg-[var(--md-error)] text-white text-[10px] gap-1 shadow-2xs" title={flags.join('; ')}>
-          <AlertTriangle className="h-3 w-3" />
-          {flags.length} Flag{flags.length > 1 ? 's' : ''}
-        </Badge>
+        <span className="whitespace-nowrap rounded-full bg-[#FDECEE] px-2.5 py-1 text-xs font-semibold text-[#C1121F]" title={flags.join('; ')}>
+          {flags.length} flag{flags.length > 1 ? 's' : ''}
+        </span>
       );
     },
   },
   {
     accessorKey: 'runway',
-    header: ({ column }) => (
-      <Button variant="ghost" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}>
-        Runway <ArrowUpDown className="ml-2 h-4 w-4" />
-      </Button>
-    ),
+    header: ({ column }) => <SortHeader label="Runway" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     cell: ({ row }) => {
       const r = row.original.runway;
+      if (r >= 99) return <span className="text-[#98A2B3]">No data</span>;
       return (
-        <span className={`font-medium ${r < 3 ? 'text-red-600' : r < 6 ? 'text-amber-600' : ''}`}>
-          {r.toFixed(1)}m
+        <span className={`whitespace-nowrap font-medium tabular-nums ${r < 3 ? 'text-[#C1121F]' : r < 6 ? 'text-[#2E5E7C]' : 'text-[#101828]'}`}>
+          {r.toFixed(1)} mo
         </span>
       );
     },
@@ -190,70 +192,52 @@ export const columns: ColumnDef<PortfolioRow>[] = [
   {
     accessorKey: 'cash',
     header: 'Cash',
-    cell: ({ row }) => <span className="text-sm">{formatINR(row.original.cash)}</span>,
+    cell: ({ row }) => <span className="whitespace-nowrap tabular-nums">{formatINR(row.original.cash)}</span>,
   },
   {
     accessorKey: 'burn',
     header: 'Net burn / mo',
-    cell: ({ row }) => <span className="text-sm">{formatINR(row.original.burn)}</span>,
+    cell: ({ row }) => <span className="whitespace-nowrap tabular-nums">{formatINR(row.original.burn)}</span>,
   },
   {
     accessorKey: 'revenue',
     header: 'Revenue / mo',
-    cell: ({ row }) => (
-      <span className="text-sm">
-        {row.original.revenue > 0 ? formatINR(row.original.revenue) : 'Pre-revenue'}
-      </span>
-    ),
+    cell: ({ row }) =>
+      row.original.revenue > 0 ? (
+        <span className="whitespace-nowrap tabular-nums">{formatINR(row.original.revenue)}</span>
+      ) : (
+        <span className="whitespace-nowrap text-[#98A2B3]">Pre-revenue</span>
+      ),
   },
   {
     accessorKey: 'milestonesText',
     header: 'Milestones',
     cell: ({ row }) => (
-      <div className="flex flex-col whitespace-nowrap">
-        <span className="text-sm">{row.original.milestonesText}</span>
-        {row.original.overdueMilestones > 0 && (
-          <span className="text-xs text-red-600">{row.original.overdueMilestones} overdue</span>
-        )}
-      </div>
+      <span className="flex flex-col whitespace-nowrap leading-tight">
+        <span>{row.original.milestonesText}</span>
+        {row.original.overdueMilestones > 0 && <span className="mt-0.5 text-xs text-[#C1121F]">{row.original.overdueMilestones} overdue</span>}
+      </span>
     ),
   },
   {
     accessorKey: 'actions',
-    header: 'Actions',
+    header: '',
     cell: ({ row }) => {
       const s = row.original.startup;
       return (
-        <div className="flex items-center gap-1 whitespace-nowrap">
-          <Link href={`/startups/${s.id}`}>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 px-2 text-xs font-semibold text-[var(--md-primary)] hover:bg-blue-50"
-            >
-              View
-            </Button>
+        <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
+          <Link href={`/startups/${s.id}`} className={iconBtn} title="View startup" aria-label={`View ${s.name}`}>
+            <Eye className="h-4 w-4" />
           </Link>
           {row.original.onEdit && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => row.original.onEdit?.(s)}
-              className="h-7 px-2 text-xs text-zinc-700 hover:bg-zinc-100"
-            >
-              Edit
-            </Button>
+            <button onClick={() => row.original.onEdit?.(s)} className={iconBtn} title="Edit startup" aria-label={`Edit ${s.name}`}>
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
           )}
           {row.original.onDownload && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => row.original.onDownload?.(s)}
-              className="h-7 px-2 text-xs text-zinc-600 hover:text-[var(--md-primary)] hover:bg-blue-50"
-              title="Download Excel Template / Backup"
-            >
+            <button onClick={() => row.original.onDownload?.(s)} className={iconBtn} title="Download Excel template / backup" aria-label={`Download ${s.name} workbook`}>
               <Download className="h-3.5 w-3.5" />
-            </Button>
+            </button>
           )}
         </div>
       );

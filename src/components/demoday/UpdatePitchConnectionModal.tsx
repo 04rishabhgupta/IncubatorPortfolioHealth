@@ -92,7 +92,7 @@ export function UpdatePitchConnectionModal({
         {/* Header */}
         <div className="px-6 py-4.5 bg-md-primary text-white flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-base font-normal">Update Pitch Progress</h2>
+            <h2 className="text-base font-bold">Update Pitch Progress</h2>
             <p className="text-xs text-white/80">
               {startup?.name || 'Startup'} ↔ {investor?.firm || 'Investor'} ({round})
             </p>

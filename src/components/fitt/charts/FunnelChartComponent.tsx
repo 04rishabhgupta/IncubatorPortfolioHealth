@@ -47,7 +47,7 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
                   />
                   {stage.label} · {stage.name}
                 </span>
-                <span className="font-bold text-gray-900 font-mono">
+                <span className="font-bold text-gray-900 tabular-nums">
                   {stage.unit ? `${stage.unit} ` : '₹ '}{stage.value.toLocaleString('en-IN')} Cr
                 </span>
               </div>
@@ -61,7 +61,7 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
                     backgroundColor: color,
                   }}
                 >
-                  <span className="text-white text-xs font-semibold tracking-wider font-mono opacity-90">
+                  <span className="text-white text-xs font-semibold tracking-wider tabular-nums opacity-90">
                     {Math.round((stage.value / maxVal) * 100)}%
                   </span>
                 </div>
@@ -69,7 +69,7 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
 
               {/* Conversion badge */}
               {convRate !== null && (
-                <div className="text-[11px] text-gray-500 mt-1 pl-4 flex items-center gap-1 font-mono">
+                <div className="text-[11px] text-gray-500 mt-1 pl-4 flex items-center gap-1 tabular-nums">
                   <span className="text-gray-400">└</span> {convRate}% of {stages[idx - 1].label}
                 </div>
               )}

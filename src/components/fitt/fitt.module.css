@@ -11,16 +11,16 @@
   --text: var(--md-on-surface);
   --text-2: var(--md-on-surface-variant);
   --text-3: var(--md-outline);
-  --strong: #006e2d;
-  --moderate: #904d00;
-  --watch: #a73a00;
+  --strong: #19686b;
+  --moderate: #2b6485;
+  --watch: #2b6485;
   --weak: #bb152c;
   --grey: #7e858b;
-  --warn-bg: #ffede3;
-  --warn-line: #ffdcc3;
-  --warn-text: #6e3900;
+  --warn-bg: #e5f2ff;
+  --warn-line: #c7e7ff;
+  --warn-text: #064c6b;
   --danger-bg: #ffedeb;
-  --ok-bg: #c5ffc8;
+  --ok-bg: #bbfcff;
   --info-bg: #f6faff;
   --info-text: #04305f;
 
@@ -37,16 +37,18 @@
 
 .card {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px 18px;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
 }
 
 .lbl {
   font-family: var(--font-montserrat);
   font-size: 16px;
   line-height: 24px;
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: -0.01em !important;
   letter-spacing: .009em;
   text-transform: none;
   color: var(--text);
@@ -93,28 +95,34 @@
 }
 
 .kpi {
-  background: var(--md-surface-container-low);
-  border: 0;
-  border-radius: 12px;
-  padding: 20px 22px;
-  box-shadow: none;
+  background: var(--md-surface-container-lowest);
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .2s, transform .2s;
+}
+
+.kpi:hover {
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
 }
 
 .kpi span {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--text-2);
   text-transform: none;
-  letter-spacing: .007em;
+  letter-spacing: 0;
 }
 
 .kpi b {
   display: block;
-  font-family: var(--font-roboto);
-  font-size: clamp(1.75rem, 2.4vw, 2.25rem) !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
+  font-family: var(--font-montserrat);
+  font-size: clamp(1.375rem, 1.9vw, 1.75rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
   margin: 10px 0 6px;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
@@ -331,7 +339,7 @@
   line-height: 1.5;
   padding: 12px 0;
   border-top: 1px solid var(--warn-line);
-  color: #4d2600;
+  color: #00344c;
 }
 
 .naGridHead {
@@ -786,7 +794,7 @@
 
 .sec h3 {
   font-size: 12px;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: .04em;
   color: var(--text-2);
   margin: 0 0 4px;
@@ -801,7 +809,7 @@
   border: 1px solid var(--warn-line);
   border-radius: 8px;
   padding: 10px 12px;
-  color: #4d2600;
+  color: #00344c;
   font-size: 13px;
 }
 

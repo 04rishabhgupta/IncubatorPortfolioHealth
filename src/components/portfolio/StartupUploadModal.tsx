@@ -228,7 +228,7 @@ export function StartupUploadModal({
               <FileSpreadsheet className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h2 className="text-lg font-normal">Add Startup</h2>
+              <h2 className="text-lg font-bold">Add Startup</h2>
               <p className="text-xs text-white/80">
                 Upload an Excel sheet (.xlsx/.csv) to auto-fill parameters, or enter details manually.
               </p>

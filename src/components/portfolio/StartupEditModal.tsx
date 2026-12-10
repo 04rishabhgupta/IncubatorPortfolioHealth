@@ -173,7 +173,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
         {/* Header */}
         <div className="px-6 py-4 bg-md-primary text-white flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-lg font-normal">Edit Startup: {startup.name}</h2>
+            <h2 className="text-lg font-bold">Edit Startup: {startup.name}</h2>
             <p className="text-xs text-white/80">
               Update startup parameters, re-upload Excel metrics, or manage assignments.
             </p>
@@ -212,7 +212,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
 
           <div className="flex items-center gap-2 text-xs">
             <span className="text-zinc-500 font-medium">Current Investibility:</span>
-            <Badge className="bg-blue-600 text-white font-mono">
+            <Badge className="bg-blue-600 text-white tabular-nums">
               {investibility.total}/100 (Grade {investibility.grade})
             </Badge>
           </div>

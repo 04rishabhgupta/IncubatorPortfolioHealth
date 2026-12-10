@@ -317,7 +317,7 @@ export function FounderPortalClient({
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-normal text-zinc-950">
+                <h1 className="text-xl sm:text-2xl font-bold text-zinc-950">
                   {startup.name}
                 </h1>
                 <Badge
@@ -355,7 +355,7 @@ export function FounderPortalClient({
           <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-bold text-zinc-500">
                   Operating Runway
                 </span>
                 <Flame className={`w-4 h-4 ${runway < 3 ? 'text-red-500' : 'text-amber-500'}`} />
@@ -377,7 +377,7 @@ export function FounderPortalClient({
           <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-bold text-zinc-500">
                   Portfolio Health
                 </span>
                 <Activity className="w-4 h-4 text-blue-500" />
@@ -408,16 +408,16 @@ export function FounderPortalClient({
           <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-bold text-zinc-500">
                   Milestones
                 </span>
                 <Target className="w-4 h-4 text-emerald-500" />
               </div>
               <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-zinc-900">
+                <span className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-zinc-900">
                   {completedMilestonesCount}
                 </span>
-                <span className="text-sm text-zinc-400 font-mono">/ {milestones.length}</span>
+                <span className="text-sm text-zinc-400 tabular-nums">/ {milestones.length}</span>
               </div>
               <p className="text-[11px] text-zinc-400 mt-1">Completed targets</p>
             </CardContent>
@@ -426,13 +426,13 @@ export function FounderPortalClient({
           <Card className="border-zinc-200 bg-white shadow-2xs hover:shadow-xs transition-shadow">
             <CardContent className="p-4 sm:p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-bold text-zinc-500">
                   Active Mentors
                 </span>
                 <Users className="w-4 h-4 text-indigo-500" />
               </div>
               <div className="mt-2 flex items-baseline gap-1">
-                <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-zinc-900">
+                <span className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-zinc-900">
                   {initialMentorMatches.length}
                 </span>
                 <span className="text-xs text-zinc-500 font-medium">mentors matched</span>
@@ -445,7 +445,7 @@ export function FounderPortalClient({
         {/* Action Items */}
         {initialActionItems.length > 0 && (
           <Card className="border-amber-200 bg-amber-50/30 shadow-2xs">
-            <CardHeader className="border-b border-amber-200/60 pb-3">
+            <CardHeader className="border-amber-200/60 pb-3">
               <div className="flex items-center gap-2">
                 <Compass className="w-5 h-5 text-amber-700" />
                 <CardTitle className="text-zinc-950 text-base font-bold">
@@ -460,14 +460,14 @@ export function FounderPortalClient({
               {initialActionItems.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-white border border-amber-200/80 rounded-xl p-4 shadow-2xs hover:border-amber-300 transition-colors"
+                  className="bg-white border border-amber-200/80 rounded-[var(--card-radius)] p-4 hover:border-amber-300 transition-colors shadow-[var(--shadow-card)]"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                    <h3 className="font-medium text-sm text-zinc-950 flex items-center gap-2">
+                    <h3 className="font-semibold text-sm text-zinc-950 flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-amber-500" />
                       {item.title}
                     </h3>
-                    <Badge variant="outline" className="text-[11px] font-mono text-zinc-500 self-start sm:self-auto">
+                    <Badge variant="outline" className="text-[11px] tabular-nums text-zinc-500 self-start sm:self-auto">
                       Shared {item.sharedOn}
                     </Badge>
                   </div>
@@ -500,7 +500,7 @@ export function FounderPortalClient({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Data Requests */}
           <Card className="border-zinc-200 bg-white shadow-2xs">
-            <CardHeader className="border-b border-zinc-100 pb-4">
+            <CardHeader className="pb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <FileText className="w-5 h-5 text-blue-600" />
@@ -530,7 +530,7 @@ export function FounderPortalClient({
                 openRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="border border-zinc-200 rounded-xl p-4 sm:p-5 bg-white shadow-2xs space-y-4 hover:border-zinc-300 transition-colors"
+                    className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 sm:p-5 bg-white space-y-4 hover:border-zinc-300 transition-colors shadow-[var(--shadow-card)]"
                   >
                     <div className="flex justify-between items-start gap-3">
                       <div>
@@ -540,7 +540,7 @@ export function FounderPortalClient({
                           <span className="text-zinc-400 flex items-center gap-1">
                             <Clock className="w-3.5 h-3.5" /> Due date:
                           </span>
-                          <span className="font-bold text-red-600 font-mono">{req.dueDate}</span>
+                          <span className="font-bold text-red-600 tabular-nums">{req.dueDate}</span>
                         </div>
                       </div>
                       <Badge variant="outline" className="text-[11px] font-semibold bg-zinc-50 text-zinc-700">
@@ -559,7 +559,7 @@ export function FounderPortalClient({
                             <Input
                               type="number"
                               placeholder="e.g. 5000000"
-                              className="h-9 text-xs font-mono"
+                              className="h-9 text-xs tabular-nums"
                               value={finForms[req.id]?.cashBalance || ''}
                               onChange={(e) =>
                                 setFinForms((prev) => ({
@@ -579,7 +579,7 @@ export function FounderPortalClient({
                             <Input
                               type="number"
                               placeholder="e.g. 250000"
-                              className="h-9 text-xs font-mono"
+                              className="h-9 text-xs tabular-nums"
                               value={finForms[req.id]?.monthlyRevenue || ''}
                               onChange={(e) =>
                                 setFinForms((prev) => ({
@@ -615,7 +615,7 @@ export function FounderPortalClient({
                             <Input
                               type="number"
                               placeholder="e.g. 25"
-                              className="h-9 text-xs font-mono"
+                              className="h-9 text-xs tabular-nums"
                               value={tracForms[req.id]?.customerConversations || ''}
                               onChange={(e) =>
                                 setTracForms((prev) => ({
@@ -636,7 +636,7 @@ export function FounderPortalClient({
                             <Input
                               type="number"
                               placeholder="e.g. 3"
-                              className="h-9 text-xs font-mono"
+                              className="h-9 text-xs tabular-nums"
                               value={tracForms[req.id]?.pilots || ''}
                               onChange={(e) =>
                                 setTracForms((prev) => ({
@@ -657,7 +657,7 @@ export function FounderPortalClient({
                             <Input
                               type="number"
                               placeholder="e.g. 1"
-                              className="h-9 text-xs font-mono"
+                              className="h-9 text-xs tabular-nums"
                               value={tracForms[req.id]?.payingCustomers || ''}
                               onChange={(e) =>
                                 setTracForms((prev) => ({
@@ -708,13 +708,13 @@ export function FounderPortalClient({
 
           {/* Milestones Section */}
           <Card className="border-zinc-200 bg-white shadow-2xs">
-            <CardHeader className="border-b border-zinc-100 pb-4">
+            <CardHeader className="pb-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Target className="w-5 h-5 text-indigo-600" />
                   <CardTitle className="text-zinc-950 text-base font-bold">Milestones Progress</CardTitle>
                 </div>
-                <Badge variant="outline" className="text-xs font-mono text-zinc-600">
+                <Badge variant="outline" className="text-xs tabular-nums text-zinc-600">
                   {completedMilestonesCount} / {milestones.length} Completed
                 </Badge>
               </div>
@@ -732,12 +732,12 @@ export function FounderPortalClient({
                 milestones.map((m) => (
                   <div
                     key={m.id}
-                    className="border border-zinc-200 rounded-xl p-4 bg-white shadow-2xs space-y-3 hover:border-zinc-300 transition-colors"
+                    className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white space-y-3 hover:border-zinc-300 transition-colors shadow-[var(--shadow-card)]"
                   >
                     <div className="flex justify-between items-start gap-2">
                       <div>
                         <h4 className="font-bold text-sm text-zinc-950 leading-snug">{m.title}</h4>
-                        <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1 font-mono">
+                        <div className="flex items-center gap-3 text-xs text-zinc-500 mt-1 tabular-nums">
                           <span>Target: {m.targetDate}</span>
                           {m.revisedDate && <span className="text-amber-600 font-semibold">Revised: {m.revisedDate}</span>}
                         </div>
@@ -749,7 +749,7 @@ export function FounderPortalClient({
 
                     {/* Progress slider / % indicator */}
                     <div className="space-y-1">
-                      <div className="flex justify-between text-xs text-zinc-500 font-mono">
+                      <div className="flex justify-between text-xs text-zinc-500 tabular-nums">
                         <span>Progress</span>
                         <span className="font-bold text-zinc-800">{m.percentComplete}%</span>
                       </div>
@@ -799,7 +799,7 @@ export function FounderPortalClient({
                             type="number"
                             min={0}
                             max={100}
-                            className="h-8 text-xs font-mono border-zinc-200"
+                            className="h-8 text-xs tabular-nums border-zinc-200"
                             value={m.percentComplete}
                             onChange={(e) => handleMilestonePercentChange(m, Number(e.target.value))}
                           />

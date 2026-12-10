@@ -191,7 +191,7 @@ export function DemoCredentialsDialog({
           </div>
 
           <footer className="border-t border-zinc-200 px-5 py-3 text-center text-xs text-zinc-500">
-            Press <kbd className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 font-mono text-[10px]">Esc</kbd>, click outside, or{' '}
+            Press <kbd className="rounded border border-zinc-200 bg-zinc-50 px-1.5 py-0.5 tabular-nums text-[10px]">Esc</kbd>, click outside, or{' '}
             <DialogPrimitive.Close className="font-medium text-zinc-700 underline underline-offset-2 hover:text-zinc-900">
               dismiss
             </DialogPrimitive.Close>{' '}

@@ -307,7 +307,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
                 key={idx}
                 style={{
                   background: 'var(--ok-bg)',
-                  border: '1px solid #7ffc97',
+                  border: '1px solid #a8eff2',
                   borderRadius: '8px',
                   padding: '10px 12px',
                   fontSize: '12px',

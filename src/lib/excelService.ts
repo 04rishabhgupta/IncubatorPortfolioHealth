@@ -259,7 +259,7 @@ export function parseStartupExcel(data: ArrayBuffer | Uint8Array, existingStartu
         newCap.push({
           holder: String(row[1] || 'Shareholder'),
           pct: isNaN(pctVal) ? 10 : pctVal,
-          color: newCap.length === 0 ? '#2563EB' : newCap.length === 1 ? '#4F46E5' : '#D97706',
+          color: newCap.length === 0 ? '#2563EB' : newCap.length === 1 ? '#2b6485' : '#2b6485',
         });
       }
     });
@@ -291,7 +291,7 @@ export function parseStartupExcel(data: ArrayBuffer | Uint8Array, existingStartu
     const capSummaryRow = overviewRows.find((r) => r && r[0] && String(r[0]).toLowerCase().includes('cap table summary'));
     if (capSummaryRow && capSummaryRow[1]) {
       const parts = String(capSummaryRow[1]).split('|');
-      const colors = ['#2563EB', '#4F46E5', '#7C3AED', '#A1A1AA', '#D97706', '#06B6D4', '#EA580C'];
+      const colors = ['#2563EB', '#2b6485', '#3e5f90', '#A1A1AA', '#2b6485', '#478f92', '#2b6485'];
       const parsedCap: FittCapTableEntry[] = [];
       parts.forEach((p, idx) => {
         const match = p.trim().match(/([A-Za-z0-9\s]+?)\s*([\d\.]+)%/);
@@ -466,7 +466,7 @@ export function parseStartupExcel(data: ArrayBuffer | Uint8Array, existingStartu
       ],
       capTable: capTableList.length ? capTableList : [
         { holder: 'Founders', pct: 80, color: '#2563EB' },
-        { holder: 'ESOP Pool', pct: 20, color: '#4F46E5' },
+        { holder: 'ESOP Pool', pct: 20, color: '#2b6485' },
       ],
       capTableNote: 'Cap table as per latest filing',
       funding: [
@@ -478,8 +478,8 @@ export function parseStartupExcel(data: ArrayBuffer | Uint8Array, existingStartu
       currentPreMoneyCr: parseFloat(getVal('current pre money') || '8.5'),
       useOfFunds: [
         { label: 'R&D / Equipment', pct: 45, color: '#2563EB' },
-        { label: 'Pilot Production', pct: 35, color: '#16A34A' },
-        { label: 'Working Capital', pct: 20, color: '#D97706' },
+        { label: 'Pilot Production', pct: 35, color: '#19686b' },
+        { label: 'Working Capital', pct: 20, color: '#2b6485' },
       ],
     },
     monthlyCheckins: [
