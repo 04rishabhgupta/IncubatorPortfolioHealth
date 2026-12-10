@@ -12,7 +12,9 @@
 
 /* Tailwind palettes remapped to M3 tonal palettes (shade -> tone:
    50:98 100:95 200:90 300:80 400:70 500:55 600:40 700:30 800:20 900:10 950:6).
-   zinc/gray/slate = neutral-variant, blue = primary, red = error. */
+   Only zinc/gray/slate/neutral/stone (neutral-variant) and blue (brand primary) are remapped.
+   Every chromatic family (emerald, amber, violet, sky, rose, …) keeps Tailwind's real hues so
+   status and accent colours actually read as colour. See src/lib/tones.ts for their meanings. */
 @theme {
   --color-zinc-50: #f6faff;
   --color-zinc-100: #ebf1f8;
@@ -80,182 +82,6 @@
   --color-blue-800: #00264e;
   --color-blue-900: #001b3c;
   --color-blue-950: #00132d;
-  --color-sky-50: #f6faff;
-  --color-sky-100: #e5f2ff;
-  --color-sky-200: #c7e7ff;
-  --color-sky-300: #98cdf2;
-  --color-sky-400: #7cb1d6;
-  --color-sky-500: #548aac;
-  --color-sky-600: #2b6485;
-  --color-sky-700: #064c6b;
-  --color-sky-800: #00344c;
-  --color-sky-900: #001e2e;
-  --color-sky-950: #001522;
-  --color-indigo-50: #f6faff;
-  --color-indigo-100: #e5f2ff;
-  --color-indigo-200: #c7e7ff;
-  --color-indigo-300: #98cdf2;
-  --color-indigo-400: #7cb1d6;
-  --color-indigo-500: #548aac;
-  --color-indigo-600: #2b6485;
-  --color-indigo-700: #064c6b;
-  --color-indigo-800: #00344c;
-  --color-indigo-900: #001e2e;
-  --color-indigo-950: #001522;
-  --color-violet-50: #f9f9ff;
-  --color-violet-100: #ecf1ff;
-  --color-violet-200: #d5e3ff;
-  --color-violet-300: #a7c8ff;
-  --color-violet-400: #8cace2;
-  --color-violet-500: #6585b8;
-  --color-violet-600: #3e5f90;
-  --color-violet-700: #244777;
-  --color-violet-800: #04305f;
-  --color-violet-900: #001b3c;
-  --color-violet-950: #00132d;
-  --color-purple-50: #f9f9ff;
-  --color-purple-100: #ecf1ff;
-  --color-purple-200: #d5e3ff;
-  --color-purple-300: #a7c8ff;
-  --color-purple-400: #8cace2;
-  --color-purple-500: #6585b8;
-  --color-purple-600: #3e5f90;
-  --color-purple-700: #244777;
-  --color-purple-800: #04305f;
-  --color-purple-900: #001b3c;
-  --color-purple-950: #00132d;
-  --color-fuchsia-50: #f9f9ff;
-  --color-fuchsia-100: #ecf1ff;
-  --color-fuchsia-200: #d5e3ff;
-  --color-fuchsia-300: #a7c8ff;
-  --color-fuchsia-400: #8cace2;
-  --color-fuchsia-500: #6585b8;
-  --color-fuchsia-600: #3e5f90;
-  --color-fuchsia-700: #244777;
-  --color-fuchsia-800: #04305f;
-  --color-fuchsia-900: #001b3c;
-  --color-fuchsia-950: #00132d;
-  --color-red-50: #fff8f7;
-  --color-red-100: #ffedeb;
-  --color-red-200: #ffdad8;
-  --color-red-300: #ffb3b1;
-  --color-red-400: #ff8888;
-  --color-red-500: #f1414d;
-  --color-red-600: #bb152c;
-  --color-red-700: #92001c;
-  --color-red-800: #680011;
-  --color-red-900: #410007;
-  --color-red-950: #310004;
-  --color-rose-50: #fff8f7;
-  --color-rose-100: #ffedeb;
-  --color-rose-200: #ffdad8;
-  --color-rose-300: #ffb3b1;
-  --color-rose-400: #ff8888;
-  --color-rose-500: #f1414d;
-  --color-rose-600: #bb152c;
-  --color-rose-700: #92001c;
-  --color-rose-800: #680011;
-  --color-rose-900: #410007;
-  --color-rose-950: #310004;
-  --color-emerald-50: #e5feff;
-  --color-emerald-100: #bbfcff;
-  --color-emerald-200: #a8eff2;
-  --color-emerald-300: #8cd2d5;
-  --color-emerald-400: #70b7ba;
-  --color-emerald-500: #478f92;
-  --color-emerald-600: #19686b;
-  --color-emerald-700: #004f52;
-  --color-emerald-800: #003739;
-  --color-emerald-900: #002021;
-  --color-emerald-950: #001718;
-  --color-green-50: #e5feff;
-  --color-green-100: #bbfcff;
-  --color-green-200: #a8eff2;
-  --color-green-300: #8cd2d5;
-  --color-green-400: #70b7ba;
-  --color-green-500: #478f92;
-  --color-green-600: #19686b;
-  --color-green-700: #004f52;
-  --color-green-800: #003739;
-  --color-green-900: #002021;
-  --color-green-950: #001718;
-  --color-teal-50: #e5feff;
-  --color-teal-100: #bbfcff;
-  --color-teal-200: #a8eff2;
-  --color-teal-300: #8cd2d5;
-  --color-teal-400: #70b7ba;
-  --color-teal-500: #478f92;
-  --color-teal-600: #19686b;
-  --color-teal-700: #004f52;
-  --color-teal-800: #003739;
-  --color-teal-900: #002021;
-  --color-teal-950: #001718;
-  --color-cyan-50: #e5feff;
-  --color-cyan-100: #bbfcff;
-  --color-cyan-200: #a8eff2;
-  --color-cyan-300: #8cd2d5;
-  --color-cyan-400: #70b7ba;
-  --color-cyan-500: #478f92;
-  --color-cyan-600: #19686b;
-  --color-cyan-700: #004f52;
-  --color-cyan-800: #003739;
-  --color-cyan-900: #002021;
-  --color-cyan-950: #001718;
-  --color-lime-50: #e5feff;
-  --color-lime-100: #bbfcff;
-  --color-lime-200: #a8eff2;
-  --color-lime-300: #8cd2d5;
-  --color-lime-400: #70b7ba;
-  --color-lime-500: #478f92;
-  --color-lime-600: #19686b;
-  --color-lime-700: #004f52;
-  --color-lime-800: #003739;
-  --color-lime-900: #002021;
-  --color-lime-950: #001718;
-  --color-amber-50: #f6faff;
-  --color-amber-100: #e5f2ff;
-  --color-amber-200: #c7e7ff;
-  --color-amber-300: #98cdf2;
-  --color-amber-400: #7cb1d6;
-  --color-amber-500: #548aac;
-  --color-amber-600: #2b6485;
-  --color-amber-700: #064c6b;
-  --color-amber-800: #00344c;
-  --color-amber-900: #001e2e;
-  --color-amber-950: #001522;
-  --color-yellow-50: #f6faff;
-  --color-yellow-100: #e5f2ff;
-  --color-yellow-200: #c7e7ff;
-  --color-yellow-300: #98cdf2;
-  --color-yellow-400: #7cb1d6;
-  --color-yellow-500: #548aac;
-  --color-yellow-600: #2b6485;
-  --color-yellow-700: #064c6b;
-  --color-yellow-800: #00344c;
-  --color-yellow-900: #001e2e;
-  --color-yellow-950: #001522;
-  --color-orange-50: #fff8f7;
-  --color-orange-100: #fff0ef;
-  --color-orange-200: #ffe1e0;
-  --color-orange-300: #ffcbc9;
-  --color-orange-400: #ffaba9;
-  --color-orange-500: #ff7f7f;
-  --color-orange-600: #fb4953;
-  --color-orange-700: #d72e3d;
-  --color-orange-800: #b40c28;
-  --color-orange-900: #7d0017;
-  --color-orange-950: #54000c;
-  --color-pink-50: #fff8f7;
-  --color-pink-100: #ffedeb;
-  --color-pink-200: #ffdad8;
-  --color-pink-300: #ffb3b1;
-  --color-pink-400: #ff8888;
-  --color-pink-500: #f1414d;
-  --color-pink-600: #bb152c;
-  --color-pink-700: #92001c;
-  --color-pink-800: #680011;
-  --color-pink-900: #410007;
-  --color-pink-950: #310004;
 
   /* M3 shape scale */
   --radius-xs: 4px;     /* extra-small */
@@ -421,13 +247,15 @@
   --input-foreground: var(--md-on-surface);
   --ring: var(--md-primary);
   --radius: 12px;
-  --chart-1: var(--md-primary);
-  --chart-2: #457b9d;
-  --chart-3: #4f9a9d;
-  --chart-4: #a8dadc;
-  --chart-5: #e63946;
-  --chart-positive: #19686b;
-  --chart-negative: var(--md-error);
+  --chart-1: #2563EB;   /* ocean */
+  --chart-2: #8B5CF6;   /* violet */
+  --chart-3: #10B981;   /* emerald */
+  --chart-4: #F59E0B;   /* amber */
+  --chart-5: #F43F5E;   /* rose */
+  --chart-positive: #059669;
+  --chart-negative: #E11D48;
+  --chart-grid: #EEF1F5;
+  --chart-tick: #667085;
   --font-roboto: "Roboto Flex", "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-roboto-mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --font-montserrat: "Montserrat", "Roboto Flex", system-ui, sans-serif;
@@ -449,6 +277,24 @@
   --card-border: #ECEEF1;
   --shadow-card: 0 1px 2px 0 rgb(16 24 40 / 0.03);
   --shadow-card-hover: 0 8px 20px -10px rgb(16 24 40 / 0.14);
+  --shadow-tone: 0 10px 24px -12px rgb(16 24 40 / 0.35);
+
+  /* Tone system: dark stop (top-left, under text) -> bright stop.
+     Meanings: ocean = portfolio/info, emerald = healthy/funding, violet = AI/assessments/mentors,
+     amber = watch/pending, rose = risk/critical. */
+  --grad-brand: linear-gradient(135deg, #1D3557 0%, #24497A 55%, #2F6390 100%);
+  --grad-ocean: linear-gradient(135deg, #1E40AF 0%, #2563EB 50%, #0EA5E9 100%);
+  --grad-emerald: linear-gradient(135deg, #047857 0%, #059669 50%, #10B981 100%);
+  --grad-violet: linear-gradient(135deg, #5B21B6 0%, #7C3AED 50%, #8B5CF6 100%);
+  --grad-amber: linear-gradient(135deg, #B45309 0%, #D97706 50%, #F59E0B 100%);
+  --grad-rose: linear-gradient(135deg, #BE123C 0%, #E11D48 50%, #FB7185 100%);
+  --grad-hero: linear-gradient(120deg, #1D3557 0%, #1E40AF 45%, #6D28D9 100%);
+  --tint-ocean-bg: #EFF6FF;   --tint-ocean-fg: #1D4ED8;   --tint-ocean-ring: #BFDBFE;
+  --tint-emerald-bg: #ECFDF5; --tint-emerald-fg: #047857; --tint-emerald-ring: #A7F3D0;
+  --tint-violet-bg: #F5F3FF;  --tint-violet-fg: #6D28D9;  --tint-violet-ring: #DDD6FE;
+  --tint-amber-bg: #FFFBEB;   --tint-amber-fg: #B45309;   --tint-amber-ring: #FDE68A;
+  --tint-rose-bg: #FFF1F2;    --tint-rose-fg: #BE123C;    --tint-rose-ring: #FECDD3;
+  --tint-neutral-bg: #F2F4F7; --tint-neutral-fg: #344054; --tint-neutral-ring: #E4E7EC;
 
   /* M3 type scale */
   --type-display: 1.875rem;     /* page title 30/36 bold */
@@ -542,23 +388,6 @@
   :focus-visible { outline-color: var(--md-secondary); }
 }
 
-/* ── M3 type-scale utilities ───────────────────────────────── */
-.md-display-large  { font-family: var(--font-montserrat); font-size: 3.5625rem; line-height: 4rem;   font-weight: 400; letter-spacing: -0.016em; }
-.md-display-medium { font-family: var(--font-montserrat); font-size: 2.8125rem; line-height: 3.25rem; font-weight: 400; }
-.md-display-small  { font-family: var(--font-montserrat); font-size: 2.25rem;   line-height: 2.75rem; font-weight: 400; }
-.md-headline-large { font-family: var(--font-montserrat); font-size: 2rem;      line-height: 2.5rem;  font-weight: 400; }
-.md-headline-medium{ font-family: var(--font-montserrat); font-size: 1.75rem;   line-height: 2.25rem; font-weight: 400; }
-.md-headline-small { font-family: var(--font-montserrat); font-size: 1.5rem;    line-height: 2rem;    font-weight: 400; }
-.md-title-large    { font-family: var(--font-montserrat); font-size: 1.375rem;  line-height: 1.75rem; font-weight: 400; }
-.md-title-medium   { font-size: 1rem;      line-height: 1.5rem;  font-weight: 500; letter-spacing: 0.009em; }
-.md-title-small    { font-size: 0.875rem;  line-height: 1.25rem; font-weight: 500; letter-spacing: 0.007em; }
-.md-label-large    { font-size: 0.875rem;  line-height: 1.25rem; font-weight: 500; letter-spacing: 0.007em; }
-.md-label-medium   { font-size: 0.75rem;   line-height: 1rem;    font-weight: 500; letter-spacing: 0.042em; }
-.md-label-small    { font-size: 0.6875rem; line-height: 1rem;    font-weight: 500; letter-spacing: 0.045em; }
-.md-body-large     { font-size: 1rem;      line-height: 1.5rem;  font-weight: 400; letter-spacing: 0.031em; }
-.md-body-medium    { font-size: 0.875rem;  line-height: 1.25rem; font-weight: 400; letter-spacing: 0.018em; }
-.md-body-small     { font-size: 0.75rem;   line-height: 1rem;    font-weight: 400; letter-spacing: 0.033em; }
-
 @layer components {
 /* M3 state layer: hover 8%, focus/pressed 10% of the content colour */
 .md-state { position: relative; isolation: isolate; }
@@ -571,23 +400,8 @@
 }
 
 /* Folio OS utility classes, restyled to the M3 type scale */
-.text-description {
-  font-family: var(--font-roboto);
-}
 
-.text-numerical {
-  font-family: var(--font-roboto);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
 
-.text-caption {
-  font-family: var(--font-roboto);
-  color: var(--md-on-surface-variant);
-  font-size: 0.8125rem;
-  line-height: 1.25rem;
-  letter-spacing: 0.018em;
-}
 
 .text-metric {
   font-family: var(--font-montserrat);
@@ -600,15 +414,6 @@
   color: var(--md-on-surface);
 }
 
-.text-metric-sm {
-  font-family: var(--font-montserrat);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-  font-size: var(--type-metric-sm) !important;
-  font-weight: 700 !important;
-  line-height: 1.27 !important;
-  letter-spacing: -0.02em !important;
-}
 
 .heading-display {
   font-family: var(--font-montserrat);
@@ -619,14 +424,6 @@
   color: var(--md-on-surface);
 }
 
-.heading-section {
-  font-family: var(--font-montserrat);
-  font-size: var(--type-heading) !important;
-  font-weight: 700 !important;
-  line-height: 1.27 !important;
-  letter-spacing: -0.02em !important;
-  color: var(--md-on-surface);
-}
 
 .card-title {
   font-family: var(--font-montserrat);
@@ -637,18 +434,6 @@
   color: var(--md-on-surface);
 }
 
-/* M3 outlined card */
-.folio-card {
-  background-color: var(--md-surface-container-lowest);
-  border-radius: var(--card-radius);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-card);
-  transition: box-shadow 200ms cubic-bezier(0.2, 0, 0, 1), background-color 200ms;
-}
-
-.folio-card:hover {
-  box-shadow: var(--shadow-card-hover);
-}
 /* ── Login showcase animations ─────────────────────────────── */
 @keyframes ls-spin { to { transform: rotate(360deg); } }
 @keyframes ls-feed-in { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -667,7 +452,7 @@ table { border-collapse: separate; border-spacing: 0; }
 .recharts-cartesian-axis-line,
 .recharts-cartesian-axis-tick-line { display: none; }
 .recharts-cartesian-grid-vertical { display: none; }
-.recharts-cartesian-grid-horizontal line { stroke: #EEF1F5; stroke-dasharray: 0; }
+.recharts-cartesian-grid-horizontal line { stroke: var(--chart-grid); stroke-dasharray: 0; }
 .recharts-text, .recharts-cartesian-axis-tick-value { fill: var(--md-on-surface-variant); font-size: 11px; }
 .recharts-legend-item-text { color: var(--md-on-surface-variant) !important; font-size: 12px; }
 .recharts-default-tooltip {
@@ -679,21 +464,29 @@ table { border-collapse: separate; border-spacing: 0; }
 /* ── Teknova-style canvas, card titles, pills ─────────────────── */
 .folio-canvas {
   background:
-    radial-gradient(900px 520px at 0% 0%, color-mix(in oklab, #F1FAEE 90%, transparent) 0%, transparent 70%),
-    radial-gradient(900px 520px at 100% 0%, color-mix(in oklab, #A8DADC 30%, transparent) 0%, transparent 70%),
-    #FAFBFC;
+    radial-gradient(1000px 560px at 0% 0%, rgb(219 234 254 / 0.55) 0%, transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, rgb(237 233 254 / 0.6) 0%, transparent 70%),
+    radial-gradient(900px 600px at 50% 100%, rgb(209 250 229 / 0.35) 0%, transparent 70%),
+    #F8FAFC;
 }
-/* Card titles: leading icon sits in an outlined circle */
-[data-slot="card-title"] > svg:first-child,
-.title-icon {
-  box-sizing: content-box;
-  width: 18px; height: 18px;
-  padding: 9px;
-  border: 1px solid #E4E7EC;
-  border-radius: 9999px;
-  color: #344054;
-  background: #fff;
-  flex-shrink: 0;
+@layer components {
+  /* Card titles: a leading icon becomes a tinted chip; Card tone="…" turns it into a gradient chip */
+  [data-slot="card-title"] { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }
+  [data-slot="card-title"]:has(> svg:first-child) { display: flex; align-items: center; gap: 12px; }
+  [data-slot="card-title"] > svg:first-child {
+    box-sizing: content-box;
+    width: 18px; height: 18px;
+    padding: 9px;
+    border-radius: 12px;
+    color: var(--tint-ocean-fg);
+    background: var(--tint-ocean-bg);
+    flex-shrink: 0;
+  }
+  [data-tone] [data-slot="card-title"] > svg:first-child { color: #fff; box-shadow: var(--shadow-tone); }
+  [data-tone="ocean"] [data-slot="card-title"] > svg:first-child { background: var(--grad-ocean); }
+  [data-tone="emerald"] [data-slot="card-title"] > svg:first-child { background: var(--grad-emerald); }
+  [data-tone="violet"] [data-slot="card-title"] > svg:first-child { background: var(--grad-violet); }
+  [data-tone="amber"] [data-slot="card-title"] > svg:first-child { background: var(--grad-amber); }
+  [data-tone="rose"] [data-slot="card-title"] > svg:first-child { background: var(--grad-rose); }
+  [data-tone="brand"] [data-slot="card-title"] > svg:first-child { background: var(--grad-brand); }
 }
-[data-slot="card-title"]:has(> svg:first-child) { display: flex; align-items: center; gap: 12px; }
-[data-slot="card-title"] { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.02em; }

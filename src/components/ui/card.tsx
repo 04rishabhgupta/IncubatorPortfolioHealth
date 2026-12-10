@@ -1,17 +1,37 @@
 import * as React from "react"
 import { cn } from "cn"
 
+type CardTone = "ocean" | "emerald" | "violet" | "amber" | "rose" | "brand"
+
+// Literal class strings so Tailwind can see them.
+const ACCENT: Record<CardTone, string> = {
+  ocean: "before:bg-[image:var(--grad-ocean)]",
+  emerald: "before:bg-[image:var(--grad-emerald)]",
+  violet: "before:bg-[image:var(--grad-violet)]",
+  amber: "before:bg-[image:var(--grad-amber)]",
+  rose: "before:bg-[image:var(--grad-rose)]",
+  brand: "before:bg-[image:var(--grad-brand)]",
+}
+
+/**
+ * `tone` turns a leading icon in CardTitle into a gradient chip (styled in globals.css via
+ * [data-tone]). `accent` adds a thin gradient edge along the top in the same tone.
+ */
 function Card({
   className,
   size = "default",
+  tone,
+  accent = false,
   ...props
-}: React.ComponentProps<"div"> & { size?: "default" | "sm" }) {
+}: React.ComponentProps<"div"> & { size?: "default" | "sm"; tone?: CardTone; accent?: boolean }) {
   return (
     <div
       data-slot="card"
       data-size={size}
+      data-tone={tone}
       className={cn(
-        "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-[var(--card-radius)] bg-white py-(--card-spacing) text-sm text-md-on-surface border border-[var(--card-border)] shadow-[var(--shadow-card)] transition-shadow duration-200 [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[var(--card-radius)] *:[img:last-child]:rounded-b-[var(--card-radius)]",
+        accent && tone && cn("before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-['']", ACCENT[tone]),
+        "group/card relative flex flex-col gap-(--card-spacing) overflow-hidden rounded-[var(--card-radius)] bg-white py-(--card-spacing) text-sm text-md-on-surface border border-[var(--card-border)] shadow-[var(--shadow-card)] transition-shadow duration-200 [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[var(--card-radius)] *:[img:last-child]:rounded-b-[var(--card-radius)]",
         className
       )}
       {...props}

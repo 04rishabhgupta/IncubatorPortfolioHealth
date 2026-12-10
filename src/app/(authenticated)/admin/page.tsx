@@ -3,7 +3,9 @@
 import { useStore } from '@/store';
 import { TODAY } from '@/lib/clock';
 import { getLatestApprovedAssessment, getRunwayMonths, getNeedsAttentionRules } from '@/lib/derived';
-import { formatINRExact } from '@/lib/utils';
+import { cn, formatINRExact } from '@/lib/utils';
+import { TONES, TonePill, ToneIcon, scoreTone, type AccentTone } from '@/lib/tones';
+import { PageHeader, heroButton } from '@/components/ui/page-header';
 import { Button } from '@/components/ui/button';
 
 import {
@@ -31,6 +33,11 @@ import {
   FileText,
   ShieldAlert,
   Presentation,
+  TrendingUp,
+  Landmark,
+  CalendarDays,
+  BadgeCheck,
+  CheckCircle2,
 } from 'lucide-react';
 
 export default function AdminOverview() {
@@ -202,66 +209,114 @@ export default function AdminOverview() {
   const riskSeries = usableSeries(atRiskSeries(startups, assessments, kpiMonths));
   const runwaySeries = usableSeries(runwayUnder3Series(startups, metrics, kpiMonths));
 
-  return (
-    <div className="space-y-6 lg:space-y-8 animate-in fade-in-50 duration-200">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="heading-display text-md-on-surface">
-            Welcome back, {(currentUser?.label || 'Admin').split(' ')[0]} <span aria-hidden="true">👋</span>
-          </h1>
-          <p className="text-sm text-md-on-surface-variant mt-1">
-            Admin Executive Overview · portfolio governance, manager performance and capital allocation across deeptech ventures.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/sectors">
-            <Button variant="outline" className="h-11 gap-2 rounded-full border-[#ECEEF1] bg-white px-5 text-[#344054]">
-              <Radar className="h-4 w-4" />
-              Sector intel
-            </Button>
-          </Link>
-          <Link href="/portfolio">
-            <Button className="h-11 gap-2.5 rounded-full bg-[#1D3557] pl-1.5 pr-5 text-white">
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15">
-                <Building2 className="h-4 w-4" />
-              </span>
-              View portfolio
-            </Button>
-          </Link>
-        </div>
-      </div>
+  const firstName = (currentUser?.label || 'Admin').split(' ')[0];
+  const sanctionedPct = totalSanctioned > 0 ? Math.round((totalDisbursed / totalSanctioned) * 100) : null;
+  const headTones: AccentTone[] = ['ocean', 'violet', 'emerald', 'amber', 'rose'];
+  const pipeline = [
+    {
+      label: 'Active pitch tracks',
+      value: pitchConnections.filter((p) => p.status !== 'PASSED').length,
+      icon: TrendingUp,
+      tone: 'ocean' as AccentTone,
+      hint: 'No startups pitching yet',
+      action: { label: 'Connect a startup', href: '/demo-day' },
+    },
+    {
+      label: 'Investors in directory',
+      value: investors.length,
+      icon: Landmark,
+      tone: 'violet' as AccentTone,
+      hint: 'Directory is empty',
+      action: { label: 'Add an investor', href: '/demo-day' },
+    },
+    {
+      label: 'Upcoming demo days',
+      value: demoDays.filter((d) => d.status === 'UPCOMING' || d.status === 'LIVE').length,
+      icon: CalendarDays,
+      tone: 'amber' as AccentTone,
+      hint: 'Nothing scheduled',
+      action: { label: 'Schedule one', href: '/demo-day' },
+    },
+    {
+      label: 'Term sheet / committed',
+      value: pitchConnections.filter((p) => p.status === 'TERM_SHEET' || p.status === 'COMMITTED').length,
+      icon: BadgeCheck,
+      tone: 'emerald' as AccentTone,
+      hint: 'No commitments yet',
+    },
+  ];
 
-      {/* KPI Stat Cards (Matching User Reference & shadcn dashboard-01) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  return (
+    <div className="space-y-6 lg:space-y-7 animate-in fade-in-50 duration-200">
+      <PageHeader
+        hero
+        eyebrow={
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden />
+            Admin executive overview ·{' '}
+            {new Date(TODAY).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </span>
+        }
+        title={
+          <>
+            Welcome back, {firstName} <span aria-hidden="true">👋</span>
+          </>
+        }
+        subtitle="Portfolio governance, portfolio head performance and capital allocation across deeptech ventures."
+        actions={
+          <>
+            <Link href="/sectors" className={heroButton.secondary}>
+              <Radar className="h-4 w-4" aria-hidden />
+              Sector intel
+            </Link>
+            <Link href="/portfolio" className={heroButton.primary}>
+              <Building2 className="h-4 w-4" aria-hidden />
+              View portfolio
+            </Link>
+          </>
+        }
+      />
+
+      {/* KPIs */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Total Startups"
+          tone="ocean"
+          title="Total startups"
           value={startups.length}
           icon={Building2}
-          trend={startups.length > 0 ? `~ ${startups.length} active` : '~ No active ventures'}
-          subtitle="active ventures"
+          trend={startups.length > 0 ? `${startups.length} active` : undefined}
+          subtitle="ventures in portfolio"
+          emptyHint="No ventures yet"
+          emptyAction={{ label: 'Add a startup', href: '/portfolio' }}
         />
         <StatCard
-          title="Active Applications"
+          tone="violet"
+          title="Active applications"
           value={pendingSubmissions}
           icon={FileText}
-          trend={pendingSubmissions > 0 ? '~ Pending review' : '~ All reviewed'}
-          subtitle="pending review"
+          trend="Pending review"
+          subtitle="founder submissions"
+          emptyHint="Nothing waiting for review"
         />
         <StatCard
-          title="Funding Disbursed"
+          tone="emerald"
+          title="Funding disbursed"
           value={formatINRExact(totalDisbursed)}
           icon={IndianRupee}
-          trend={totalSanctioned > 0 ? `~ ${Math.round((totalDisbursed / totalSanctioned) * 100)}% deployed` : '~ Capital deployed'}
-          progress={totalSanctioned > 0 ? (totalDisbursed / totalSanctioned) * 100 : undefined}
-          subtitle={totalSanctioned > 0 ? `of ${formatINRExact(totalSanctioned)} sanctioned` : 'of sanctioned'}
+          trend={sanctionedPct !== null ? `${sanctionedPct}% deployed` : undefined}
+          progress={sanctionedPct ?? undefined}
+          subtitle={totalSanctioned > 0 ? `of ${formatINRExact(totalSanctioned)}` : 'of sanctioned'}
+          emptyHint="No grants disbursed yet"
         />
         <StatCard
-          title="Mentors Active"
+          tone="amber"
+          title="Mentors active"
           value={activeMatches}
           icon={Users}
-          trend="~ Active engagements"
-          subtitle="engagements"
+          trend="Live engagements"
+          subtitle="mentor matches"
+          emptyHint="No active mentorships"
+          emptyAction={{ label: 'Open Mentor Connect', href: '/mentor-connect' }}
         />
       </div>
 
@@ -275,20 +330,20 @@ export default function AdminOverview() {
         riskSeries={riskSeries}
       />
 
-      {/* Portfolio head comparison — reference "Recent Transaction" style */}
+      {/* Portfolio head comparison */}
       <Panel>
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5">
-          <PanelHeading icon={Users} subtitle="Click a portfolio head to open their drilldown.">Portfolio head comparison</PanelHeading>
+          <PanelHeading icon={Users} tone="ocean" subtitle="Click a portfolio head to open their drilldown.">
+            Portfolio head comparison
+          </PanelHeading>
           <Link href="/portfolio">
-            <Button className="h-10 gap-2.5 rounded-full bg-[#1D3557] pl-1.5 pr-4 text-white">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
-                <Building2 className="h-3.5 w-3.5" />
-              </span>
+            <Button className="h-10 gap-2 px-4">
+              <Building2 className="h-4 w-4" />
               Open portfolio
             </Button>
           </Link>
         </div>
-        <div className="mt-4 px-2 pb-3">
+        <div className="mt-4 px-3 pb-3">
           <Table>
             <TableHeader>
               <TableRow>
@@ -306,13 +361,21 @@ export default function AdminOverview() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {managerRows.map((row) => {
+              {managerRows.map((row, idx) => {
                 const bTotal = row.mBands.HEALTHY + row.mBands.WATCH + row.mBands.AT_RISK + row.mBands.CRITICAL;
+                // Health only means something once at least one startup has an approved scorecard.
+                const hasData = bTotal > 0;
+                const healthTone = TONES[hasData ? scoreTone(row.avgHealth) : 'neutral'];
                 return (
                   <TableRow key={row.mgr.id} className="cursor-pointer" onClick={() => router.push(`/admin/managers/${row.mgr.id}`)}>
                     <TableCell>
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EAF0F7] text-xs font-semibold text-[#1D3557]">
+                        <span
+                          className={cn(
+                            'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white',
+                            TONES[headTones[idx % headTones.length]].grad,
+                          )}
+                        >
                           {row.mgr.label.replace('Portfolio Head ', 'PH')}
                         </span>
                         <div className="leading-tight">
@@ -321,54 +384,54 @@ export default function AdminOverview() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell className="tabular-nums">{row.startupsCount}</TableCell>
+                    <TableCell className="tabular-nums font-medium">{row.startupsCount}</TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-2">
-                        <span className="w-12 tabular-nums font-medium">{row.avgHealth}/100</span>
-                        <span className="h-1.5 w-14 overflow-hidden rounded-full bg-[#EEF1F5]">
-                          <span className="block h-full rounded-full bg-[#1D3557]" style={{ width: `${row.avgHealth}%` }} />
-                        </span>
-                      </div>
+                      {hasData ? (
+                        <div className="flex items-center gap-2">
+                          <span className="w-12 tabular-nums font-semibold">{row.avgHealth}/100</span>
+                          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-[#EEF1F5]">
+                            <span className={cn('block h-full rounded-full', healthTone.solid)} style={{ width: `${row.avgHealth}%` }} />
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-[#98A2B3]">—</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       {row.change3m === null ? (
                         <span className="text-[#98A2B3]" title="Not enough assessment history">—</span>
                       ) : (
-                        <span
-                          className={`rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums ${
-                            row.change3m > 0 ? 'bg-[#E3F3F4] text-[#2F6F72]' : row.change3m < 0 ? 'bg-[#FDECEE] text-[#C1121F]' : 'bg-[#F2F4F7] text-[#475467]'
-                          }`}
-                        >
+                        <TonePill tone={row.change3m > 0 ? 'emerald' : row.change3m < 0 ? 'rose' : 'neutral'} className="tabular-nums">
                           {row.change3m > 0 ? '+' : row.change3m < 0 ? '−' : ''}
                           {Math.abs(row.change3m)} pts
-                        </span>
+                        </TonePill>
                       )}
                     </TableCell>
                     <TableCell>
-                      <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-[#EEF1F5]">
-                        {row.mBands.HEALTHY > 0 && <div style={{ width: `${(row.mBands.HEALTHY / bTotal) * 100}%` }} className="rounded-full bg-[#3E8E91]" />}
-                        {row.mBands.WATCH > 0 && <div style={{ width: `${(row.mBands.WATCH / bTotal) * 100}%` }} className="rounded-full bg-[#457B9D]" />}
-                        {row.mBands.AT_RISK > 0 && <div style={{ width: `${(row.mBands.AT_RISK / bTotal) * 100}%` }} className="rounded-full bg-[#F08A93]" />}
-                        {row.mBands.CRITICAL > 0 && <div style={{ width: `${(row.mBands.CRITICAL / bTotal) * 100}%` }} className="rounded-full bg-[#E63946]" />}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      {row.mAtRisk > 0 ? (
-                        <span className="rounded-full bg-[#FDECEE] px-2 py-0.5 text-xs font-semibold text-[#C1121F]">{row.mAtRisk}</span>
+                      {bTotal > 0 ? (
+                        <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-[#EEF1F5]">
+                          {row.mBands.HEALTHY > 0 && <div style={{ width: `${(row.mBands.HEALTHY / bTotal) * 100}%` }} className="rounded-full bg-[#10B981]" />}
+                          {row.mBands.WATCH > 0 && <div style={{ width: `${(row.mBands.WATCH / bTotal) * 100}%` }} className="rounded-full bg-[#F59E0B]" />}
+                          {row.mBands.AT_RISK > 0 && <div style={{ width: `${(row.mBands.AT_RISK / bTotal) * 100}%` }} className="rounded-full bg-[#FB7185]" />}
+                          {row.mBands.CRITICAL > 0 && <div style={{ width: `${(row.mBands.CRITICAL / bTotal) * 100}%` }} className="rounded-full bg-[#E11D48]" />}
+                        </div>
                       ) : (
-                        <span className="text-[#98A2B3]">0</span>
+                        <span className="text-xs text-[#98A2B3]">No assessments</span>
                       )}
                     </TableCell>
-                    <TableCell className="tabular-nums">{row.mMedianRunway >= 99 ? '—' : `${row.mMedianRunway.toFixed(1)} mo`}</TableCell>
                     <TableCell className="text-center">
-                      {row.mRunwayU3 > 0 ? (
-                        <span className="rounded-full bg-[#FDECEE] px-2 py-0.5 text-xs font-semibold text-[#C1121F]">{row.mRunwayU3}</span>
-                      ) : (
-                        <span className="text-[#98A2B3]">0</span>
-                      )}
+                      {row.mAtRisk > 0 ? <TonePill tone="rose">{row.mAtRisk}</TonePill> : <span className="text-[#98A2B3]">0</span>}
                     </TableCell>
-                    <TableCell className="text-center tabular-nums">{row.mOverdueMilestones}</TableCell>
                     <TableCell className="tabular-nums">
+                      {row.startupsCount === 0 || row.mMedianRunway >= 99 ? <span className="text-[#98A2B3]">—</span> : `${row.mMedianRunway.toFixed(1)} mo`}
+                    </TableCell>
+                    <TableCell className="text-center">
+                      {row.mRunwayU3 > 0 ? <TonePill tone="amber">{row.mRunwayU3}</TonePill> : <span className="text-[#98A2B3]">0</span>}
+                    </TableCell>
+                    <TableCell className="text-center tabular-nums">
+                      {row.mOverdueMilestones > 0 ? <TonePill tone="amber">{row.mOverdueMilestones}</TonePill> : <span className="text-[#98A2B3]">0</span>}
+                    </TableCell>
+                    <TableCell className="tabular-nums text-[#475467]">
                       {row.currentAssApproved} / {row.startupsCount}
                     </TableCell>
                     <TableCell className="text-right">
@@ -377,7 +440,7 @@ export default function AdminOverview() {
                           e.stopPropagation();
                           router.push(`/admin/managers/${row.mgr.id}`);
                         }}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] text-[#344054] hover:bg-[#F6F7F9]"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#344054] transition-colors hover:border-transparent hover:bg-[image:var(--grad-ocean)] hover:text-white"
                         aria-label={`Open ${row.mgr.label}`}
                       >
                         <ArrowUpRight className="h-4 w-4" />
@@ -394,77 +457,93 @@ export default function AdminOverview() {
       {/* Demo Day pipeline */}
       <Panel className="p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <PanelHeading icon={Presentation} subtitle="Investor connections, directory and cohort showcases">Demo Day &amp; VC pitch pipeline</PanelHeading>
-          <Button onClick={() => router.push('/demo-day')} className="h-10 gap-2.5 rounded-full bg-[#1D3557] pl-4 pr-1.5 text-white">
+          <PanelHeading icon={Presentation} tone="amber" subtitle="Investor connections, directory and cohort showcases">
+            Demo Day &amp; VC pitch pipeline
+          </PanelHeading>
+          <Button variant="outline" onClick={() => router.push('/demo-day')} className="h-10 gap-2 px-4">
             Open Demo Day
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15">
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
+            <ArrowUpRight className="h-4 w-4" />
           </Button>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            { label: 'Active pitch tracks', value: pitchConnections.filter((p) => p.status !== 'PASSED').length },
-            { label: 'Investors in directory', value: investors.length },
-            { label: 'Upcoming demo days', value: demoDays.filter((d) => d.status === 'UPCOMING' || d.status === 'LIVE').length },
-            { label: 'Term sheet / committed', value: pitchConnections.filter((p) => p.status === 'TERM_SHEET' || p.status === 'COMMITTED').length },
-          ].map((t) => (
-            <div key={t.label} className="rounded-2xl bg-[#F6F7F9] p-4">
-              <p className="text-xs text-[#667085]">{t.label}</p>
-              <p className="mt-3 font-heading text-[1.75rem] font-semibold leading-none tracking-[-0.03em] text-[#101828]">{t.value}</p>
-            </div>
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {pipeline.map((t) => (
+            <StatCard
+              key={t.label}
+              tone={t.tone}
+              title={t.label}
+              value={t.value}
+              icon={t.icon}
+              emptyHint={t.hint}
+              emptyAction={t.action}
+              className="shadow-none"
+            />
           ))}
         </div>
       </Panel>
 
       {/* Attention */}
       <Panel className="p-5">
-        <PanelHeading icon={ShieldAlert} subtitle="Startups with open runway, reporting or milestone issues">Ventures requiring attention</PanelHeading>
+        <PanelHeading icon={ShieldAlert} tone="rose" subtitle="Startups with open runway, reporting or milestone issues">
+          Ventures requiring attention
+        </PanelHeading>
         <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {crossPortfolioAttention.map((group) => (
-            <div key={group.mgr.id} className="rounded-[18px] border border-[#E4E7EC] p-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2.5 text-sm font-medium text-[#101828]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EAF0F7] text-[11px] font-semibold text-[#1D3557]">
-                    {group.mgr.label.replace('Portfolio Head ', 'PH')}
-                  </span>
-                  {group.mgr.label}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    group.attention.length ? 'bg-[#FDECEE] text-[#C1121F]' : 'bg-[#E3F3F4] text-[#2F6F72]'
-                  }`}
-                >
-                  {group.attention.length ? `${group.attention.length} open` : 'All clear'}
-                </span>
-              </div>
-              <div className="mt-3 divide-y divide-[#EEF0F3]">
-                {group.attention.map((item) => (
-                  <Link key={item.startup.id} href={`/startups/${item.startup.id}`} className="group flex items-start gap-3 py-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F2F4F7] text-xs font-semibold text-[#344054]">
-                      {item.startup.name.charAt(0)}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium text-[#101828] group-hover:underline">
-                        {item.startup.name.replace(/ Private Limited$/, '')}
-                      </span>
-                      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                      {item.rules.map((rule: any, i: number) => (
-                        <span key={i} className="mt-1 flex items-center gap-1.5 text-xs text-[#667085]">
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E63946]" />
-                          {rule.text}
-                        </span>
-                      ))}
-                    </span>
-                    <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#98A2B3]" />
-                  </Link>
-                ))}
-                {group.attention.length === 0 && (
-                  <p className="py-3 text-sm text-[#667085]">All ventures under this head are in good standing.</p>
+          {crossPortfolioAttention.map((group, idx) => {
+            const open = group.attention.length > 0;
+            return (
+              <div
+                key={group.mgr.id}
+                className={cn(
+                  'relative overflow-hidden rounded-[18px] border p-4',
+                  open ? 'border-[var(--tint-rose-ring)] bg-[linear-gradient(180deg,#FFF5F6_0%,#FFFFFF_55%)]' : 'border-[#EEF0F3] bg-white',
                 )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex items-center gap-2.5 text-sm font-semibold text-[#101828]">
+                    <span
+                      className={cn(
+                        'flex h-8 w-8 items-center justify-center rounded-[10px] text-[11px] font-bold text-white',
+                        TONES[headTones[idx % headTones.length]].grad,
+                      )}
+                    >
+                      {group.mgr.label.replace('Portfolio Head ', 'PH')}
+                    </span>
+                    {group.mgr.label}
+                  </span>
+                  <TonePill tone={open ? 'rose' : 'emerald'} dot>
+                    {open ? `${group.attention.length} open` : 'All clear'}
+                  </TonePill>
+                </div>
+                <div className="mt-3 divide-y divide-[#F0F2F5]">
+                  {group.attention.map((item) => (
+                    <Link key={item.startup.id} href={`/startups/${item.startup.id}`} className="group flex items-start gap-3 py-3">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--tint-rose-bg)] text-xs font-bold text-[var(--tint-rose-fg)]">
+                        {item.startup.name.charAt(0)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-[#101828] group-hover:underline">
+                          {item.startup.name.replace(/ Private Limited$/, '')}
+                        </span>
+                        {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+                        {item.rules.map((rule: any, i: number) => (
+                          <span key={i} className="mt-1 flex items-center gap-1.5 text-xs text-[#667085]">
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F43F5E]" />
+                            {rule.text}
+                          </span>
+                        ))}
+                      </span>
+                      <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#98A2B3] transition-colors group-hover:text-[var(--tint-rose-fg)]" />
+                    </Link>
+                  ))}
+                  {!open && (
+                    <p className="flex items-center gap-2 py-3 text-sm text-[#667085]">
+                      <CheckCircle2 className="h-4 w-4 text-[var(--tint-emerald-fg)]" aria-hidden />
+                      All ventures under this head are in good standing.
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Panel>
     </div>
@@ -473,16 +552,31 @@ export default function AdminOverview() {
 
 function Panel({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return (
-    <section className={`overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white ${className}`}>{children}</section>
+    <section
+      className={cn(
+        'overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]',
+        className,
+      )}
+    >
+      {children}
+    </section>
   );
 }
 
-function PanelHeading({ icon: Icon, subtitle, children }: { icon: typeof Users; subtitle?: string; children: React.ReactNode }) {
+function PanelHeading({
+  icon,
+  tone,
+  subtitle,
+  children,
+}: {
+  icon: typeof Users;
+  tone: AccentTone;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3">
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E4E7EC] text-[#344054]">
-        <Icon className="h-[18px] w-[18px]" />
-      </span>
+      <ToneIcon tone={tone} icon={icon} gradient />
       <div>
         <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">{children}</h2>
         {subtitle && <p className="text-[0.8125rem] text-[#667085]">{subtitle}</p>}

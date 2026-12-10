@@ -1,7 +1,10 @@
 'use client';
 
 import * as React from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { TONES, type AccentTone, type Tone } from '@/lib/tones';
 
 export interface StatCardProps {
   title: string;
@@ -19,26 +22,53 @@ export interface StatCardProps {
   goodDirection?: 'up' | 'down';
   /** Unit appended to the delta, e.g. ' pts'. */
   deltaUnit?: string;
+  /** Accent tone. Set it to render the gradient-filled card; leave it out for a plain white card. */
+  tone?: AccentTone;
+  /** Tone of the trend pill. Defaults to a guess from the trend text. */
+  trendTone?: Tone;
+  /** Shown instead of trend/subtitle when the value is empty (0, '0', '—', null). */
+  emptyHint?: string;
+  /** Optional call to action on the empty state. */
+  emptyAction?: { label: string; href?: string; onClick?: () => void };
 }
 
-type ChipTone = 'critical' | 'attention' | 'positive' | 'neutral';
-function chipToneOf(text: string): ChipTone {
-  if (/escalat|critical|immediate|overdue|risk|capital alert|urgent/i.test(text)) return 'critical';
-  if (/needs|pending|awaiting|open drafts/i.test(text)) return 'attention';
-  if (/healthy|verified|approved|completed|high engagement|vetted|active|live|reviewed|deployed/i.test(text)) return 'positive';
+// Back-compat for callers that pass free-text trends without a tone.
+function guessTrendTone(text: string): Tone {
+  if (/escalat|critical|immediate|overdue|risk|capital alert|urgent/i.test(text)) return 'rose';
+  if (/needs|pending|awaiting|open drafts/i.test(text)) return 'amber';
+  if (/healthy|verified|approved|completed|high engagement|vetted|active|live|reviewed|deployed/i.test(text)) return 'emerald';
   return 'neutral';
 }
-function MiniRing({ value, stroke }: { value: number; stroke: string }) {
+
+function isEmptyValue(v: React.ReactNode) {
+  if (v === null || v === undefined || v === '') return true;
+  if (typeof v === 'number') return v === 0;
+  if (typeof v === 'string') return /^(0|—|-|₹0|0%)$/.test(v.trim());
+  return false;
+}
+
+function MiniRing({ value, onGradient }: { value: number; onGradient: boolean }) {
   const v = Math.max(0, Math.min(100, value));
   const r = 17;
   const c = 2 * Math.PI * r;
   return (
-    <div className="relative h-11 w-11 shrink-0" aria-hidden="true">
-      <svg viewBox="0 0 44 44" className="h-11 w-11 -rotate-90">
-        <circle cx="22" cy="22" r={r} fill="none" stroke="#EDF1F5" strokeWidth="5" />
-        <circle cx="22" cy="22" r={r} fill="none" stroke={stroke} strokeWidth="5" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} />
+    <div className="relative h-12 w-12 shrink-0" aria-hidden="true">
+      <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
+        <circle cx="22" cy="22" r={r} fill="none" stroke={onGradient ? 'rgb(255 255 255 / 0.25)' : '#EDF1F5'} strokeWidth="5" />
+        <circle
+          cx="22"
+          cy="22"
+          r={r}
+          fill="none"
+          stroke={onGradient ? '#fff' : '#1D3557'}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={`${(v / 100) * c} ${c}`}
+        />
       </svg>
-      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-md-on-surface">{Math.round(v)}%</span>
+      <span className={cn('absolute inset-0 flex items-center justify-center text-[10px] font-bold', onGradient ? 'text-white' : 'text-md-on-surface')}>
+        {Math.round(v)}%
+      </span>
     </div>
   );
 }
@@ -55,8 +85,16 @@ export function StatCard({
   series,
   goodDirection = 'up',
   deltaUnit = '',
+  tone,
+  trendTone,
+  emptyHint,
+  emptyAction,
 }: StatCardProps) {
   const long = typeof value === 'string' && value.length > 12;
+  const empty = isEmptyValue(value);
+  // A zero never gets the loud gradient: it reads as "nothing here yet", not as a highlight.
+  const filled = !!tone && !empty;
+  const t = TONES[tone ?? 'ocean'];
 
   // Month-over-month change from real history only.
   const hasSeries = Array.isArray(series) && series.length >= 2 && new Set(series).size > 1;
@@ -71,38 +109,60 @@ export function StatCard({
       : `${diff > 0 ? '+' : ''}${diff}${deltaUnit}`;
 
   const cleanTrend = trend?.replace(/^~\s*/, '');
-  const chip = cleanTrend ? chipToneOf(cleanTrend) : 'neutral';
-  const PILL: Record<ChipTone, string> = {
-    critical: 'bg-[#FDECEE] text-[#C1121F]',
-    attention: 'bg-[#E6EFF5] text-[#2E5E7C]',
-    positive: 'bg-[#E3F3F4] text-[#2F6F72]',
-    neutral: 'bg-[#F2F4F7] text-[#344054]',
-  };
+  const pillTone = trendTone ?? (cleanTrend ? guessTrendTone(cleanTrend) : 'neutral');
+  const pillClass = filled ? 'bg-white/20 text-white ring-1 ring-inset ring-white/25' : cn(TONES[pillTone].soft, TONES[pillTone].ring);
+  const deltaClass = filled
+    ? 'bg-white/20 text-white'
+    : deltaGood === null
+      ? TONES.neutral.soft
+      : deltaGood
+        ? TONES.emerald.soft
+        : TONES.rose.soft;
 
   return (
     <div
       className={cn(
-        'group/stat relative flex flex-col justify-between rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]',
-        className
+        'group/stat relative isolate flex flex-col overflow-hidden rounded-[var(--card-radius)] p-5 transition-[box-shadow,transform] duration-200',
+        filled
+          ? cn(t.grad, 'text-white shadow-[0_14px_30px_-16px_rgb(16_24_40/0.45)] hover:-translate-y-0.5 hover:shadow-[0_20px_36px_-16px_rgb(16_24_40/0.5)]')
+          : 'border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]',
+        className,
       )}
     >
+      {filled && (
+        <>
+          {/* Soft light blooms for depth */}
+          <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
+          <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 -z-10 h-40 w-40 rounded-full bg-black/10 blur-2xl" />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -z-10 opacity-[0.18]"
+            style={{
+              backgroundImage: 'radial-gradient(rgb(255 255 255 / 0.6) 1px, transparent 1px)',
+              backgroundSize: '14px 14px',
+              maskImage: 'linear-gradient(225deg, black, transparent 55%)',
+              WebkitMaskImage: 'linear-gradient(225deg, black, transparent 55%)',
+            }}
+          />
+        </>
+      )}
+
       <div className="flex items-start justify-between gap-3">
-        <p className="flex min-w-0 items-center gap-2.5 text-[0.8125rem] leading-5 text-[#667085]">
+        <p className="flex min-w-0 items-center gap-2.5 text-[0.8125rem] leading-5">
           {Icon && (
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E4E7EC] text-[#344054]">
-              <Icon className="h-4 w-4" />
+            <span
+              className={cn(
+                'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
+                filled ? 'border border-white/25 bg-white/15 text-white backdrop-blur-sm' : TONES[tone ?? 'neutral'].soft,
+              )}
+            >
+              <Icon className="h-[18px] w-[18px]" />
             </span>
           )}
-          <span className="truncate font-medium text-[#475467]">{title}</span>
+          <span className={cn('truncate font-medium', filled ? 'text-white/90' : 'text-[#475467]')}>{title}</span>
         </p>
         {deltaText && diff !== 0 ? (
-          <span
-            className={cn(
-              'shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold',
-              deltaGood === null ? 'bg-[#F2F4F7] text-[#344054]' : deltaGood ? 'bg-[#E3F3F4] text-[#2F6F72]' : 'bg-[#FDECEE] text-[#C1121F]'
-            )}
-            title="vs last month"
-          >
+          <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', deltaClass)} title="vs last month">
             {deltaText}
           </span>
         ) : null}
@@ -111,25 +171,47 @@ export function StatCard({
       <div className="mt-5 flex items-end justify-between gap-3">
         <div className="min-w-0">
           <div
-            className={'text-metric ' + cn('tabular-nums text-[#101828]', valueClassName)}
+            className={cn(
+              'font-heading font-semibold tabular-nums tracking-[-0.035em]',
+              filled ? 'text-white' : empty ? 'text-[#98A2B3]' : 'text-[#101828]',
+              valueClassName,
+            )}
             style={{ fontSize: long ? 'clamp(1.375rem, 1.8vw, 1.75rem)' : '2rem', lineHeight: 1.1 }}
           >
             {value}
           </div>
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-            {cleanTrend && (
-              <span className={cn('shrink-0 rounded-full px-2 py-0.5 font-semibold', PILL[chip])}>{cleanTrend}</span>
-            )}
-            {hasSeries && diff !== 0 ? (
-              <span className="text-[#98A2B3]">vs last month</span>
+            {empty && (emptyHint || emptyAction) ? (
+              <>
+                {emptyHint && <span className="text-[#667085]">{emptyHint}</span>}
+                {emptyAction &&
+                  (emptyAction.href ? (
+                    <Link href={emptyAction.href} className={cn('inline-flex items-center gap-1 font-semibold hover:underline', TONES[tone ?? 'ocean'].text)}>
+                      {emptyAction.label} <ArrowRight className="h-3 w-3" aria-hidden />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={emptyAction.onClick}
+                      className={cn('inline-flex items-center gap-1 font-semibold hover:underline', TONES[tone ?? 'ocean'].text)}
+                    >
+                      {emptyAction.label} <ArrowRight className="h-3 w-3" aria-hidden />
+                    </button>
+                  ))}
+              </>
             ) : (
-              subtitle && <span className="truncate text-[#98A2B3]">{subtitle}</span>
+              <>
+                {cleanTrend && <span className={cn('shrink-0 rounded-full px-2 py-0.5 font-semibold', pillClass)}>{cleanTrend}</span>}
+                {hasSeries && diff !== 0 ? (
+                  <span className={filled ? 'text-white/75' : 'text-[#98A2B3]'}>vs last month</span>
+                ) : (
+                  subtitle && <span className={cn('truncate', filled ? 'text-white/75' : 'text-[#98A2B3]')}>{subtitle}</span>
+                )}
+              </>
             )}
           </div>
         </div>
-        {typeof progress === 'number' && Number.isFinite(progress) && (
-          <MiniRing value={progress} stroke="#1D3557" />
-        )}
+        {typeof progress === 'number' && Number.isFinite(progress) && <MiniRing value={progress} onGradient={filled} />}
       </div>
     </div>
   );

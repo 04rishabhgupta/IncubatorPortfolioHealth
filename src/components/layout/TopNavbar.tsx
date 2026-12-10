@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { TONES, type Tone } from '@/lib/tones';
 import { StartupUploadModal } from '@/components/portfolio/StartupUploadModal';
 import { users, demoPasswords } from '@/data/seed/users';
 import { createClient } from '@/lib/supabase/client';
@@ -149,26 +150,27 @@ export function TopNavbar() {
   // Nav Items configured per role
   const navItems = isAdmin
     ? [
-        { label: 'Overview', href: '/admin', icon: LayoutDashboard },
-        { label: 'Portfolio', href: '/portfolio', icon: Building2 },
-        { label: 'Assessments', href: '/assessments', icon: HeartPulse },
-        { label: 'Mentor Connect', href: '/mentor-connect', icon: Network },
-        { label: 'Demo Day', href: '/demo-day', icon: Presentation },
-        { label: 'Users & Roles', href: '/admin/users', icon: Users },
-        { label: 'Sector Intel', href: '/sectors', icon: Radar },
+        { label: 'Overview', href: '/admin', icon: LayoutDashboard, tone: 'ocean' as Tone },
+        { label: 'Portfolio', href: '/portfolio', icon: Building2, tone: 'emerald' as Tone },
+        { label: 'Assessments', href: '/assessments', icon: HeartPulse, tone: 'violet' as Tone },
+        { label: 'Mentor Connect', href: '/mentor-connect', icon: Network, tone: 'violet' as Tone },
+        { label: 'Demo Day', href: '/demo-day', icon: Presentation, tone: 'amber' as Tone },
+        { label: 'Users & Roles', href: '/admin/users', icon: Users, tone: 'ocean' as Tone },
+        { label: 'Sector Intel', href: '/sectors', icon: Radar, tone: 'emerald' as Tone },
       ]
     : [
-        { label: 'Portfolio', href: '/portfolio', icon: Building2 },
-        { label: 'Assessments', href: '/assessments', icon: HeartPulse },
-        { label: 'Mentor Connect', href: '/mentor-connect', icon: Network },
-        { label: 'Demo Day', href: '/demo-day', icon: Presentation },
+        { label: 'Portfolio', href: '/portfolio', icon: Building2, tone: 'emerald' as Tone },
+        { label: 'Assessments', href: '/assessments', icon: HeartPulse, tone: 'violet' as Tone },
+        { label: 'Mentor Connect', href: '/mentor-connect', icon: Network, tone: 'violet' as Tone },
+        { label: 'Demo Day', href: '/demo-day', icon: Presentation, tone: 'amber' as Tone },
         {
           label: 'Submissions',
           href: '/submissions',
           icon: FileText,
+          tone: 'amber' as Tone,
           badge: pendingSubmissionsCount,
         },
-        { label: 'Sector Intel', href: '/sectors', icon: Radar },
+        { label: 'Sector Intel', href: '/sectors', icon: Radar, tone: 'emerald' as Tone },
       ];
 
   const isNavActive = (href: string) =>
@@ -203,7 +205,7 @@ export function TopNavbar() {
   };
 
   const navList = (onNavigate?: () => void) => (
-    <nav className="flex flex-col gap-0.5" aria-label="Main navigation">
+    <nav className="flex flex-col gap-1" aria-label="Main navigation">
       {navItems.map((item) => {
         const isActive = isNavActive(item.href);
         return (
@@ -212,16 +214,28 @@ export function TopNavbar() {
             href={item.href}
             onClick={onNavigate}
             aria-current={isActive ? 'page' : undefined}
-            className={`md-state flex h-14 items-center gap-3 rounded-full pl-4 pr-6 text-sm font-medium tracking-[0.007em] transition-colors ${
+            className={`group/nav flex h-12 items-center gap-3 rounded-2xl pl-2 pr-3 text-sm font-medium transition-all duration-200 ${
               isActive
-                ? 'bg-md-secondary-container text-md-on-secondary-container'
-                : 'text-md-on-surface-variant'
+                ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_10px_22px_-12px_rgb(29_53_87/0.75)]'
+                : 'text-[#475467] hover:bg-white hover:text-[#101828] hover:shadow-[0_1px_2px_rgb(16_24_40/0.06)]'
             }`}
           >
-            <item.icon className="h-6 w-6 shrink-0" strokeWidth={isActive ? 2.25 : 1.75} />
+            <span
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
+                isActive ? 'bg-white/15 text-white ring-1 ring-inset ring-white/20' : TONES[item.tone].soft
+              }`}
+            >
+              <item.icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.25 : 2} />
+            </span>
             <span className="flex-1 truncate">{item.label}</span>
             {item.badge !== undefined && item.badge > 0 && (
-              <span className="text-xs font-medium tracking-[0.042em]">{item.badge}</span>
+              <span
+                className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
+                  isActive ? 'bg-white text-[#1D3557]' : 'bg-[image:var(--grad-rose)] text-white'
+                }`}
+              >
+                {item.badge}
+              </span>
             )}
           </Link>
         );
@@ -230,13 +244,13 @@ export function TopNavbar() {
   );
 
   const brand = (
-    <Link href={isAdmin ? '/admin' : '/portfolio'} className="flex items-center gap-3 px-4 py-2">
-      <div className="h-10 w-10 rounded-lg bg-md-primary-container text-md-on-primary-container flex items-center justify-center text-base font-medium">
-        FO
+    <Link href={isAdmin ? '/admin' : '/portfolio'} className="flex items-center gap-3 px-2 py-2">
+      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[image:var(--grad-hero)] text-white shadow-[0_8px_18px_-8px_rgb(30_64_175/0.7)]">
+        <TrendingUp className="h-5 w-5" aria-hidden />
       </div>
       <div className="min-w-0">
-        <span className="block font-heading text-base font-semibold tracking-[0.009em] text-md-on-surface leading-6">Folio OS</span>
-        <span className="block text-xs tracking-[0.033em] text-md-on-surface-variant leading-4">Enterprise Portal</span>
+        <span className="block font-heading text-[17px] font-semibold tracking-[-0.01em] text-[#101828] leading-6">Folio OS</span>
+        <span className="block text-xs text-[#667085] leading-4">FITT · IIT Delhi</span>
       </div>
     </Link>
   );
@@ -247,9 +261,9 @@ export function TopNavbar() {
         onClick?.();
         setUploadModalOpen(true);
       }}
-      className="md-state mx-1 inline-flex h-14 items-center gap-3 rounded-lg bg-md-primary-container pl-4 pr-5 text-md-on-primary-container shadow-lg transition-shadow hover:shadow-2xl text-sm font-medium tracking-[0.007em]"
+      className="md-state inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[image:var(--grad-ocean)] text-sm font-semibold text-white shadow-[0_10px_22px_-12px_rgb(37_99_235/0.9)] transition-shadow hover:shadow-[0_14px_26px_-12px_rgb(37_99_235/0.9)]"
     >
-      <Plus className="h-6 w-6" />
+      <Plus className="h-[18px] w-[18px]" />
       Add Startup
     </button>
   );
@@ -257,13 +271,19 @@ export function TopNavbar() {
   return (
     <>
       {/* ── M3 Navigation drawer (standard, persistent on large screens) ── */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[288px] flex-col gap-3 bg-md-surface-container-low px-3 py-3 overflow-y-auto">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[288px] flex-col gap-4 border-r border-[#EEF0F3] bg-white/70 px-4 py-4 backdrop-blur-xl overflow-y-auto">
         {brand}
-        <div className="px-1 pb-2">{addStartupFab()}</div>
-        <div className="px-4 pt-1 pb-1 text-sm font-medium tracking-[0.007em] text-md-on-surface-variant">Workspace</div>
+        <div>{addStartupFab()}</div>
+        <div className="px-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">Workspace</div>
         {navList()}
-        <div className="mt-auto px-4 pt-4 text-xs tracking-[0.033em] text-md-on-surface-variant">
-          Signed in as {getRoleLabel()}
+        <div className="mt-auto flex items-center gap-3 rounded-2xl border border-[#EEF0F3] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[image:var(--grad-violet)] text-xs font-bold text-white">
+            {currentUser.label.charAt(0)}
+          </div>
+          <div className="min-w-0 leading-tight">
+            <p className="truncate text-[13px] font-semibold text-[#101828]">{currentUser.label}</p>
+            <p className="truncate text-[11px] text-[#667085]">{getRoleLabel()}</p>
+          </div>
         </div>
       </aside>
 
@@ -271,7 +291,7 @@ export function TopNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-md-scrim/32" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] rounded-r-xl bg-md-surface-container-low px-3 py-3 shadow-2xl flex flex-col gap-3 overflow-y-auto animate-in slide-in-from-left duration-200">
+          <aside className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] rounded-r-3xl bg-[#F8FAFC] px-4 py-4 shadow-2xl flex flex-col gap-3 overflow-y-auto animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between">
               {brand}
               <button
@@ -282,14 +302,14 @@ export function TopNavbar() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="px-1 pb-2">{addStartupFab(() => setMobileMenuOpen(false))}</div>
+            <div>{addStartupFab(() => setMobileMenuOpen(false))}</div>
             {navList(() => setMobileMenuOpen(false))}
           </aside>
         </div>
       )}
 
       {/* ── M3 Top app bar ── */}
-      <header className="sticky top-0 z-50 w-full bg-transparent backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full bg-[#F8FAFC]/70 backdrop-blur-xl">
         <div className="flex h-[72px] items-center gap-2 sm:gap-3 px-2 sm:px-4 lg:px-5 w-full">
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -302,7 +322,7 @@ export function TopNavbar() {
 
           {/* M3 Search bar */}
           <div ref={searchRef} className="relative hidden md:block flex-1 max-w-[560px]">
-            <div className="relative flex h-12 items-center rounded-full border border-[#ECEEF1] bg-white transition-[box-shadow,border-color] focus-within:border-[#457B9D] focus-within:shadow-[0_0_0_4px_rgb(69_123_157/0.12)]">
+            <div className="relative flex h-11 items-center rounded-full border border-[#E4E7EC] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-[box-shadow,border-color] focus-within:border-[#457B9D] focus-within:shadow-[0_0_0_4px_rgb(69_123_157/0.12)]">
               <Search className="absolute left-4 h-[18px] w-[18px] text-[#344054]" />
               <input
                 type="text"
@@ -368,7 +388,7 @@ export function TopNavbar() {
           <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Date pill */}
             <span className="hidden lg:inline-flex h-11 items-center gap-2 rounded-full border border-[#ECEEF1] bg-white px-4 text-[13px] font-medium text-[#344054]">
-              <CalendarDays className="h-4 w-4 text-[#667085]" />
+              <CalendarDays className="h-4 w-4 text-[var(--tint-violet-fg)]" />
               {new Date(TODAY).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
             <span className="mx-1 hidden h-6 w-px bg-[#E4E7EC] lg:block" aria-hidden="true" />
@@ -388,7 +408,7 @@ export function TopNavbar() {
               >
                 <Bell className="h-5 w-5" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-[#E63946] px-1 text-[10px] font-bold leading-none text-white">
+                  <span className="absolute -top-0.5 -right-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-[image:var(--grad-rose)] px-1 text-[10px] font-bold leading-none text-white">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
@@ -480,23 +500,23 @@ export function TopNavbar() {
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="md-state flex items-center gap-2.5 rounded-full bg-[#1D3557] pl-1 pr-1 md:pr-4 h-11 text-white shrink-0"
+                className="md-state flex items-center gap-2.5 rounded-full border border-[#E4E7EC] bg-white pl-1 pr-1 md:pr-3.5 h-11 text-[#101828] shadow-[0_1px_2px_rgb(16_24_40/0.04)] shrink-0"
                 aria-label="Account menu"
               >
-                <div className="h-9 w-9 rounded-full bg-white/15 ring-1 ring-white/25 text-white flex items-center justify-center text-xs font-bold shrink-0">
+                <div className="h-9 w-9 rounded-full bg-[image:var(--grad-violet)] text-white flex items-center justify-center text-xs font-bold shrink-0">
                   {currentUser.label.charAt(0)}
                 </div>
                 <div className="hidden md:flex flex-col text-left leading-tight">
                   <span className="text-[13px] font-semibold truncate max-w-[140px]">{currentUser.label}</span>
-                  <span className="text-[11px] text-white/70 whitespace-nowrap">{getRoleLabel()}</span>
+                  <span className="text-[11px] text-[#667085] whitespace-nowrap">{getRoleLabel()}</span>
                 </div>
-                <ChevronDown className="hidden md:block h-4 w-4 text-white/70 shrink-0" />
+                <ChevronDown className="hidden md:block h-4 w-4 text-[#98A2B3] shrink-0" />
               </button>
 
               {userMenuOpen && (
                 <div className="absolute right-0 mt-2 w-72 rounded-xs bg-md-surface-container shadow-md py-2 z-50">
                   <div className="px-4 py-3 flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full bg-md-primary text-md-on-primary flex items-center justify-center text-base font-medium shrink-0">
+                    <div className="h-10 w-10 rounded-full bg-[image:var(--grad-violet)] text-white flex items-center justify-center text-base font-semibold shrink-0">
                       {currentUser.label.charAt(0)}
                     </div>
                     <div className="min-w-0">

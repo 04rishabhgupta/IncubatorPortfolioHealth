@@ -9,10 +9,17 @@ const buttonVariants = cva(
     variants: {
       variant: {
         /* Filled */
-        default: "bg-[#1D3557] text-white hover:bg-[#223e66]",
+        default:
+          "bg-[image:var(--grad-brand)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_6px_14px_-8px_rgb(29_53_87/0.65)] hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_10px_20px_-8px_rgb(29_53_87/0.7)]",
+        /* Gradient accents (see src/lib/tones.tsx for what each tone means) */
+        ocean: "bg-[image:var(--grad-ocean)] text-white shadow-[0_8px_18px_-10px_rgb(37_99_235/0.8)]",
+        emerald: "bg-[image:var(--grad-emerald)] text-white shadow-[0_8px_18px_-10px_rgb(5_150_105/0.8)]",
+        violet: "bg-[image:var(--grad-violet)] text-white shadow-[0_8px_18px_-10px_rgb(124_58_237/0.8)]",
+        amber: "bg-[image:var(--grad-amber)] text-white shadow-[0_8px_18px_-10px_rgb(217_119_6/0.8)]",
+        rose: "bg-[image:var(--grad-rose)] text-white shadow-[0_8px_18px_-10px_rgb(225_29_72/0.8)]",
         /* Outlined */
         outline:
-          "border-[#E4E7EC] bg-white text-[#344054] hover:border-[#D0D5DD] aria-expanded:bg-[#F6F7F9]",
+          "border-[#E4E7EC] bg-white text-[#344054] shadow-[0_1px_2px_rgb(16_24_40/0.05)] hover:border-[#D0D5DD] hover:bg-[#F9FAFB] aria-expanded:bg-[#F6F7F9]",
         /* Filled tonal */
         secondary:
           "bg-md-secondary-container text-md-on-secondary-container hover:shadow-xs aria-expanded:bg-md-secondary-container",
@@ -45,7 +52,7 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "default", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-md-on-primary" },
+      { variant: ["default", "ocean", "emerald", "violet", "amber", "rose"], size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-white" },
       { variant: ["secondary", "tonal"], size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-md-on-secondary-container" },
       { variant: "outline", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "border-[#E4E7EC] text-[#344054]" },
       { variant: "ghost", size: ["icon", "icon-xs", "icon-sm", "icon-lg"], class: "text-md-on-surface-variant" },

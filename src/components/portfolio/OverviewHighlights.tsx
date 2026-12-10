@@ -7,6 +7,7 @@ import { avgHealthSeries, lastMonths, monthLabel } from '@/lib/kpiSeries';
 import { getLatestApprovedAssessment } from '@/lib/derived';
 import { TODAY } from '@/lib/clock';
 import { cn } from '@/lib/utils';
+import { ToneIcon, scoreTone, type Tone } from '@/lib/tones';
 
 const RANGES = [
   { key: '3M', months: 3 },
@@ -15,13 +16,26 @@ const RANGES = [
 ] as const;
 type RangeKey = (typeof RANGES)[number]['key'];
 
-const HATCH_IDLE = 'repeating-linear-gradient(135deg, #EDF1F5 0 6px, #F7F9FB 6px 12px)';
-const HATCH_FILLED = 'repeating-linear-gradient(135deg, #DCE6EE 0 6px, #E9F0F5 6px 12px)';
-const HATCH_ACTIVE = 'repeating-linear-gradient(135deg, #1D3557 0 7px, #274673 7px 14px)';
+const HATCH_IDLE = 'repeating-linear-gradient(135deg, #EEF2F7 0 6px, #F8FAFC 6px 12px)';
+// Bars are coloured by the health band of their value (top → bottom stops).
+const BAR_STOPS: Record<Tone, [string, string]> = {
+  emerald: ['#34D399', '#059669'],
+  amber: ['#FBBF24', '#D97706'],
+  rose: ['#FB7185', '#E11D48'],
+  ocean: ['#60A5FA', '#2563EB'],
+  violet: ['#A78BFA', '#7C3AED'],
+  neutral: ['#CBD5E1', '#94A3B8'],
+};
+const barFill = (value: number, active: boolean) => {
+  const [top, bottom] = BAR_STOPS[scoreTone(value)];
+  return active
+    ? `linear-gradient(180deg, ${top}, ${bottom})`
+    : `linear-gradient(180deg, color-mix(in oklab, ${top} 38%, white), color-mix(in oklab, ${bottom} 45%, white))`;
+};
 
 function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKey) => void }) {
   return (
-    <div className="inline-flex rounded-full border border-[#ECEEF1] bg-white p-1" role="tablist" aria-label="Time range">
+    <div className="inline-flex rounded-full border border-[#ECEEF1] bg-white p-1 shadow-[0_1px_2px_rgb(16_24_40/0.04)]" role="tablist" aria-label="Time range">
       {RANGES.map((r) => (
         <button
           key={r.key}
@@ -30,7 +44,7 @@ function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKe
           onClick={() => onChange(r.key)}
           className={cn(
             'h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors',
-            value === r.key ? 'bg-[#1D3557] text-white' : 'text-[#475467] hover:text-[#101828]'
+            value === r.key ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)]' : 'text-[#475467] hover:text-[#101828]'
           )}
         >
           {r.key}
@@ -40,12 +54,10 @@ function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKe
   );
 }
 
-function CardHeading({ icon: Icon, children }: { icon: typeof Activity; children: React.ReactNode }) {
+function CardHeading({ icon, tone, children }: { icon: typeof Activity; tone: Tone; children: React.ReactNode }) {
   return (
     <h2 className="flex items-center gap-3 font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
-      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#344054]">
-        <Icon className="h-[18px] w-[18px]" />
-      </span>
+      <ToneIcon tone={tone} icon={icon} gradient />
       {children}
     </h2>
   );
@@ -62,8 +74,8 @@ function SegmentGauge({ value }: { value: number }) {
     <svg viewBox="0 0 240 132" className="w-full max-w-[260px]" aria-hidden="true">
       <defs>
         <pattern id="gaugeHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#F2F5F8" />
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#E2E7ED" strokeWidth="3" />
+          <rect width="6" height="6" fill="#F5F3FF" />
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#EDE9FE" strokeWidth="3" />
         </pattern>
       </defs>
       {Array.from({ length: segments }).map((_, i) => {
@@ -74,7 +86,8 @@ function SegmentGauge({ value }: { value: number }) {
         const y = cy + r * Math.sin(am);
         const t = segments > 1 ? i / (segments - 1) : 0;
         const on = i < filled;
-        const fill = on ? `color-mix(in oklab, #3E8E91 ${Math.round((1 - t) * 100)}%, #1D3557)` : 'url(#gaugeHatch)';
+        // Violet (assessments) sweeping into ocean as coverage grows.
+        const fill = on ? `color-mix(in oklab, #A78BFA ${Math.round((1 - t) * 100)}%, #4F46E5)` : 'url(#gaugeHatch)';
         return (
           <rect
             key={i}
@@ -85,7 +98,7 @@ function SegmentGauge({ value }: { value: number }) {
             rx={7}
             transform={`rotate(${(am * 180) / Math.PI + 90} ${x} ${y})`}
             fill={fill}
-            stroke={on ? 'none' : '#E4E9EE'}
+            stroke={on ? 'none' : '#E9E3FD'}
             strokeWidth={on ? 0 : 1}
           />
         );
@@ -165,31 +178,35 @@ export function OverviewHighlights({
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       {/* Health overview (bar chart) */}
-      <section className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 xl:col-span-2">
+      <section className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)] xl:col-span-2">
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-40"
-          style={{ background: 'linear-gradient(120deg, color-mix(in oklab, #F1FAEE 85%, transparent), transparent 45%, color-mix(in oklab, #A8DADC 22%, transparent))' }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-44"
+          style={{ background: 'linear-gradient(120deg, rgb(219 234 254 / 0.7), transparent 45%, rgb(237 233 254 / 0.7))' }}
           aria-hidden="true"
         />
         <div className="relative flex flex-wrap items-center justify-between gap-3">
-          <CardHeading icon={BarChart3}>Portfolio health</CardHeading>
+          <CardHeading icon={BarChart3} tone="ocean">Portfolio health</CardHeading>
           <Segmented value={range} onChange={setRange} />
         </div>
 
         <div className="relative mt-5 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-heading text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-[#101828]">
-              {current?.value ?? '—'}
+              {current?.value != null ? (
+                <span className="bg-[image:var(--grad-ocean)] bg-clip-text text-transparent">{current.value}</span>
+              ) : (
+                '—'
+              )}
               <span className="text-xl font-medium text-[#98A2B3]">/100</span>
             </p>
             <p className="mt-2 text-[13px] text-[#475467]">
-              <span className="font-semibold text-[#101828]">{healthy}</span> of {scored.length} scored startups healthy
+              <span className="font-semibold text-[var(--tint-emerald-fg)]">{healthy}</span> of {scored.length} scored startups healthy
               {' · '}
               {mom === null ? (
                 'avg approved health score'
               ) : (
                 <>
-                  <span className={cn('font-semibold', mom > 0 ? 'text-[#2F6F72]' : mom < 0 ? 'text-[#C1121F]' : 'text-[#475467]')}>
+                  <span className={cn('font-semibold', mom > 0 ? 'text-[var(--tint-emerald-fg)]' : mom < 0 ? 'text-[var(--tint-rose-fg)]' : 'text-[#475467]')}>
                     {mom > 0 ? '+' : ''}
                     {mom} pts
                   </span>{' '}
@@ -199,9 +216,9 @@ export function OverviewHighlights({
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs text-[#475467]">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#1D3557]" />Current month</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#3E8E91]" />Improved</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#E63946]" />Declined</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#10B981]" />Healthy ≥75</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F59E0B]" />Watch 60–74</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F43F5E]" />At risk &lt;60</span>
           </div>
         </div>
 
@@ -226,14 +243,14 @@ export function OverviewHighlights({
                     <div className="absolute inset-0 rounded-[18px]" style={{ background: HATCH_IDLE }} />
                     {b.value !== null && (
                       <div
-                        className="relative w-full rounded-[18px] transition-[height] duration-300"
-                        style={{ height: `${Math.max(4, b.value)}%`, background: active ? HATCH_ACTIVE : HATCH_FILLED }}
+                        className={cn('relative w-full rounded-[18px] transition-[height] duration-300', active && 'shadow-[0_12px_24px_-12px_rgb(16_24_40/0.45)]')}
+                        style={{ height: `${Math.max(4, b.value)}%`, background: barFill(b.value, active) }}
                       >
                         {b.change !== null && b.change !== 0 && (
                           <span
                             className={cn(
                               'absolute left-1/2 top-3 -translate-x-1/2 whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white',
-                              b.change > 0 ? 'bg-[#3E8E91]' : 'bg-[#E63946]'
+                              b.change > 0 ? 'bg-[#059669]' : 'bg-[#E11D48]'
                             )}
                           >
                             {b.change > 0 ? '+' : ''}
@@ -249,7 +266,7 @@ export function OverviewHighlights({
                         </p>
                         <p className="mt-0.5 flex items-center justify-between text-[12px]">
                           <span className="flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#A8DADC]" />
+                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: BAR_STOPS[scoreTone(b.value)][0] }} />
                             Avg score
                           </span>
                           <span className="font-semibold">{b.value}</span>
@@ -267,13 +284,13 @@ export function OverviewHighlights({
       </section>
 
       {/* Assessments & risk (gauge = assessment coverage) */}
-      <section className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5">
-        <CardHeading icon={ClipboardCheck}>Assessments &amp; risk</CardHeading>
+      <section className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]">
+        <CardHeading icon={ClipboardCheck} tone="violet">Assessments &amp; risk</CardHeading>
 
         <div className="relative mt-4 flex flex-col items-center">
           <SegmentGauge value={coverage} />
           <div className="absolute bottom-0 flex flex-col items-center">
-            <span className="font-heading text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-[#101828]">{coverage}%</span>
+            <span className="bg-[image:var(--grad-violet)] bg-clip-text font-heading text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-transparent">{coverage}%</span>
             <span className="mt-1 text-xs text-[#475467]">
               Assessed · {assessedCount} of {startups.length} startups
             </span>
@@ -285,12 +302,18 @@ export function OverviewHighlights({
             { label: 'At risk & critical', value: risky, move: riskMove },
             { label: 'Runway < 3 months', value: runwayUnder3, move: runwayMove },
           ].map((t) => (
-            <div key={t.label} className="rounded-2xl bg-[#F6F7F9] p-3.5">
+            <div
+              key={t.label}
+              className={cn(
+                'rounded-2xl p-3.5 ring-1 ring-inset',
+                t.value > 0 ? 'bg-[var(--tint-rose-bg)] ring-[var(--tint-rose-ring)]' : 'bg-[var(--tint-emerald-bg)] ring-[var(--tint-emerald-ring)]',
+              )}
+            >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-[#667085]">{t.label}</span>
+                <span className="text-xs font-medium text-[#475467]">{t.label}</span>
                 {t.move !== null && (
                   <span
-                    className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white', t.move > 0 ? 'bg-[#E63946]' : 'bg-[#3E8E91]')}
+                    className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white', t.move > 0 ? 'bg-[#E11D48]' : 'bg-[#059669]')}
                     title="vs last month"
                   >
                     {t.move > 0 ? '+' : ''}
@@ -298,7 +321,12 @@ export function OverviewHighlights({
                   </span>
                 )}
               </div>
-              <p className={cn('mt-3 font-heading text-[1.75rem] font-semibold leading-none tracking-[-0.03em]', t.value > 0 ? 'text-[#C1121F]' : 'text-[#101828]')}>
+              <p
+                className={cn(
+                  'mt-3 font-heading text-[1.75rem] font-semibold leading-none tracking-[-0.03em]',
+                  t.value > 0 ? 'text-[var(--tint-rose-fg)]' : 'text-[var(--tint-emerald-fg)]',
+                )}
+              >
                 {t.value}
               </p>
             </div>
@@ -307,9 +335,14 @@ export function OverviewHighlights({
 
         {insightOpen && (
           <div className="mt-auto pt-4">
-            <div className="flex items-center gap-3 rounded-[22px] bg-[#1D3557] py-2 pl-2 pr-2 text-white">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
-                <Activity className="h-4 w-4 text-[#A8DADC]" />
+            <div
+              className={cn(
+                'flex items-center gap-3 rounded-[22px] py-2 pl-2 pr-2 text-white shadow-[0_10px_22px_-12px_rgb(16_24_40/0.5)]',
+                runwayUnder3 > 0 || risky > 0 ? 'bg-[image:var(--grad-rose)]' : 'bg-[image:var(--grad-emerald)]',
+              )}
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+                <Activity className="h-4 w-4 text-white" />
               </span>
               <span className="min-w-0 flex-1 text-[13px] leading-snug">{insight}</span>
               <button

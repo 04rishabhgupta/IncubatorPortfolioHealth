@@ -40,7 +40,7 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
     return (
       <div className="min-h-screen bg-md-surface flex items-center justify-center font-sans">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-12 h-12 border-4 border-md-primary border-t-md-secondary-container rounded-full animate-spin" />
+          <div className="w-12 h-12 rounded-full border-4 border-[#DBEAFE] border-t-[#2563EB] animate-spin" />
           <p className="text-sm text-md-on-surface-variant tracking-[0.018em]">Loading Folio OS…</p>
         </div>
       </div>
@@ -52,10 +52,10 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
   return (
     <div className="folio-canvas min-h-screen flex flex-col font-sans text-md-on-surface antialiased lg:pl-[288px]">
       <TopNavbar />
-      <main className="flex-1 w-full px-2 sm:px-4 lg:px-5 pb-2">
-        <div className="min-h-full rounded-[28px] bg-[#F3F5F7] px-4 py-5 sm:px-6 sm:py-6">
+      <main className="flex-1 w-full px-3 sm:px-5 lg:px-7 pb-4">
+        <div className="mx-auto min-h-full max-w-[1480px] pt-2 pb-6">
           {crumb && (
-            <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12.5px] text-[#667085]">
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[12.5px] text-[#667085]">
               <Link href="/" className="hover:text-[#101828]">Folio OS</Link>
               <ChevronRight className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden="true" />
               <span className="font-medium text-[#101828]">{crumb}</span>
@@ -64,8 +64,8 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
           {children}
         </div>
       </main>
-      <footer className="py-3 px-4 text-center text-xs text-[#98A2B3]">
-        FolioOS Incubator Portfolio Health System • Enterprise Edition
+      <footer className="py-4 px-4 text-center text-xs text-[#98A2B3]">
+        Folio OS · Incubator Portfolio Health · FITT, IIT Delhi
       </footer>
     </div>
   );

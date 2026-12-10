@@ -22,7 +22,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:border-[#EEF0F3] [&_tr:hover]:bg-transparent", className)}
+      className={cn("[&_tr:hover]:bg-transparent [&_th]:border-b [&_th]:border-[#EAECF0] [&_th]:bg-[#F8FAFC] [&_th:first-child]:rounded-l-xl [&_th:last-child]:rounded-r-xl", className)}
       {...props}
     />
   )
@@ -32,7 +32,7 @@ function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
     <tbody
       data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
+      className={cn("[&_tr:last-child>td]:border-0", className)}
       {...props}
     />
   )
@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-[color-mix(in_oklab,var(--md-outline-variant)_45%,white)] transition-colors hover:bg-[color-mix(in_oklab,var(--md-primary)_4%,white)] has-aria-expanded:bg-[color-mix(in_oklab,var(--md-primary)_4%,white)] data-[state=selected]:bg-md-secondary-container",
+        "transition-colors [&>td]:border-b [&>td]:border-[#F0F2F5] hover:bg-[#F5F8FF] has-aria-expanded:bg-[#F5F8FF] data-[state=selected]:bg-[var(--tint-ocean-bg)]",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-11 px-4 text-left align-middle text-[0.8125rem] font-normal normal-case tracking-normal whitespace-nowrap text-[#667085] [&:has([role=checkbox])]:pr-0",
+        "h-10 px-4 text-left align-middle text-xs font-semibold normal-case tracking-normal whitespace-nowrap text-[#475467] [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

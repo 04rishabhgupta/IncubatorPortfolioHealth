@@ -8,11 +8,18 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-[#E6EFF5] text-[#2E5E7C]",
+        default: "bg-[var(--tint-ocean-bg)] text-[var(--tint-ocean-fg)]",
         secondary:
-          "bg-[#F2F4F7] text-[#344054]",
+          "bg-[var(--tint-neutral-bg)] text-[var(--tint-neutral-fg)]",
+        /* Tone variants: meanings in src/lib/tones.tsx */
+        success: "bg-[var(--tint-emerald-bg)] text-[var(--tint-emerald-fg)] ring-1 ring-inset ring-[var(--tint-emerald-ring)]",
+        warning: "bg-[var(--tint-amber-bg)] text-[var(--tint-amber-fg)] ring-1 ring-inset ring-[var(--tint-amber-ring)]",
+        danger: "bg-[var(--tint-rose-bg)] text-[var(--tint-rose-fg)] ring-1 ring-inset ring-[var(--tint-rose-ring)]",
+        info: "bg-[var(--tint-ocean-bg)] text-[var(--tint-ocean-fg)] ring-1 ring-inset ring-[var(--tint-ocean-ring)]",
+        ai: "bg-[var(--tint-violet-bg)] text-[var(--tint-violet-fg)] ring-1 ring-inset ring-[var(--tint-violet-ring)]",
+        solid: "bg-[image:var(--grad-brand)] text-white",
         destructive:
-          "bg-md-error-container text-md-on-error-container focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
+          "bg-[var(--tint-rose-bg)] text-[var(--tint-rose-fg)] focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
         outline:
           "border-[#E4E7EC] bg-white text-[#344054]",
         ghost:
