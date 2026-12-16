@@ -231,7 +231,7 @@ export function StartupUploadModal({
         />
 
         {/* Excel Upload Strip */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#F0F2F5] bg-[#FAFBFC] px-6 py-3.5">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-ink-50 bg-[#FAFBFC] px-6 py-3.5">
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             <input
               ref={fileInputRef}
@@ -246,7 +246,7 @@ export function StartupUploadModal({
               size="sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={parsing}
-              className="gap-1.5 bg-white font-semibold text-[var(--tint-ocean-fg)]"
+              className="gap-1.5 bg-surface font-semibold text-[var(--tint-ocean-fg)]"
             >
               <Upload className="h-3.5 w-3.5" />
               {parsing ? 'Parsing Excel...' : 'Upload Startup Excel (.xlsx)'}
@@ -265,7 +265,7 @@ export function StartupUploadModal({
             variant="ghost"
             size="sm"
             onClick={handleDownloadTemplate}
-            className="gap-1.5 text-xs text-[#475467] hover:text-[var(--tint-ocean-fg)]"
+            className="gap-1.5 text-xs text-ink-600 hover:text-[var(--tint-ocean-fg)]"
           >
             <Download className="h-3.5 w-3.5" />
             Download Indigotex Template (.xlsx)
@@ -431,7 +431,7 @@ export function StartupUploadModal({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-[#F9FAFB] p-4 ring-1 ring-inset ring-[#EEF0F3] md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-ink-25 p-4 ring-1 ring-inset ring-ink-50 md:grid-cols-2">
               <div>
                 <label htmlFor="startup-manager" className={modalStyles.label}>
                   Assigned Portfolio Head
@@ -490,7 +490,7 @@ function SelectField({ className, children, ...props }: React.SelectHTMLAttribut
       <select {...props} className={cn(modalStyles.field, 'cursor-pointer appearance-none truncate pr-10', className)}>
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden />
     </div>
   );
 }

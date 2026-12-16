@@ -111,7 +111,7 @@ export function LoginShowcase() {
 
       {/* Brand */}
       <div className="relative flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-surface/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur">
           <TrendingUp className="h-5 w-5 text-[#A8DADC]" aria-hidden />
         </div>
         <div className="leading-tight">
@@ -123,7 +123,7 @@ export function LoginShowcase() {
       {/* Message */}
       <div className="relative max-w-[34rem]">
         <span
-          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1 text-xs font-medium tracking-[0.02em] text-white/75 backdrop-blur"
+          className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-surface/[0.06] px-3 py-1 text-xs font-medium tracking-[0.02em] text-white/75 backdrop-blur"
           style={{ animation: 'ls-feed-in 0.7s cubic-bezier(0.22,1,0.36,1) both' }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#A8DADC]" />
@@ -152,7 +152,7 @@ export function LoginShowcase() {
               className="flex gap-3.5"
               style={{ animation: `ls-feed-in 0.7s cubic-bezier(0.22,1,0.36,1) ${0.24 + i * 0.08}s both` }}
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.06]">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-surface/[0.06]">
                 <Icon className="h-[18px] w-[18px] text-[#A8DADC]" aria-hidden />
               </span>
               <span>

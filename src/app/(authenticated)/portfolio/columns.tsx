@@ -46,17 +46,17 @@ function SortHeader({ label, onClick }: { label: string; onClick: () => void }) 
   return (
     <button
       onClick={onClick}
-      className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-xs font-semibold text-[#475467] transition-colors hover:text-[#101828]"
+      className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-xs font-semibold text-ink-600 transition-colors hover:text-ink-900"
     >
-      {label} <ArrowUpDown className="h-3.5 w-3.5 text-[#98A2B3]" />
+      {label} <ArrowUpDown className="h-3.5 w-3.5 text-ink-400" />
     </button>
   );
 }
 
 function Person({ label }: { label?: string }) {
-  if (!label) return <span className="text-[#98A2B3]">Unassigned</span>;
+  if (!label) return <span className="text-ink-400">Unassigned</span>;
   return (
-    <span className="flex items-center gap-2 whitespace-nowrap text-[#344054]">
+    <span className="flex items-center gap-2 whitespace-nowrap text-ink-700">
       <ToneAvatar name={label} initials={roleInitials(label)} size="sm" />
       {label}
     </span>
@@ -64,7 +64,7 @@ function Person({ label }: { label?: string }) {
 }
 
 const iconBtn =
-  'inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#344054] transition-colors hover:border-transparent hover:bg-[image:var(--grad-ocean)] hover:text-white';
+  'inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-200 bg-surface text-ink-700 transition-colors hover:border-transparent hover:bg-[image:var(--grad-ocean)] hover:text-white';
 
 export const columns: ColumnDef<PortfolioRow>[] = [
   {
@@ -77,10 +77,10 @@ export const columns: ColumnDef<PortfolioRow>[] = [
         <Link href={`/startups/${s.id}`} className="group flex items-center gap-3">
           <ToneAvatar name={s.name} square className="h-10 w-10 text-[13px] shadow-[0_6px_14px_-8px_rgb(16_24_40/0.45)]" />
           <span className="min-w-0 leading-tight">
-            <span className="block max-w-[220px] truncate font-semibold text-[#101828] transition-colors group-hover:text-[var(--tint-ocean-fg)]">
+            <span className="block max-w-[220px] truncate font-semibold text-ink-900 transition-colors group-hover:text-[var(--tint-ocean-fg)]">
               {s.name.replace(/ Private Limited$/, '')}
             </span>
-            <span className="mt-0.5 block max-w-[220px] truncate text-xs text-[#98A2B3]">{s.oneLiner}</span>
+            <span className="mt-0.5 block max-w-[220px] truncate text-xs text-ink-400">{s.oneLiner}</span>
           </span>
         </Link>
       );
@@ -104,7 +104,7 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     accessorFn: (row) => row.startup.stage,
     header: 'Stage',
     cell: ({ row }) => (
-      <span className="flex items-center gap-2 whitespace-nowrap text-sm text-[#344054]">
+      <span className="flex items-center gap-2 whitespace-nowrap text-sm text-ink-700">
         {pretty(row.original.startup.stage)}
         <span className={cn('rounded-md px-1.5 py-0.5 text-[10px] font-semibold', TONES.ocean.soft)}>TRL {row.original.startup.trl}</span>
       </span>
@@ -137,10 +137,10 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     header: ({ column }) => <SortHeader label="Health" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     cell: ({ row }) => {
       const h = row.original.health;
-      if (!h) return <span className="text-[#98A2B3]">—</span>;
+      if (!h) return <span className="text-ink-400">—</span>;
       return (
         <span className="flex items-center gap-2 whitespace-nowrap">
-          <span className="w-6 font-semibold tabular-nums text-[#101828]">{h.total}</span>
+          <span className="w-6 font-semibold tabular-nums text-ink-900">{h.total}</span>
           <BandPill band={h.band as Band} />
           {h.delta !== null && h.delta !== 0 && (
             <span className={cn('text-xs font-semibold tabular-nums', h.delta > 0 ? TONES.emerald.text : TONES.rose.text)}>
@@ -158,11 +158,11 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     header: ({ column }) => <SortHeader label="Investibility" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     cell: ({ row }) => {
       const inv = row.original.investibility;
-      if (!inv) return <span className="text-[#98A2B3]">—</span>;
+      if (!inv) return <span className="text-ink-400">—</span>;
       const good = inv.grade === 'A+' || inv.grade === 'A';
       return (
         <span className="flex items-center gap-2 whitespace-nowrap">
-          <span className="font-semibold tabular-nums text-[#101828]">{inv.total}</span>
+          <span className="font-semibold tabular-nums text-ink-900">{inv.total}</span>
           {good ? (
             <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold text-white shadow-[0_4px_10px_-6px_rgb(124_58_237/0.8)]', TONES.violet.grad)}>
               Grade {inv.grade}
@@ -179,7 +179,7 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     header: 'Red flags',
     cell: ({ row }) => {
       const flags = row.original.redFlags || [];
-      if (flags.length === 0) return <span className="text-[#98A2B3]">None</span>;
+      if (flags.length === 0) return <span className="text-ink-400">None</span>;
       return (
         <span title={flags.join('; ')}>
           <TonePill tone="rose">
@@ -195,25 +195,25 @@ export const columns: ColumnDef<PortfolioRow>[] = [
     header: ({ column }) => <SortHeader label="Runway" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
     cell: ({ row }) => {
       const r = row.original.runway;
-      if (r >= 99) return <span className="text-[#98A2B3]">No data</span>;
+      if (r >= 99) return <span className="text-ink-400">No data</span>;
       if (r < 6)
         return (
           <TonePill tone={r < 3 ? 'rose' : 'amber'} dot className="tabular-nums">
             {r.toFixed(1)} mo
           </TonePill>
         );
-      return <span className="whitespace-nowrap font-medium tabular-nums text-[#101828]">{r.toFixed(1)} mo</span>;
+      return <span className="whitespace-nowrap font-medium tabular-nums text-ink-900">{r.toFixed(1)} mo</span>;
     },
   },
   {
     accessorKey: 'cash',
     header: 'Cash',
-    cell: ({ row }) => <span className="whitespace-nowrap font-medium tabular-nums text-[#101828]">{formatINR(row.original.cash)}</span>,
+    cell: ({ row }) => <span className="whitespace-nowrap font-medium tabular-nums text-ink-900">{formatINR(row.original.cash)}</span>,
   },
   {
     accessorKey: 'burn',
     header: 'Net burn / mo',
-    cell: ({ row }) => <span className="whitespace-nowrap tabular-nums text-[#475467]">{formatINR(row.original.burn)}</span>,
+    cell: ({ row }) => <span className="whitespace-nowrap tabular-nums text-ink-600">{formatINR(row.original.burn)}</span>,
   },
   {
     accessorKey: 'revenue',
@@ -222,14 +222,14 @@ export const columns: ColumnDef<PortfolioRow>[] = [
       row.original.revenue > 0 ? (
         <span className={cn('whitespace-nowrap font-semibold tabular-nums', TONES.emerald.text)}>{formatINR(row.original.revenue)}</span>
       ) : (
-        <span className="whitespace-nowrap text-[#98A2B3]">Pre-revenue</span>
+        <span className="whitespace-nowrap text-ink-400">Pre-revenue</span>
       ),
   },
   {
     accessorKey: 'milestonesText',
     header: 'Milestones',
     cell: ({ row }) => (
-      <span className="flex flex-col whitespace-nowrap leading-tight text-[#344054]">
+      <span className="flex flex-col whitespace-nowrap leading-tight text-ink-700">
         <span className="tabular-nums">{row.original.milestonesText}</span>
         {row.original.overdueMilestones > 0 && (
           <span className={cn('mt-1 text-xs font-semibold', TONES.rose.text)}>{row.original.overdueMilestones} overdue</span>

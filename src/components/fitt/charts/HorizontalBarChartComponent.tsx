@@ -81,7 +81,7 @@ export function HorizontalBarChartComponent({
               type="category"
               interval={0}
               width={140}
-              tick={{ fill: '#344054', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: 'var(--color-ink-700)', fontSize: 11, fontWeight: 500 }}
               tickLine={false}
               axisLine={false}
             />
@@ -91,8 +91,8 @@ export function HorizontalBarChartComponent({
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as HorizontalBarItem & { pct: number; resolvedColor: string };
                   return (
-                    <div className="bg-white px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-[#101828]">{item.label}</p>
+                    <div className="bg-surface px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
+                      <p className="font-semibold text-ink-900">{item.label}</p>
                       <p className="tabular-nums font-bold mt-0.5" style={{ color: item.resolvedColor }}>
                         {valuePrefix}{item.value}{valueSuffix} / {item.max}{item.unit || ''} ({item.pct}%)
                       </p>
@@ -122,7 +122,7 @@ export function HorizontalBarChartComponent({
                 }}
               />
             ))}
-            <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={14} background={{ fill: '#F2F4F7', radius: 8 }}>
+            <Bar dataKey="value" radius={[0, 8, 8, 0]} barSize={14} background={{ fill: 'var(--color-ink-50)', radius: 8 }}>
               {chartData.map((entry, index) => (
                 <Cell key={`bar-${index}`} fill={entry.resolvedColor} />
               ))}
@@ -132,7 +132,7 @@ export function HorizontalBarChartComponent({
       </div>
 
       {showTicks && (
-        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#F0F2F5] px-1 pt-3 text-[11.5px] text-[#475467]">
+        <div className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-ink-50 px-1 pt-3 text-[11.5px] text-ink-600">
           <span className="flex items-center gap-1.5 font-medium">
             <span className="h-2 w-2 rounded-full" style={{ background: BAND.strong }} /> Strong &ge;75%
           </span>

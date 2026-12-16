@@ -98,9 +98,9 @@ export default function SectorMasterView() {
 
   if (!profile) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 rounded-[var(--card-radius)] border border-dashed border-[#D0D5DD] bg-white/70 px-6 py-12 text-center">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 rounded-[var(--card-radius)] border border-dashed border-ink-300 bg-surface/70 px-6 py-12 text-center">
         <ToneIcon tone="neutral" icon={Compass} size="lg" />
-        <h1 className="font-heading text-xl font-semibold tracking-[-0.02em] text-[#101828]">Sector not found</h1>
+        <h1 className="font-heading text-xl font-semibold tracking-[-0.02em] text-ink-900">Sector not found</h1>
         <Link
           href="/sectors"
           className="inline-flex items-center gap-1.5 rounded text-sm font-semibold text-[var(--tint-ocean-fg)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
@@ -125,7 +125,7 @@ export default function SectorMasterView() {
       <header>
         <Link
           href="/sectors"
-          className="mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-[#667085] transition-colors hover:text-[#101828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
+          className="mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-ink-500 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All sectors
         </Link>
@@ -133,13 +133,13 @@ export default function SectorMasterView() {
           <div className="flex min-w-0 items-center gap-4">
             <ToneIcon tone={sectorTone} icon={Icon} gradient size="lg" className="h-14 w-14 [&>svg]:h-7 [&>svg]:w-7" />
             <div className="min-w-0">
-              <h1 className="font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] text-[#101828] sm:text-[2rem]">
+              <h1 className="font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] text-ink-900 sm:text-[2rem]">
                 {profile.label}
               </h1>
-              <p className="mt-1 text-[14px] leading-relaxed text-[#667085]">{profile.tagline}</p>
+              <p className="mt-1 text-[14px] leading-relaxed text-ink-500">{profile.tagline}</p>
             </div>
           </div>
-          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#E4E7EC] bg-white px-3 py-1.5 text-xs font-medium text-[#475467] shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+          <span className="inline-flex w-fit items-center gap-2 rounded-full border border-ink-200 bg-surface px-3 py-1.5 text-xs font-medium text-ink-600 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
             <LiveDot /> Live headlines refresh every 10 minutes
           </span>
         </div>
@@ -148,7 +148,7 @@ export default function SectorMasterView() {
       {/* Jump navigation */}
       <nav
         aria-label="Sections on this page"
-        className="sticky top-16 z-30 -mx-1 flex gap-1.5 overflow-x-auto rounded-full border border-[#EEF0F3] bg-white/85 p-1.5 shadow-[0_8px_24px_-18px_rgb(16_24_40/0.3)] backdrop-blur-xl [scrollbar-width:none]"
+        className="sticky top-16 z-30 -mx-1 flex gap-1.5 overflow-x-auto rounded-full border border-ink-50 bg-surface/85 p-1.5 shadow-[0_8px_24px_-18px_rgb(16_24_40/0.3)] backdrop-blur-xl [scrollbar-width:none]"
       >
         {SECTIONS.map((s) => (
           <a
@@ -208,7 +208,7 @@ export default function SectorMasterView() {
             <PortfolioHealthChart data={healthChart} />
           ) : (
             <ChartCard title="Health of our startups" icon={Activity} tone="emerald">
-              <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-[#E4E7EC] bg-[#FCFCFD]">
+              <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-ink-200 bg-ink-25">
                 {healthChart.length === 1 ? (
                   <EmptyState
                     size="compact"
@@ -254,7 +254,7 @@ export default function SectorMasterView() {
               {profile.regulators.map((r) => (
                 <li key={r.name} className="text-xs">
                   <ExtLink href={r.url}>{r.name}</ExtLink>
-                  <p className="mt-0.5 text-[#667085]">{r.role}</p>
+                  <p className="mt-0.5 text-ink-500">{r.role}</p>
                 </li>
               ))}
             </ul>
@@ -289,7 +289,7 @@ export default function SectorMasterView() {
               <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--tint-emerald-fg)]">
                 <TrendingUp className="h-3.5 w-3.5" aria-hidden="true" /> Tailwinds
               </h4>
-              <ul className="mt-2 space-y-1.5 text-xs text-[#344054]">
+              <ul className="mt-2 space-y-1.5 text-xs text-ink-700">
                 {profile.market.drivers.map((d) => (
                   <li key={d} className="flex gap-2">
                     <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]" aria-hidden="true" />
@@ -302,7 +302,7 @@ export default function SectorMasterView() {
               <h4 className="flex items-center gap-1.5 text-xs font-semibold text-[var(--tint-rose-fg)]">
                 <TrendingDown className="h-3.5 w-3.5" aria-hidden="true" /> Headwinds
               </h4>
-              <ul className="mt-2 space-y-1.5 text-xs text-[#344054]">
+              <ul className="mt-2 space-y-1.5 text-xs text-ink-700">
                 {profile.market.headwinds.map((d) => (
                   <li key={d} className="flex gap-2">
                     <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#F43F5E]" aria-hidden="true" />
@@ -311,7 +311,7 @@ export default function SectorMasterView() {
                 ))}
               </ul>
             </div>
-            <p className="mt-3 text-[11px] text-[#98A2B3]">FITT analyst view · reviewed {profile.market.asOf}</p>
+            <p className="mt-3 text-[11px] text-ink-400">FITT analyst view · reviewed {profile.market.asOf}</p>
           </Panel>
           <div className="lg:col-span-2">
             <LiveFeed
@@ -333,7 +333,7 @@ export default function SectorMasterView() {
           <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tracked companies">
             {profile.competitors.map((c) => (
               <li key={c}>
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#E4E7EC] bg-white py-1 pl-1 pr-3 text-xs font-medium text-[#344054]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-ink-200 bg-surface py-1 pl-1 pr-3 text-xs font-medium text-ink-700">
                   <ToneAvatar name={c} size="xs" />
                   {c}
                 </span>
@@ -381,24 +381,24 @@ export default function SectorMasterView() {
                 <li key={startup.id}>
                   <Link
                     href={`/startups/${startup.id}`}
-                    className="group flex h-full flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
+                    className="group flex h-full flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
                   >
                     <div className="flex items-start gap-3">
                       <ToneAvatar name={startup.name} square />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-semibold text-[#101828]">{startup.name}</div>
-                        <div className="mt-0.5 line-clamp-1 text-xs text-[#667085]">{startup.oneLiner}</div>
+                        <div className="truncate text-sm font-semibold text-ink-900">{startup.name}</div>
+                        <div className="mt-0.5 line-clamp-1 text-xs text-ink-500">{startup.oneLiner}</div>
                       </div>
                       <ArrowUpRight
-                        className="h-4 w-4 shrink-0 text-[#98A2B3] transition-colors group-hover:text-[var(--tint-ocean-fg)]"
+                        className="h-4 w-4 shrink-0 text-ink-400 transition-colors group-hover:text-[var(--tint-ocean-fg)]"
                         aria-hidden="true"
                       />
                     </div>
                     <div className="mt-4 flex items-center gap-3">
-                      <span className="whitespace-nowrap text-xs text-[#667085]">
-                        Health <b className="font-semibold tabular-nums text-[#101828]">{health ? `${health.total}/100` : '—'}</b>
+                      <span className="whitespace-nowrap text-xs text-ink-500">
+                        Health <b className="font-semibold tabular-nums text-ink-900">{health ? `${health.total}/100` : '—'}</b>
                       </span>
-                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EEF1F5]">
+                      <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-ink-50">
                         {health && <span className={cn('block h-full rounded-full', hTone.solid)} style={{ width: `${health.total}%` }} />}
                       </span>
                     </div>
@@ -440,10 +440,10 @@ function Section({
       <div className="flex items-center gap-3">
         <ToneIcon tone={tone} icon={icon} gradient />
         <div className="min-w-0">
-          <h2 id={`${id}-title`} className="font-heading text-[1.25rem] font-semibold leading-tight tracking-[-0.025em] text-[#101828]">
+          <h2 id={`${id}-title`} className="font-heading text-[1.25rem] font-semibold leading-tight tracking-[-0.025em] text-ink-900">
             {title}
           </h2>
-          <p className="mt-0.5 text-[0.8125rem] text-[#667085]">{subtitle}</p>
+          <p className="mt-0.5 text-[0.8125rem] text-ink-500">{subtitle}</p>
         </div>
       </div>
       {children}
@@ -454,7 +454,7 @@ function Section({
 /** White card shell shared by the sector page's static panels. */
 function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)]', className)}>
+    <div className={cn('rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[var(--shadow-card)]', className)}>
       {children}
     </div>
   );
@@ -462,7 +462,7 @@ function Panel({ children, className }: { children: React.ReactNode; className?:
 
 function PanelTitle({ icon, tone, children, className }: { icon: typeof Gavel; tone: Tone; children: React.ReactNode; className?: string }) {
   return (
-    <h3 className={cn('flex items-center gap-3 font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-[#101828]', className)}>
+    <h3 className={cn('flex items-center gap-3 font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-ink-900', className)}>
       <ToneIcon tone={tone} icon={icon} size="sm" />
       {children}
     </h3>
@@ -483,8 +483,8 @@ function RegList({
   empty: string;
 }) {
   return (
-    <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)]">
-      <div className="flex items-center gap-3 border-b border-[#F0F2F5] px-5 py-4">
+    <div className="overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface shadow-[var(--shadow-card)]">
+      <div className="flex items-center gap-3 border-b border-ink-50 px-5 py-4">
         <PanelTitle icon={icon} tone={tone}>
           {title}
         </PanelTitle>
@@ -495,27 +495,27 @@ function RegList({
       {items.length === 0 ? (
         <EmptyState size="compact" icon={icon} tone="neutral" title={empty} />
       ) : (
-        <ul className="divide-y divide-[#F0F2F5]">
+        <ul className="divide-y divide-ink-50">
           {items.map((r) => (
             <li key={r.item.id} className="space-y-2 px-5 py-4">
               <div className="flex flex-wrap items-center gap-2">
                 <ImpactBadge level={r.impact} />
-                <span className="text-[11px] font-medium text-[#667085]">
+                <span className="text-[11px] font-medium text-ink-500">
                   {r.item.authority} · {r.item.status.charAt(0) + r.item.status.slice(1).toLowerCase()}
                 </span>
               </div>
-              <p className="text-[13px] font-semibold leading-snug text-[#101828]">{r.item.title}</p>
-              <p className="text-xs leading-5 text-[#475467]">{r.item.summary}</p>
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#667085]">
+              <p className="text-[13px] font-semibold leading-snug text-ink-900">{r.item.title}</p>
+              <p className="text-xs leading-5 text-ink-600">{r.item.summary}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-500">
                 {r.keyDate && (
                   <span className="inline-flex items-center gap-1">
                     <CalendarClock className="h-3 w-3" aria-hidden="true" />
-                    {r.keyDate.label}: <b className="font-semibold text-[#344054]">{fmtDate(r.keyDate.date)}</b>
+                    {r.keyDate.label}: <b className="font-semibold text-ink-700">{fmtDate(r.keyDate.date)}</b>
                   </span>
                 )}
                 <span>
                   Affects{' '}
-                  <b className="font-semibold text-[#344054]">
+                  <b className="font-semibold text-ink-700">
                     {r.affected.length ? r.affected.map((s) => s.name).join(', ') : 'none of our startups'}
                   </b>
                 </span>
@@ -525,7 +525,7 @@ function RegList({
                   <summary className="w-fit cursor-pointer select-none rounded font-semibold text-[var(--tint-ocean-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]">
                     What to check with founders
                   </summary>
-                  <ul className="mt-2 space-y-1 rounded-xl bg-[var(--tint-ocean-bg)] p-3 text-[#344054] ring-1 ring-inset ring-[var(--tint-ocean-ring)]">
+                  <ul className="mt-2 space-y-1 rounded-xl bg-[var(--tint-ocean-bg)] p-3 text-ink-700 ring-1 ring-inset ring-[var(--tint-ocean-ring)]">
                     {r.item.whatToCheck.map((w) => (
                       <li key={w} className="flex gap-2">
                         <span className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#2563EB]" aria-hidden="true" />
@@ -571,18 +571,18 @@ function FigureCard({
           action={<ExtLink href={research} className="text-xs">Research latest reports</ExtLink>}
         />
       ) : (
-        <ul className="mt-4 divide-y divide-[#F0F2F5]">
+        <ul className="mt-4 divide-y divide-ink-50">
           {figures.map((f) => (
             <li key={f.label} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
               <div className="min-w-0">
-                <div className="text-xs font-medium text-[#344054]">{f.label}</div>
-                <div className="mt-0.5 text-[11px] text-[#98A2B3]">
+                <div className="text-xs font-medium text-ink-700">{f.label}</div>
+                <div className="mt-0.5 text-[11px] text-ink-400">
                   Source: <ExtLink href={f.url}>{f.source}</ExtLink>
                 </div>
               </div>
               <div className="shrink-0 text-right">
                 <div className={cn('font-heading text-xl font-semibold tabular-nums tracking-[-0.03em]', TONES[tone].text)}>{f.value}</div>
-                <div className="text-[11px] text-[#667085]">{f.period}</div>
+                <div className="text-[11px] text-ink-500">{f.period}</div>
               </div>
             </li>
           ))}
@@ -600,10 +600,10 @@ function SchemeList({ title, icon, schemes }: { title: string; icon: typeof Gave
       </PanelTitle>
       <ul className="mt-4 space-y-3">
         {schemes.map((s) => (
-          <li key={s.name} className="rounded-2xl border border-[#EEF0F3] bg-[#FCFCFD] p-3.5 text-xs">
-            <div className="font-semibold text-[#101828]">{s.name}</div>
-            <div className="mt-0.5 text-[11px] text-[#667085]">{s.body}</div>
-            <p className="mt-1.5 leading-5 text-[#475467]">{s.what}</p>
+          <li key={s.name} className="rounded-2xl border border-ink-50 bg-ink-25 p-3.5 text-xs">
+            <div className="font-semibold text-ink-900">{s.name}</div>
+            <div className="mt-0.5 text-[11px] text-ink-500">{s.body}</div>
+            <p className="mt-1.5 leading-5 text-ink-600">{s.what}</p>
             <ExtLink href={s.url} className="mt-1.5 text-[11px]">
               Visit official site
             </ExtLink>

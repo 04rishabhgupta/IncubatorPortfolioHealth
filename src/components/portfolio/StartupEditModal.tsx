@@ -180,9 +180,9 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
         />
 
         {/* Excel Re-upload banner */}
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#F0F2F5] bg-[#FAFBFC] px-6 py-3">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-ink-50 bg-[#FAFBFC] px-6 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="text-xs font-medium text-[#475467]">Re-sync from Excel:</span>
+            <span className="text-xs font-medium text-ink-600">Re-sync from Excel:</span>
             <input
               ref={fileInputRef}
               type="file"
@@ -196,7 +196,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
               size="sm"
               onClick={() => fileInputRef.current?.click()}
               disabled={parsing}
-              className="gap-1.5 bg-white font-semibold text-[var(--tint-ocean-fg)]"
+              className="gap-1.5 bg-surface font-semibold text-[var(--tint-ocean-fg)]"
             >
               <Upload className="h-3.5 w-3.5" />
               {parsing ? 'Parsing...' : 'Upload Updated Excel'}
@@ -204,7 +204,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-medium text-[#475467]">Current Investibility:</span>
+            <span className="font-medium text-ink-600">Current Investibility:</span>
             <TonePill tone="violet" className="tabular-nums">
               {investibility.total}/100 (Grade {investibility.grade})
             </TonePill>
@@ -353,7 +353,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
             </div>
 
             {/* Assignments */}
-            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-[#F9FAFB] p-4 ring-1 ring-inset ring-[#EEF0F3] sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 rounded-2xl bg-ink-25 p-4 ring-1 ring-inset ring-ink-50 sm:grid-cols-2">
               <div>
                 <label htmlFor="edit-manager" className={modalStyles.label}>
                   Managing Portfolio Head
@@ -409,7 +409,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
 
             {/* Delete Section */}
             {canDelete && (
-              <div className="border-t border-[#F0F2F5] pt-4">
+              <div className="border-t border-ink-50 pt-4">
                 {!confirmDelete ? (
                   <button
                     type="button"
@@ -425,7 +425,7 @@ export function StartupEditModal({ startup, isOpen, onClose, onDeleted }: Startu
                       Are you sure? This will remove <b>{startup.name}</b> and its records.
                     </span>
                     <div className="flex shrink-0 gap-2">
-                      <Button type="button" variant="outline" size="xs" onClick={() => setConfirmDelete(false)} className="bg-white">
+                      <Button type="button" variant="outline" size="xs" onClick={() => setConfirmDelete(false)} className="bg-surface">
                         Cancel
                       </Button>
                       <Button type="button" variant="rose" size="xs" onClick={handleDelete}>
@@ -461,7 +461,7 @@ function SelectField({ className, children, ...props }: React.SelectHTMLAttribut
       <select {...props} className={cn(modalStyles.field, 'cursor-pointer appearance-none truncate pr-10', className)}>
         {children}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden />
     </div>
   );
 }

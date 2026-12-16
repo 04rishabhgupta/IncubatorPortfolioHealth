@@ -53,7 +53,7 @@ const MATCH_TONE: Record<MentorMatch['status'], Tone> = {
 /** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
 function TabCount({ n }: { n: number }) {
   return (
-    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-surface/20 group-data-active/tab:text-white">
       {n}
     </span>
   );
@@ -64,16 +64,16 @@ function StartupLink({ id, name }: { id: string; name: string }) {
   return (
     <Link href={`/startups/${id}`} className="group/link flex items-center gap-3">
       <ToneAvatar name={name} size="sm" square />
-      <span className="font-medium text-[#101828] group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
+      <span className="font-medium text-ink-900 group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
         {name}
       </span>
-      <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+      <ExternalLink className="h-3 w-3 text-ink-400" />
     </Link>
   );
 }
 
-const pillTag = 'rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-medium text-[#344054]';
-const chipWell = 'flex flex-wrap gap-1.5 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-2.5';
+const pillTag = 'rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-medium text-ink-700';
+const chipWell = 'flex flex-wrap gap-1.5 rounded-2xl border border-ink-100 bg-ink-25 p-2.5';
 
 const ALL_EXPERTISE: MCExpertise[] = [
   'Fundraising',
@@ -539,24 +539,24 @@ export default function MentorConnectPage() {
                       const conf = users.find((u) => u.id === m.confirmedBy);
                       return (
                         <TableRow key={m.id}>
-                          <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                          <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-ink-400">-</span>}</TableCell>
                           <TableCell>
                             <div className="flex items-center gap-3">
                               <ToneAvatar name={mentor?.name || m.mentorId} size="sm" />
                               <div className="min-w-0 leading-tight">
-                                <p className="font-medium text-[#101828]">{mentor?.name || m.mentorId}</p>
-                                {mentor?.title && <p className="mt-0.5 max-w-[260px] truncate text-xs text-[#667085]">{mentor.title}</p>}
+                                <p className="font-medium text-ink-900">{mentor?.name || m.mentorId}</p>
+                                {mentor?.title && <p className="mt-0.5 max-w-[260px] truncate text-xs text-ink-500">{mentor.title}</p>}
                               </div>
                             </div>
                           </TableCell>
-                          <TableCell className="text-[13px] text-[#475467]">{conf?.label || 'Staff'}</TableCell>
+                          <TableCell className="text-[13px] text-ink-600">{conf?.label || 'Staff'}</TableCell>
                           <TableCell>
                             <TonePill tone={MATCH_TONE[m.status] ?? 'neutral'} dot className="capitalize">
                               {m.status.toLowerCase()}
                             </TonePill>
                           </TableCell>
-                          <TableCell className="text-[13px] text-[#667085]">
-                            <span className="font-semibold tabular-nums text-[#101828]">{m.sessions.length}</span> sessions
+                          <TableCell className="text-[13px] text-ink-500">
+                            <span className="font-semibold tabular-nums text-ink-900">{m.sessions.length}</span> sessions
                           </TableCell>
                           <TableCell className="text-right">
                             <Button size="xs" variant="outline" onClick={() => setSessionModalMatch(m)}>
@@ -625,10 +625,10 @@ export default function MentorConnectPage() {
                       const matchedMentor = r.mentorId ? mentors.find((m) => m.id === r.mentorId) : undefined;
                       return (
                         <TableRow key={r.id}>
-                          <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
+                          <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-ink-400">-</span>}</TableCell>
                           <TableCell className="min-w-[220px] max-w-xs whitespace-normal">
-                            <p className="line-clamp-2 text-[13px] font-medium text-[#101828]">{r.challenge}</p>
-                            {r.note && <p className="mt-0.5 text-xs text-[#667085]">{r.note}</p>}
+                            <p className="line-clamp-2 text-[13px] font-medium text-ink-900">{r.challenge}</p>
+                            {r.note && <p className="mt-0.5 text-xs text-ink-500">{r.note}</p>}
                           </TableCell>
                           <TableCell className="whitespace-normal">
                             <div className="flex max-w-[260px] flex-wrap gap-1">
@@ -639,13 +639,13 @@ export default function MentorConnectPage() {
                               ))}
                             </div>
                           </TableCell>
-                          <TableCell className="tabular-nums text-[#475467]">{r.createdOn}</TableCell>
+                          <TableCell className="tabular-nums text-ink-600">{r.createdOn}</TableCell>
                           <TableCell>
                             <TonePill tone={REQUEST_TONE[r.status] ?? 'neutral'} dot className="capitalize">
                               {r.status.toLowerCase()}
                             </TonePill>
                             {matchedMentor && (
-                              <span className="mt-1 block text-xs text-[#667085]">Matched: {matchedMentor.name}</span>
+                              <span className="mt-1 block text-xs text-ink-500">Matched: {matchedMentor.name}</span>
                             )}
                           </TableCell>
                           <TableCell className="text-right">
@@ -675,10 +675,10 @@ export default function MentorConnectPage() {
             <div className="flex items-center gap-3">
               <ToneIcon tone="violet" icon={UserCheck} gradient />
               <div>
-                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink-900">
                   Vetted Mentor Network ({mentors.length})
                 </h2>
-                <p className="text-[13px] text-[#667085]">Domain experts, functional advisors, and institutional leaders</p>
+                <p className="text-[13px] text-ink-500">Domain experts, functional advisors, and institutional leaders</p>
               </div>
             </div>
             {canManageMentor && (
@@ -717,14 +717,14 @@ export default function MentorConnectPage() {
                 return (
                   <div
                     key={m.id}
-                    className="relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
+                    className="relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]"
                   >
                     <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-violet)]" />
                     <div className="flex items-start gap-3">
                       <ToneAvatar name={m.name} size="lg" />
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">{m.name}</h3>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-[#667085]">{m.title}</p>
+                        <h3 className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-ink-900">{m.name}</h3>
+                        <p className="mt-0.5 line-clamp-2 text-xs text-ink-500">{m.title}</p>
                       </div>
                       <TonePill tone={isFull ? 'rose' : 'emerald'} dot className="shrink-0 tabular-nums">
                         {activeCount} / {m.maxActiveMatches} Active
@@ -732,10 +732,10 @@ export default function MentorConnectPage() {
                     </div>
 
                     {(m.phone || m.linkedin) && (
-                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#667085]">
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-500">
                         {m.phone && (
                           <span className="inline-flex items-center gap-1 tabular-nums">
-                            <Phone className="h-3 w-3 text-[#98A2B3]" />
+                            <Phone className="h-3 w-3 text-ink-400" />
                             {m.phone}
                           </span>
                         )}
@@ -771,11 +771,11 @@ export default function MentorConnectPage() {
                       ))}
                     </div>
 
-                    <p className="mb-4 mt-3 line-clamp-3 text-xs leading-relaxed text-[#475467]">{m.bio}</p>
+                    <p className="mb-4 mt-3 line-clamp-3 text-xs leading-relaxed text-ink-600">{m.bio}</p>
 
-                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-[#F0F2F5] pt-3">
-                      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-[#667085]">
-                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" />
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-ink-50 pt-3">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-ink-500">
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-ink-400" />
                         <span className="truncate">{geography}</span>
                       </span>
                       <Button
@@ -906,8 +906,8 @@ export default function MentorConnectPage() {
 
             <form onSubmit={handleConfirmMatch} className="flex min-h-0 flex-1 flex-col">
               <div className={cn(modalStyles.body, 'space-y-4')}>
-                <div className="rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-3.5 text-[13px] leading-relaxed text-[#344054]">
-                  <span className="mb-1 block text-xs font-semibold text-[#101828]">Challenge Request:</span>
+                <div className="rounded-2xl border border-ink-100 bg-ink-25 p-3.5 text-[13px] leading-relaxed text-ink-700">
+                  <span className="mb-1 block text-xs font-semibold text-ink-900">Challenge Request:</span>
                   {respondingRequest.challenge}
                 </div>
 
@@ -1154,10 +1154,10 @@ export default function MentorConnectPage() {
                 {/* Row 4: Areas of Expertise */}
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
-                    <span className="text-[13px] font-medium text-[#344054]">
+                    <span className="text-[13px] font-medium text-ink-700">
                       Areas of Expertise * ({mentorExpertise.length} selected)
                     </span>
-                    <span className="text-[11px] text-[#98A2B3]">Click to select/deselect</span>
+                    <span className="text-[11px] text-ink-400">Click to select/deselect</span>
                   </div>
                   <div className={cn(chipWell, 'max-h-40 overflow-y-auto')}>
                     {ALL_EXPERTISE.map((exp) => {
@@ -1180,10 +1180,10 @@ export default function MentorConnectPage() {
                 {/* Row 5: Sectors */}
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
-                    <span className="text-[13px] font-medium text-[#344054]">
+                    <span className="text-[13px] font-medium text-ink-700">
                       Target Industry Sectors ({mentorSectors.length} selected)
                     </span>
-                    <span className="text-[11px] text-[#98A2B3]">Click to select/deselect</span>
+                    <span className="text-[11px] text-ink-400">Click to select/deselect</span>
                   </div>
                   <div className={chipWell}>
                     {ALL_SECTORS.map((sec) => {
@@ -1206,10 +1206,10 @@ export default function MentorConnectPage() {
                 {/* Row 6: Stage Focus */}
                 <div>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
-                    <span className="text-[13px] font-medium text-[#344054]">
+                    <span className="text-[13px] font-medium text-ink-700">
                       Stage Focus ({mentorStages.length} selected)
                     </span>
-                    <span className="text-[11px] text-[#98A2B3]">Click to select/deselect</span>
+                    <span className="text-[11px] text-ink-400">Click to select/deselect</span>
                   </div>
                   <div className={chipWell}>
                     {ALL_STAGES.map((stg) => {

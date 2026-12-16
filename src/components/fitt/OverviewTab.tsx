@@ -80,7 +80,7 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
           <span className="inline-flex items-center rounded-full bg-[image:var(--grad-violet)] px-3 py-1 text-[13px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(124_58_237/0.8)]">
             {investibility ? `AI Investibility: ${investibility.total}/100 (Grade ${investibility.grade})` : 'AI Investibility: Pending Analysis'}
           </span>
-          <span className="min-w-0 flex-[1_1_260px] text-[12.5px] leading-relaxed text-[#475467]">
+          <span className="min-w-0 flex-[1_1_260px] text-[12.5px] leading-relaxed text-ink-600">
             Institutional syndicate readiness evaluated across Team, Market TAM, Patent IP, and Capital Efficiency.
           </span>
         </div>
@@ -132,7 +132,7 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
           <table className={styles.table}>
             <tbody>
               {tracker.nextPmActions.map((a, i) => (
-                <tr key={i}><td className="font-medium !text-[#101828]">{a.label}</td><td className={cx(styles.note, 'whitespace-nowrap text-right')}>{a.note}</td></tr>
+                <tr key={i}><td className="font-medium !text-ink-900">{a.label}</td><td className={cx(styles.note, 'whitespace-nowrap text-right')}>{a.note}</td></tr>
               ))}
             </tbody>
           </table>

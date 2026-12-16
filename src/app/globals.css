@@ -83,6 +83,20 @@
   --color-blue-900: #001b3c;
   --color-blue-950: #00132d;
 
+  /* Neutral ink scale + card surface. Light values here; dark values in `.dark` below.
+     Use these (text-ink-900, border-ink-200, bg-surface...) instead of raw greys. */
+  --color-surface: #FFFFFF;
+  --color-ink-25: #F9FAFB;
+  --color-ink-50: #F2F4F7;
+  --color-ink-100: #EAECF0;
+  --color-ink-200: #E4E7EC;
+  --color-ink-300: #D0D5DD;
+  --color-ink-400: #98A2B3;
+  --color-ink-500: #667085;
+  --color-ink-600: #475467;
+  --color-ink-700: #344054;
+  --color-ink-800: #1D2939;
+  --color-ink-900: #101828;
   /* M3 shape scale */
   --radius-xs: 4px;     /* extra-small */
   --radius-sm: 8px;     /* small */
@@ -312,6 +326,27 @@
 }
 
 .dark {
+  color-scheme: dark;
+  --chart-grid: #232D43;
+  --chart-tick: #98A2B3;
+  --color-surface: #131A2A;
+  --color-ink-25: #172033;
+  --color-ink-50: #1C2539;
+  --color-ink-100: #232D43;
+  --color-ink-200: #2B3650;
+  --color-ink-300: #3B4763;
+  --color-ink-400: #7D889F;
+  --color-ink-500: #98A2B3;
+  --color-ink-600: #B3BBC9;
+  --color-ink-700: #CBD2DD;
+  --color-ink-800: #E4E7EC;
+  --color-ink-900: #F2F4F7;
+  --tint-ocean-bg: rgb(37 99 235 / 0.16);   --tint-ocean-fg: #93C5FD;   --tint-ocean-ring: rgb(96 165 250 / 0.35);
+  --tint-emerald-bg: rgb(16 185 129 / 0.14); --tint-emerald-fg: #6EE7B7; --tint-emerald-ring: rgb(52 211 153 / 0.32);
+  --tint-violet-bg: rgb(139 92 246 / 0.16);  --tint-violet-fg: #C4B5FD;  --tint-violet-ring: rgb(167 139 250 / 0.35);
+  --tint-amber-bg: rgb(245 158 11 / 0.14);   --tint-amber-fg: #FCD34D;   --tint-amber-ring: rgb(251 191 36 / 0.32);
+  --tint-rose-bg: rgb(244 63 94 / 0.15);     --tint-rose-fg: #FDA4AF;    --tint-rose-ring: rgb(251 113 133 / 0.35);
+  --tint-neutral-bg: #1C2539; --tint-neutral-fg: #CBD2DD; --tint-neutral-ring: #2B3650;
   /* M3 colour roles — dark */
   --md-primary: #a7c8ff;
   --md-on-primary: #04305f;
@@ -479,6 +514,13 @@ table { border-collapse: separate; border-spacing: 0; }
     radial-gradient(900px 520px at 100% 0%, rgb(237 233 254 / 0.6) 0%, transparent 70%),
     radial-gradient(900px 600px at 50% 100%, rgb(209 250 229 / 0.35) 0%, transparent 70%),
     #F8FAFC;
+}
+.dark .folio-canvas {
+  background:
+    radial-gradient(1000px 560px at 0% 0%, rgb(37 99 235 / 0.14) 0%, transparent 70%),
+    radial-gradient(900px 520px at 100% 0%, rgb(124 58 237 / 0.14) 0%, transparent 70%),
+    radial-gradient(900px 600px at 50% 100%, rgb(16 185 129 / 0.08) 0%, transparent 70%),
+    #0B1120;
 }
 @layer components {
   /* Card titles: a leading icon becomes a tinted chip; Card tone="…" turns it into a gradient chip */

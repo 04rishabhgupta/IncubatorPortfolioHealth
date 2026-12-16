@@ -69,14 +69,14 @@ export function GaugeChartComponent({
           <span className="font-heading text-2xl font-semibold tabular-nums tracking-[-0.03em]" style={{ color }}>
             {value}{unit}
           </span>
-          <span className="text-[11px] font-semibold text-[#667085]">
+          <span className="text-[11px] font-semibold text-ink-500">
             {title}
           </span>
         </div>
       </div>
 
       {subtitle && (
-        <p className="mt-2 max-w-xs text-center text-xs leading-relaxed text-[#475467]">
+        <p className="mt-2 max-w-xs text-center text-xs leading-relaxed text-ink-600">
           {subtitle}
         </p>
       )}

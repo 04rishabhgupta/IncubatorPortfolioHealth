@@ -86,14 +86,14 @@ export default function StartupPage() {
       return (
         <div className="p-8 flex flex-col items-center justify-center min-h-[50vh] gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#2563EB] border-t-transparent" />
-          <p className="text-sm font-medium text-[#667085]">Loading startup...</p>
+          <p className="text-sm font-medium text-ink-500">Loading startup...</p>
         </div>
       );
     }
     return (
       <div className="p-8 flex flex-col items-center justify-center min-h-[50vh]">
-        <h1 className="mb-2 font-heading text-4xl font-semibold tracking-[-0.04em] text-[#101828]">404</h1>
-        <p className="text-lg text-[#667085]">Startup not found.</p>
+        <h1 className="mb-2 font-heading text-4xl font-semibold tracking-[-0.04em] text-ink-900">404</h1>
+        <p className="text-lg text-ink-500">Startup not found.</p>
         <Button className="mt-4" onClick={() => router.push('/portfolio')}>Return to Portfolio</Button>
       </div>
     );
@@ -234,7 +234,7 @@ export default function StartupPage() {
         <button
           type="button"
           onClick={() => router.back()}
-          className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#667085] transition-colors hover:text-[#101828]"
+          className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500 transition-colors hover:text-ink-900"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Back
         </button>
@@ -284,10 +284,10 @@ export default function StartupPage() {
             </>
           }
         />
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-[#667085]">
-          <span>Manager: <span className="font-semibold text-[#101828]">{manager?.label}</span></span>
-          <span>Associate: <span className="font-semibold text-[#101828]">{associate?.label || 'Unassigned'}</span></span>
-          <span>Cohort: <span className="font-semibold text-[#101828]">{startup.cohort}</span></span>
+        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] text-ink-500">
+          <span>Manager: <span className="font-semibold text-ink-900">{manager?.label}</span></span>
+          <span>Associate: <span className="font-semibold text-ink-900">{associate?.label || 'Unassigned'}</span></span>
+          <span>Cohort: <span className="font-semibold text-ink-900">{startup.cohort}</span></span>
         </div>
       </div>
 
@@ -309,7 +309,7 @@ export default function StartupPage() {
           <TabsContent value="overview" className="space-y-6">
             {attentionRules.length > 0 && (
               <div className="rounded-[var(--card-radius)] border border-[#FBD0D6] bg-[linear-gradient(120deg,#FFF5F6_0%,#FFF8EE_100%)] p-5 shadow-[0_12px_28px_-22px_rgb(225_29_72/0.45)]">
-                <h3 className="mb-3 flex items-center gap-3 font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+                <h3 className="mb-3 flex items-center gap-3 font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink-900">
                   <ToneIcon tone="rose" icon={AlertCircle} gradient size="sm" /> Needs Attention
                 </h3>
                 <ul className="list-disc space-y-1 pl-[3.25rem] text-sm text-[var(--tint-rose-fg)] marker:text-[#FB7185]">
@@ -396,8 +396,8 @@ export default function StartupPage() {
                       <div key={m.id} className="flex items-start gap-3">
                         {m.status === 'COMPLETED' ? <CheckCircle2 className="mt-0.5 h-5 w-5 text-[#10B981]" /> : m.status === 'DELAYED' ? <XCircle className="mt-0.5 h-5 w-5 text-[#E11D48]" /> : <Clock className="mt-0.5 h-5 w-5 text-[#F59E0B]" />}
                         <div>
-                          <div className="text-sm font-semibold text-[#101828]">{m.title}</div>
-                          <div className="text-xs tabular-nums text-[#667085]">Target: {m.targetDate} {m.revisedDate && `(Revised: ${m.revisedDate})`}</div>
+                          <div className="text-sm font-semibold text-ink-900">{m.title}</div>
+                          <div className="text-xs tabular-nums text-ink-500">Target: {m.targetDate} {m.revisedDate && `(Revised: ${m.revisedDate})`}</div>
                         </div>
                       </div>
                     ))}
@@ -483,10 +483,10 @@ export default function StartupPage() {
                   {sDataRequests.map(req => {
                     const sub = sSubmissions.find(s => s.requestId === req.id);
                     return (
-                      <div key={req.id} className="flex items-center justify-between gap-3 rounded-2xl border border-[#EAECF0] bg-white p-4 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+                      <div key={req.id} className="flex items-center justify-between gap-3 rounded-2xl border border-ink-100 bg-surface p-4 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
                         <div>
-                          <div className="font-medium text-[#101828]">{req.title} <Badge className="ml-2" variant="outline">{req.type}</Badge></div>
-                          <div className="text-sm text-[#667085]">Due: {req.dueDate} • Status: {req.status}</div>
+                          <div className="font-medium text-ink-900">{req.title} <Badge className="ml-2" variant="outline">{req.type}</Badge></div>
+                          <div className="text-sm text-ink-500">Due: {req.dueDate} • Status: {req.status}</div>
                         </div>
                         <div>
                           {sub && <TonePill tone={sub.status === 'ACCEPTED' ? 'emerald' : 'amber'} dot>{sub.status}</TonePill>}
@@ -506,15 +506,15 @@ export default function StartupPage() {
                 <div className="space-y-4">
                   {sAssessments.length === 0 && <EmptyState size="compact" icon={HeartPulse} tone="violet" title="No assessments found." />}
                   {sAssessments.map(a => (
-                    <div key={a.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
+                    <div key={a.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-surface shadow-[var(--shadow-card)]">
                       <div className="flex justify-between items-center mb-2">
-                        <div className="font-heading text-base font-semibold text-[#101828]">{a.month} <TonePill tone={statusTone(a.status)} className="ml-2">{a.status}</TonePill></div>
+                        <div className="font-heading text-base font-semibold text-ink-900">{a.month} <TonePill tone={statusTone(a.status)} className="ml-2">{a.status}</TonePill></div>
                         <div className="flex items-center gap-2">
-                          <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.03em] text-[#101828]">{a.total}</span>
+                          <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.03em] text-ink-900">{a.total}</span>
                           <BandPill band={a.band}>{a.band}</BandPill>
                         </div>
                       </div>
-                      <div className="space-y-1 text-sm text-[#475467]">
+                      <div className="space-y-1 text-sm text-ink-600">
                         <div><span className="font-semibold text-[var(--tint-emerald-fg)]">Strengths:</span> {a.strengths}</div>
                         <div><span className="font-semibold text-[var(--tint-rose-fg)]">Concerns:</span> {a.concerns}</div>
                       </div>
@@ -532,15 +532,15 @@ export default function StartupPage() {
                 {sMatches.length === 0 ? <EmptyState size="compact" icon={Users} tone="violet" title="No active mentor matches." /> : (
                   <div className="space-y-4">
                     {sMatches.map(m => (
-                      <div key={m.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
-                        <div className="text-sm font-semibold text-[#101828]">Mentor ID: {m.mentorId} <TonePill tone={statusTone(m.status)} className="ml-2">{m.status}</TonePill></div>
-                        <div className="mt-1 text-sm tabular-nums text-[#667085]">Confirmed: {m.confirmedOn}</div>
+                      <div key={m.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-surface shadow-[var(--shadow-card)]">
+                        <div className="text-sm font-semibold text-ink-900">Mentor ID: {m.mentorId} <TonePill tone={statusTone(m.status)} className="ml-2">{m.status}</TonePill></div>
+                        <div className="mt-1 text-sm tabular-nums text-ink-500">Confirmed: {m.confirmedOn}</div>
                         <div className="mt-3 text-sm">
-                          <div className="font-semibold text-[#101828]">Sessions ({m.sessions.length})</div>
+                          <div className="font-semibold text-ink-900">Sessions ({m.sessions.length})</div>
                           {m.sessions.map(sess => (
                             <div key={sess.id} className="mt-1.5 border-l-2 border-[var(--tint-violet-ring)] pl-3">
-                              <div className="text-[#101828]">{sess.date} - {sess.topic}</div>
-                              <div className="text-xs text-[#667085]">Next step: {sess.nextStep}</div>
+                              <div className="text-ink-900">{sess.date} - {sess.topic}</div>
+                              <div className="text-xs text-ink-500">Next step: {sess.nextStep}</div>
                             </div>
                           ))}
                         </div>
@@ -556,7 +556,7 @@ export default function StartupPage() {
              <Card tone="amber">
               <CardHeader><CardTitle><Scale />Regulatory Feed (Linked)</CardTitle></CardHeader>
               <CardContent>
-                <p className="text-sm text-[#667085]">Regulatory items associated with {startup.sector} and specific tags will appear here.</p>
+                <p className="text-sm text-ink-500">Regulatory items associated with {startup.sector} and specific tags will appear here.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {startup.regTags?.map(t => <TonePill key={t} tone="amber">{t}</TonePill>)}
                 </div>
@@ -570,13 +570,13 @@ export default function StartupPage() {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {sTeam.map(t => (
-                    <div key={t.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-white shadow-[var(--shadow-card)]">
+                    <div key={t.id} className="border border-[var(--card-border)] rounded-[var(--card-radius)] p-4 bg-surface shadow-[var(--shadow-card)]">
                       <div className="flex items-start gap-3">
                         <ToneAvatar name={t.name} size="md" />
                         <div className="min-w-0">
-                          <div className="font-heading text-base font-semibold text-[#101828]">{t.name}</div>
+                          <div className="font-heading text-base font-semibold text-ink-900">{t.name}</div>
                           <div className="text-sm font-semibold text-[var(--tint-ocean-fg)]">{t.role} {t.isFounder && '(Founder)'}</div>
-                          <div className="mt-1 text-sm text-[#667085]">{t.email} • {t.fullTime ? 'Full-time' : 'Part-time'}</div>
+                          <div className="mt-1 text-sm text-ink-500">{t.email} • {t.fullTime ? 'Full-time' : 'Part-time'}</div>
                         </div>
                       </div>
                     </div>
@@ -638,19 +638,19 @@ export default function StartupPage() {
                         return (
                           <div
                             key={p.id}
-                            className="p-4 rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--shadow-card)]"
+                            className="p-4 rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[var(--shadow-card)]"
                           >
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-semibold text-[#101828]">{inv?.firm || 'Investor Firm'}</span>
-                                <span className="text-xs text-[#667085]">({inv?.name || 'Partner'} • {p.round})</span>
+                                <span className="text-sm font-semibold text-ink-900">{inv?.firm || 'Investor Firm'}</span>
+                                <span className="text-xs text-ink-500">({inv?.name || 'Partner'} • {p.round})</span>
                                 <TonePill tone={statusTone(p.status)}>{p.status}</TonePill>
                               </div>
-                              <div className="mt-1 text-xs text-[#475467]">
+                              <div className="mt-1 text-xs text-ink-600">
                                 Target Ask: <b className="font-semibold text-[var(--tint-emerald-fg)]">{p.askAmount}</b>
                                 {p.nextAction && <span> • Next: {p.nextAction}</span>}
                               </div>
-                              {p.notes && <p className="mt-1 text-xs text-[#667085]">{p.notes}</p>}
+                              {p.notes && <p className="mt-1 text-xs text-ink-500">{p.notes}</p>}
                             </div>
                             <Button
                               size="sm"
@@ -675,19 +675,19 @@ export default function StartupPage() {
                 <CardHeader><CardTitle><Settings2 />Edit Details</CardTitle></CardHeader>
                 <CardContent className="space-y-4 max-w-lg">
                   <div className="space-y-2">
-                    <Label className="text-[13px] font-medium text-[#344054]">Startup Name</Label>
+                    <Label className="text-[13px] font-medium text-ink-700">Startup Name</Label>
                     <Input value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[13px] font-medium text-[#344054]">One-Liner</Label>
+                    <Label className="text-[13px] font-medium text-ink-700">One-Liner</Label>
                     <Input value={formData.oneLiner} onChange={e => setFormData({...formData, oneLiner: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[13px] font-medium text-[#344054]">Website</Label>
+                    <Label className="text-[13px] font-medium text-ink-700">Website</Label>
                     <Input value={formData.website} onChange={e => setFormData({...formData, website: e.target.value})} />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-[13px] font-medium text-[#344054]">City</Label>
+                    <Label className="text-[13px] font-medium text-ink-700">City</Label>
                     <Input value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} />
                   </div>
                   <Button onClick={handleSaveSettings}>Save Changes</Button>

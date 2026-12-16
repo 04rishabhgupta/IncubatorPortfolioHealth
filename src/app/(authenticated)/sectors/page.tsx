@@ -42,13 +42,13 @@ export default function SectorIntelligencePage() {
         actions={
           <label className="relative block w-full sm:w-72">
             <span className="sr-only">Search sectors</span>
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search sectors…"
-              className="h-10 w-full rounded-full border border-[#E4E7EC] bg-white pl-10 pr-4 text-sm text-[#101828] shadow-[0_1px_2px_rgb(16_24_40/0.04)] outline-none transition-[border-color,box-shadow] placeholder:text-[#98A2B3] hover:border-[#D0D5DD] focus-visible:border-[#457B9D] focus-visible:shadow-[0_0_0_4px_rgb(69_123_157/0.14)]"
+              className="h-10 w-full rounded-full border border-ink-200 bg-surface pl-10 pr-4 text-sm text-ink-900 shadow-[0_1px_2px_rgb(16_24_40/0.04)] outline-none transition-[border-color,box-shadow] placeholder:text-ink-400 hover:border-ink-300 focus-visible:border-[#457B9D] focus-visible:shadow-[0_0_0_4px_rgb(69_123_157/0.14)]"
             />
           </label>
         }
@@ -101,7 +101,7 @@ function SectorTile({
   return (
     <Link
       href={`/sectors/${p.sector}`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-24px_rgb(16_24_40/0.4)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary"
+      className="group relative flex h-full flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_44px_-24px_rgb(16_24_40/0.4)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-md-secondary"
       aria-label={`Open ${p.label} sector master view`}
     >
       {/* Gradient header band: white text sits on the dark stop (top-left) plus a soft scrim */}
@@ -111,7 +111,7 @@ function SectorTile({
           className="pointer-events-none absolute inset-0 -z-10"
           style={{ background: 'linear-gradient(105deg, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.1) 55%, transparent 85%)' }}
         />
-        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-surface/15 blur-2xl" />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 opacity-[0.16]"
@@ -123,7 +123,7 @@ function SectorTile({
           }}
         />
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-sm" aria-hidden="true">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-surface/15 backdrop-blur-sm" aria-hidden="true">
             <Icon className="h-5 w-5" />
           </span>
           <div className="min-w-0">
@@ -151,7 +151,7 @@ function SectorTile({
             {highCount > 0 ? (
               <span className="whitespace-nowrap rounded-full bg-[#E11D48] px-1.5 py-0.5 text-[10px] font-semibold text-white">{highCount} high</span>
             ) : (
-              <span className="whitespace-nowrap rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-[#E4E7EC]">0 high</span>
+              <span className="whitespace-nowrap rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-ink-200">0 high</span>
             )}
           </div>
           <p className="mt-3 font-heading text-[1.625rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{upcomingCount}</p>
@@ -162,7 +162,7 @@ function SectorTile({
             {portfolioCount ? (
               <span className="whitespace-nowrap rounded-full bg-[#047857] px-1.5 py-0.5 text-[10px] font-semibold text-white">active</span>
             ) : (
-              <span className="whitespace-nowrap rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-[#E4E7EC]">scouting</span>
+              <span className="whitespace-nowrap rounded-full bg-surface px-1.5 py-0.5 text-[10px] font-semibold ring-1 ring-inset ring-ink-200">scouting</span>
             )}
           </div>
           <p className="mt-3 font-heading text-[1.625rem] font-semibold leading-none tracking-[-0.03em] tabular-nums">{portfolioCount}</p>
@@ -171,20 +171,20 @@ function SectorTile({
 
       {/* Latest headline */}
       <div className="mt-auto px-5 pb-5 pt-4">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#EEF0F3] bg-[#FCFCFD] p-3 pl-4 transition-colors group-hover:border-[#E4E7EC] group-hover:bg-white">
+        <div className="flex items-center gap-3 rounded-2xl border border-ink-50 bg-ink-25 p-3 pl-4 transition-colors group-hover:border-ink-200 group-hover:bg-surface">
           <div className="min-w-0 flex-1">
-            <p className="flex items-center gap-2 whitespace-nowrap text-[11px] font-medium text-[#667085]">
+            <p className="flex items-center gap-2 whitespace-nowrap text-[11px] font-medium text-ink-500">
               <LiveDot /> Latest headline
             </p>
             {loading && !latest ? (
-              <div className="mt-2 h-3 w-4/5 rounded-full bg-[#EEF1F5] motion-safe:animate-pulse" aria-label="Loading headline" />
+              <div className="mt-2 h-3 w-4/5 rounded-full bg-ink-50 motion-safe:animate-pulse" aria-label="Loading headline" />
             ) : (
-              <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-[#101828]">
+              <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-ink-900">
                 {latest ? latest.title : 'Open the sector to see live news.'}
               </p>
             )}
             {latest && (
-              <p className="mt-1 truncate text-[11px] text-[#98A2B3]">
+              <p className="mt-1 truncate text-[11px] text-ink-400">
                 {latest.source}
                 {latest.publishedAt ? ` · ${timeAgo(latest.publishedAt)}` : ''}
               </p>

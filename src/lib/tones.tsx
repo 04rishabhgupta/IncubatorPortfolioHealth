@@ -78,8 +78,8 @@ export const TONES: Record<Tone, ToneClasses> = {
     soft: 'bg-[var(--tint-neutral-bg)] text-[var(--tint-neutral-fg)]',
     ring: 'ring-1 ring-inset ring-[var(--tint-neutral-ring)]',
     text: 'text-[var(--tint-neutral-fg)]',
-    solid: 'bg-[#98A2B3]',
-    hex: '#98A2B3',
+    solid: 'bg-ink-400',
+    hex: 'var(--color-ink-400)',
   },
 };
 
@@ -137,7 +137,7 @@ export function BandPill({ band, className, children }: { band: Band; className?
         className,
       )}
     >
-      <span className={cn('h-1.5 w-1.5 rounded-full', band === 'CRITICAL' ? 'bg-white' : tone.solid)} aria-hidden />
+      <span className={cn('h-1.5 w-1.5 rounded-full', band === 'CRITICAL' ? 'bg-surface' : tone.solid)} aria-hidden />
       {children ?? BAND_LABEL[band]}
     </span>
   );
@@ -253,6 +253,6 @@ export function chipClass(active: boolean) {
     'inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-medium transition-[background-color,color,border-color,box-shadow]',
     active
       ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)]'
-      : 'border border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:text-[#101828]',
+      : 'border border-ink-200 bg-surface text-ink-600 hover:border-ink-300 hover:text-ink-900',
   );
 }

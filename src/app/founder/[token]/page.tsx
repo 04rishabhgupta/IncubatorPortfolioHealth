@@ -45,7 +45,7 @@ export default async function FounderPortalPage({ params }: PageProps) {
   if (linkError || !link) {
     return (
       <div className="folio-canvas flex min-h-screen flex-col items-center justify-center p-6 text-center antialiased">
-        <div className="relative w-full max-w-md space-y-6 overflow-hidden rounded-[24px] border border-[var(--card-border)] bg-white p-8 shadow-[0_24px_60px_-28px_rgb(16_24_40/0.35)]">
+        <div className="relative w-full max-w-md space-y-6 overflow-hidden rounded-[24px] border border-[var(--card-border)] bg-surface p-8 shadow-[0_24px_60px_-28px_rgb(16_24_40/0.35)]">
           {/* Thin risk edge along the top */}
           <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-rose)]" />
           <ToneIcon tone="rose" icon={ShieldAlert} gradient size="lg" className="mx-auto h-14 w-14 [&>svg]:h-7 [&>svg]:w-7" />
@@ -54,15 +54,15 @@ export default async function FounderPortalPage({ params }: PageProps) {
             <TonePill tone="rose" dot className="text-[11px]">
               Access Restricted
             </TonePill>
-            <h1 className="font-heading text-2xl font-semibold tracking-[-0.03em] text-[#101828]">Invalid or Expired Link</h1>
-            <p className="text-sm leading-relaxed text-[#667085]">
+            <h1 className="font-heading text-2xl font-semibold tracking-[-0.03em] text-ink-900">Invalid or Expired Link</h1>
+            <p className="text-sm leading-relaxed text-ink-500">
               This founder portal magic link is invalid, has expired, or was revoked by incubator
               administration.
             </p>
           </div>
 
-          <div className="space-y-1.5 rounded-2xl bg-[#F9FAFB] p-4 text-left text-xs leading-5 text-[#475467] ring-1 ring-inset ring-[#EEF0F3]">
-            <p className="font-semibold text-[#101828]">What should I do?</p>
+          <div className="space-y-1.5 rounded-2xl bg-ink-25 p-4 text-left text-xs leading-5 text-ink-600 ring-1 ring-inset ring-ink-50">
+            <p className="font-semibold text-ink-900">What should I do?</p>
             <p>
               Please contact your assigned Portfolio Manager or Portfolio Head at FITT to request a fresh,
               active founder portal link.

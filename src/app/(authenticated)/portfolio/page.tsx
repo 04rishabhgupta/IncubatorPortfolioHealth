@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { TONES, TonePill, ToneAvatar, ToneIcon, type AccentTone } from '@/lib/tones';
-import { cn } from '@/lib/utils';
+import { cn, plural } from '@/lib/utils';
 import Link from 'next/link';
 import { DataTable } from '@/components/ui/data-table';
 import { columns, PortfolioRow } from './columns';
@@ -158,7 +158,7 @@ function PortfolioContent() {
                       <TonePill tone={tone} dot className="capitalize">
                         {ins.category.replace(/_/g, ' ').toLowerCase()}
                       </TonePill>
-                      <span className="text-xs font-medium text-[#667085]">
+                      <span className="text-xs font-medium text-ink-500">
                         {ins.startupsAffected.length} Startup{ins.startupsAffected.length > 1 ? 's' : ''} Affected
                       </span>
                     </div>
@@ -168,15 +168,15 @@ function PortfolioContent() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="flex flex-1 flex-col gap-3">
-                    <div className="rounded-xl bg-[#F8FAFC] px-3.5 py-3 text-[13px] leading-relaxed text-[#475467]">
-                      <b className="font-semibold text-[#101828]">Why it matters:</b> {ins.whyItMatters}
+                    <div className="rounded-xl bg-ink-25 px-3.5 py-3 text-[13px] leading-relaxed text-ink-600">
+                      <b className="font-semibold text-ink-900">Why it matters:</b> {ins.whyItMatters}
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {ins.startupsAffected.map((s) => (
                         <Link
                           key={s.id}
                           href={`/startups/${s.id}`}
-                          className="inline-flex h-7 items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-white pl-0.5 pr-2.5 text-xs font-medium text-[#344054] transition-colors hover:border-[#D0D5DD] hover:text-[#101828]"
+                          className="inline-flex h-7 items-center gap-1.5 rounded-full border border-ink-200 bg-surface pl-0.5 pr-2.5 text-xs font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900"
                         >
                           <ToneAvatar name={s.name} size="xs" />
                           {s.name}
@@ -273,7 +273,7 @@ function PortfolioContent() {
             <Building2 />
             Active cohort
             <TonePill tone="ocean" className="tabular-nums">
-              {startups.length} startups
+              {plural(startups.length, 'startup')}
             </TonePill>
           </CardTitle>
         </CardHeader>
@@ -319,7 +319,7 @@ function PortfolioContent() {
 
 export default function PortfolioDashboard() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-[#98A2B3]">Loading Startup Directory...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-ink-400">Loading Startup Directory...</div>}>
       <PortfolioContent />
     </Suspense>
   );

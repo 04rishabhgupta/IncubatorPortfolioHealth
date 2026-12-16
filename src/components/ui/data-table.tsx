@@ -66,14 +66,14 @@ export function DataTable<TData, TValue>({
     <div>
       <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
           <Input
             placeholder="Search startups…"
             value={query}
             onChange={(event) =>
               table.getColumn('name')?.setFilterValue(event.target.value)
             }
-            className="h-10 border-[#E4E7EC] bg-[#F9FAFB] pl-10 focus-visible:bg-white"
+            className="h-10 border-ink-200 bg-ink-25 pl-10 focus-visible:bg-surface"
           />
         </div>
         <div className="flex items-center gap-2">

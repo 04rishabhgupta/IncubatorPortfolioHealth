@@ -62,7 +62,7 @@ const PITCH_STAGE_LABEL: Record<PitchConnectionStatus, string> = {
 /** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
 function TabCount({ n }: { n: number }) {
   return (
-    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-surface/20 group-data-active/tab:text-white">
       {n}
     </span>
   );
@@ -70,12 +70,12 @@ function TabCount({ n }: { n: number }) {
 
 /** Small uppercase-free label above a group of tags inside a card. */
 function TagLabel({ children }: { children: React.ReactNode }) {
-  return <span className="text-[11px] font-semibold text-[#667085]">{children}</span>;
+  return <span className="text-[11px] font-semibold text-ink-500">{children}</span>;
 }
 
-const pillTag = 'rounded-full bg-[#F2F4F7] px-2 py-0.5 text-[11px] font-medium text-[#344054]';
+const pillTag = 'rounded-full bg-ink-50 px-2 py-0.5 text-[11px] font-medium text-ink-700';
 const cardShell =
-  'relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]';
+  'relative flex flex-col overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[var(--shadow-card)] transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)]';
 
 export default function DemoDayPage() {
   const { currentUser, startups, investors, demoDays, pitchConnections, users } = useStore();
@@ -146,7 +146,7 @@ export default function DemoDayPage() {
       // Closed deals get the solid treatment so they stand out from "Term Sheet Offered".
       return (
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[var(--tint-emerald-fg)] px-2.5 py-0.5 text-xs font-semibold text-white">
-          <span className="h-1.5 w-1.5 rounded-full bg-white" aria-hidden />
+          <span className="h-1.5 w-1.5 rounded-full bg-surface" aria-hidden />
           {label}
         </span>
       );
@@ -286,7 +286,7 @@ export default function DemoDayPage() {
 
           {/* Quick Search Input */}
           <div className="relative w-full lg:w-72">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden />
             <Input
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -301,7 +301,7 @@ export default function DemoDayPage() {
         <TabsContent value="pipeline" className="space-y-4">
           {/* Status Filter Chips */}
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#667085]">
+            <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500">
               <Filter className="h-3.5 w-3.5" aria-hidden /> Filter by Stage:
             </span>
             {[
@@ -403,14 +403,14 @@ export default function DemoDayPage() {
                               <div className="min-w-0 space-y-0.5">
                                 <Link
                                   href={`/startups/${conn.startupId}`}
-                                  className="group/link flex items-center gap-1 font-medium text-[#101828] hover:text-[var(--tint-ocean-fg)] hover:underline"
+                                  className="group/link flex items-center gap-1 font-medium text-ink-900 hover:text-[var(--tint-ocean-fg)] hover:underline"
                                 >
                                   {startup?.name || 'Unknown Startup'}
-                                  <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+                                  <ExternalLink className="h-3 w-3 text-ink-400" />
                                 </Link>
-                                <div className="flex items-center gap-1.5 text-xs text-[#667085]">
+                                <div className="flex items-center gap-1.5 text-xs text-ink-500">
                                   <span>{startup?.sector.replace('_', ' ') || 'DeepTech'}</span>
-                                  <span className="text-[#D0D5DD]">•</span>
+                                  <span className="text-ink-300">•</span>
                                   <span>{startup?.stage.replace('_', ' ') || 'Seed'}</span>
                                 </div>
                                 {demoDay && (
@@ -425,11 +425,11 @@ export default function DemoDayPage() {
 
                           <TableCell className="align-top">
                             <div className="space-y-0.5">
-                              <div className="font-medium text-[#101828]">{investor?.firm || 'Unknown Firm'}</div>
-                              <div className="text-xs text-[#475467]">
+                              <div className="font-medium text-ink-900">{investor?.firm || 'Unknown Firm'}</div>
+                              <div className="text-xs text-ink-600">
                                 {investor?.name} ({investor?.title || 'Partner'})
                               </div>
-                              <div className="text-xs text-[#98A2B3]">
+                              <div className="text-xs text-ink-400">
                                 {investor ? getInvestorTypeLabel(investor.type) : 'VC'} • {investor?.ticketSize}
                               </div>
                             </div>
@@ -437,7 +437,7 @@ export default function DemoDayPage() {
 
                           <TableCell className="align-top">
                             <div className="space-y-0.5">
-                              <div className="font-medium text-[#101828]">{conn.round}</div>
+                              <div className="font-medium text-ink-900">{conn.round}</div>
                               <div className="text-[13px] font-semibold tabular-nums text-[var(--tint-emerald-fg)]">{conn.askAmount}</div>
                             </div>
                           </TableCell>
@@ -445,7 +445,7 @@ export default function DemoDayPage() {
                           <TableCell className="align-top">
                             <div className="space-y-1">
                               {getStatusBadge(conn.status)}
-                              <div className="text-xs text-[#98A2B3]">Updated: {conn.updatedAt}</div>
+                              <div className="text-xs text-ink-400">Updated: {conn.updatedAt}</div>
                             </div>
                           </TableCell>
 
@@ -458,30 +458,30 @@ export default function DemoDayPage() {
                                       key={s}
                                       className={cn(
                                         'h-3.5 w-3.5',
-                                        s <= conn.rating! ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#E4E7EC]',
+                                        s <= conn.rating! ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-ink-200',
                                       )}
                                     />
                                   ))}
                                 </div>
                               ) : (
-                                <span className="text-xs italic text-[#98A2B3]">Pending pitch</span>
+                                <span className="text-xs italic text-ink-400">Pending pitch</span>
                               )}
-                              <div className="text-xs text-[#667085]">By {introducer?.label || 'Incubator Staff'}</div>
+                              <div className="text-xs text-ink-500">By {introducer?.label || 'Incubator Staff'}</div>
                             </div>
                           </TableCell>
 
                           <TableCell className="min-w-[220px] max-w-xs whitespace-normal align-top">
                             <div className="space-y-1">
                               {conn.nextAction && (
-                                <div className="flex items-start gap-1.5 text-[13px] font-medium text-[#101828]">
+                                <div className="flex items-start gap-1.5 text-[13px] font-medium text-ink-900">
                                   <CornerDownRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--tint-ocean-fg)]" aria-hidden />
                                   <span>{conn.nextAction}</span>
                                 </div>
                               )}
                               {conn.notes ? (
-                                <p className="line-clamp-2 text-xs text-[#667085]">{conn.notes}</p>
+                                <p className="line-clamp-2 text-xs text-ink-500">{conn.notes}</p>
                               ) : (
-                                <span className="text-xs italic text-[#98A2B3]">No notes</span>
+                                <span className="text-xs italic text-ink-400">No notes</span>
                               )}
                             </div>
                           </TableCell>
@@ -514,10 +514,10 @@ export default function DemoDayPage() {
             <div className="flex items-center gap-3">
               <ToneIcon tone="amber" icon={Presentation} gradient />
               <div>
-                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink-900">
                   Scheduled Demo Day Showcases
                 </h2>
-                <p className="text-[13px] text-[#667085]">
+                <p className="text-[13px] text-ink-500">
                   Incubator-curated pitch days connecting startups with participating investors
                 </p>
               </div>
@@ -578,20 +578,20 @@ export default function DemoDayPage() {
                         <TonePill tone={statusTone(event.status)} dot className="capitalize">
                           {event.status.toLowerCase()}
                         </TonePill>
-                        <span className="max-w-full truncate text-[11px] text-[#98A2B3]">Cohort: {event.cohort}</span>
+                        <span className="max-w-full truncate text-[11px] text-ink-400">Cohort: {event.cohort}</span>
                       </div>
                     </div>
 
-                    <h3 className="mt-3 font-heading text-base font-semibold leading-snug tracking-[-0.015em] text-[#101828]">
+                    <h3 className="mt-3 font-heading text-base font-semibold leading-snug tracking-[-0.015em] text-ink-900">
                       {event.title}
                     </h3>
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#667085]">{event.description}</p>
+                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-500">{event.description}</p>
 
-                    <div className="mt-4 space-y-2 border-t border-[#F0F2F5] pt-3 text-xs text-[#475467]">
+                    <div className="mt-4 space-y-2 border-t border-ink-50 pt-3 text-xs text-ink-600">
                       <div className="flex items-center gap-2">
                         <Calendar className="h-3.5 w-3.5 shrink-0 text-[var(--tint-amber-fg)]" aria-hidden />
-                        <span className="font-semibold text-[#101828]">{event.date}</span>
-                        {event.time && <span className="text-[#667085]">• {event.time}</span>}
+                        <span className="font-semibold text-ink-900">{event.date}</span>
+                        {event.time && <span className="text-ink-500">• {event.time}</span>}
                       </div>
                       <div className="flex items-center gap-2">
                         <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--tint-amber-fg)]" aria-hidden />
@@ -618,7 +618,7 @@ export default function DemoDayPage() {
                             </span>
                           ))}
                           {lineup.length > 4 && (
-                            <span className="rounded-full border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-medium text-[#667085]">
+                            <span className="rounded-full border border-ink-200 bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-500">
                               +{lineup.length - 4} more
                             </span>
                           )}
@@ -633,7 +633,7 @@ export default function DemoDayPage() {
                     )}
 
                     <div className="mt-auto pt-4">
-                      <div className="border-t border-[#F0F2F5] pt-3">
+                      <div className="border-t border-ink-50 pt-3">
                         <Button
                           size="sm"
                           variant="outline"
@@ -660,7 +660,7 @@ export default function DemoDayPage() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             {/* Entity Type Filter */}
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-[#667085]">
+              <span className="mr-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-ink-500">
                 <Filter className="h-3.5 w-3.5" aria-hidden /> Entity Type:
               </span>
               {[
@@ -719,10 +719,10 @@ export default function DemoDayPage() {
                   <div className="flex items-start gap-3">
                     <ToneAvatar name={inv.firm} size="lg" square />
                     <div className="min-w-0 flex-1">
-                      <h3 className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">{inv.firm}</h3>
-                      <p className="mt-0.5 truncate text-xs text-[#475467]">
+                      <h3 className="truncate font-heading text-[15px] font-semibold tracking-[-0.01em] text-ink-900">{inv.firm}</h3>
+                      <p className="mt-0.5 truncate text-xs text-ink-600">
                         <span className="font-medium">{inv.name}</span>
-                        <span className="text-[#98A2B3]"> • {inv.title}</span>
+                        <span className="text-ink-400"> • {inv.title}</span>
                       </p>
                     </div>
                   </div>
@@ -737,7 +737,7 @@ export default function DemoDayPage() {
                   <div className="mt-3 space-y-3 text-xs">
                     {/* Investment Thesis */}
                     {inv.thesis && (
-                      <p className="line-clamp-2 rounded-xl border border-[#F0F2F5] bg-[#F9FAFB] p-2.5 italic leading-relaxed text-[#475467]">
+                      <p className="line-clamp-2 rounded-xl border border-ink-50 bg-ink-25 p-2.5 italic leading-relaxed text-ink-600">
                         &ldquo;{inv.thesis}&rdquo;
                       </p>
                     )}
@@ -752,7 +752,7 @@ export default function DemoDayPage() {
                           </TonePill>
                         ))}
                         {inv.sectors.length > 3 && (
-                          <span className="rounded-full border border-[#E4E7EC] bg-white px-2 py-0.5 text-[11px] font-medium text-[#667085]">
+                          <span className="rounded-full border border-ink-200 bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-500">
                             +{inv.sectors.length - 3}
                           </span>
                         )}
@@ -772,7 +772,7 @@ export default function DemoDayPage() {
                     </div>
 
                     {/* Contacts */}
-                    <div className="flex flex-wrap items-center gap-3 border-t border-[#F0F2F5] pt-3 text-xs text-[#667085]">
+                    <div className="flex flex-wrap items-center gap-3 border-t border-ink-50 pt-3 text-xs text-ink-500">
                       {inv.email && (
                         <a href={`mailto:${inv.email}`} className="flex items-center gap-1 hover:text-[var(--tint-ocean-fg)]">
                           <Mail className="h-3.5 w-3.5" /> Email

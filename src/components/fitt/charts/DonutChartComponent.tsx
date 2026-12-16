@@ -49,8 +49,8 @@ export function DonutChartComponent({
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as DonutSegment;
                   return (
-                    <div className="bg-white px-3 py-1.5 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-[#101828]">{item.name}</p>
+                    <div className="bg-surface px-3 py-1.5 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
+                      <p className="font-semibold text-ink-900">{item.name}</p>
                       <p className="font-bold tabular-nums" style={{ color: item.color }}>
                         {item.value}%
                       </p>
@@ -90,10 +90,10 @@ export function DonutChartComponent({
 
         {/* Center Typography */}
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-          <span className="text-[11px] font-semibold text-[#667085]">
+          <span className="text-[11px] font-semibold text-ink-500">
             {activeSegment ? activeSegment.name : centerLabel}
           </span>
-          <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.03em] text-[#101828]">
+          <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.03em] text-ink-900">
             {activeSegment ? `${activeSegment.value}%` : centerValue}
           </span>
         </div>
@@ -110,8 +110,8 @@ export function DonutChartComponent({
                 onMouseLeave={() => setActiveIndex(null)}
                 className={`flex cursor-pointer items-center justify-between rounded-xl border px-2.5 py-2 transition-all ${
                   isHovered
-                    ? 'border-[#D0D5DD] bg-[#F8FAFC] shadow-[0_6px_14px_-10px_rgb(16_24_40/0.35)]'
-                    : 'border-[#EEF1F5] bg-white hover:bg-[#F8FAFC]'
+                    ? 'border-ink-300 bg-ink-25 shadow-[0_6px_14px_-10px_rgb(16_24_40/0.35)]'
+                    : 'border-ink-50 bg-surface hover:bg-ink-25'
                 }`}
               >
                 <div className="flex items-center gap-2 overflow-hidden">
@@ -120,13 +120,13 @@ export function DonutChartComponent({
                     style={{ backgroundColor: item.color }}
                   />
                   <div className="truncate">
-                    <p className="truncate font-medium text-[#344054]">{item.name}</p>
+                    <p className="truncate font-medium text-ink-700">{item.name}</p>
                     {item.subtitle && (
-                      <p className="truncate text-[10px] text-[#667085]">{item.subtitle}</p>
+                      <p className="truncate text-[10px] text-ink-500">{item.subtitle}</p>
                     )}
                   </div>
                 </div>
-                <span className="ml-2 shrink-0 font-semibold tabular-nums text-[#101828]">
+                <span className="ml-2 shrink-0 font-semibold tabular-nums text-ink-900">
                   {item.value}%
                 </span>
               </div>

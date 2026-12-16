@@ -251,7 +251,7 @@ export default function AdminOverview() {
       <PageHeader
         hero
         eyebrow={
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-surface/10 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" aria-hidden />
             Admin executive overview ·{' '}
             {new Date(TODAY).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
@@ -379,8 +379,8 @@ export default function AdminOverview() {
                           {row.mgr.label.replace('Portfolio Head ', 'PH')}
                         </span>
                         <div className="leading-tight">
-                          <p className="font-medium text-[#101828]">{row.mgr.label}</p>
-                          <p className="mt-0.5 text-xs text-[#98A2B3]">{row.associatesCount} portfolio managers</p>
+                          <p className="font-medium text-ink-900">{row.mgr.label}</p>
+                          <p className="mt-0.5 text-xs text-ink-400">{row.associatesCount} portfolio managers</p>
                         </div>
                       </div>
                     </TableCell>
@@ -389,17 +389,17 @@ export default function AdminOverview() {
                       {hasData ? (
                         <div className="flex items-center gap-2">
                           <span className="w-12 tabular-nums font-semibold">{row.avgHealth}/100</span>
-                          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-[#EEF1F5]">
+                          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-ink-50">
                             <span className={cn('block h-full rounded-full', healthTone.solid)} style={{ width: `${row.avgHealth}%` }} />
                           </span>
                         </div>
                       ) : (
-                        <span className="text-[#98A2B3]">—</span>
+                        <span className="text-ink-400">—</span>
                       )}
                     </TableCell>
                     <TableCell>
                       {row.change3m === null ? (
-                        <span className="text-[#98A2B3]" title="Not enough assessment history">—</span>
+                        <span className="text-ink-400" title="Not enough assessment history">—</span>
                       ) : (
                         <TonePill tone={row.change3m > 0 ? 'emerald' : row.change3m < 0 ? 'rose' : 'neutral'} className="tabular-nums">
                           {row.change3m > 0 ? '+' : row.change3m < 0 ? '−' : ''}
@@ -409,29 +409,29 @@ export default function AdminOverview() {
                     </TableCell>
                     <TableCell>
                       {bTotal > 0 ? (
-                        <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-[#EEF1F5]">
+                        <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full bg-ink-50">
                           {row.mBands.HEALTHY > 0 && <div style={{ width: `${(row.mBands.HEALTHY / bTotal) * 100}%` }} className="rounded-full bg-[#10B981]" />}
                           {row.mBands.WATCH > 0 && <div style={{ width: `${(row.mBands.WATCH / bTotal) * 100}%` }} className="rounded-full bg-[#F59E0B]" />}
                           {row.mBands.AT_RISK > 0 && <div style={{ width: `${(row.mBands.AT_RISK / bTotal) * 100}%` }} className="rounded-full bg-[#FB7185]" />}
                           {row.mBands.CRITICAL > 0 && <div style={{ width: `${(row.mBands.CRITICAL / bTotal) * 100}%` }} className="rounded-full bg-[#E11D48]" />}
                         </div>
                       ) : (
-                        <span className="text-xs text-[#98A2B3]">No assessments</span>
+                        <span className="text-xs text-ink-400">No assessments</span>
                       )}
                     </TableCell>
                     <TableCell className="text-center">
-                      {row.mAtRisk > 0 ? <TonePill tone="rose">{row.mAtRisk}</TonePill> : <span className="text-[#98A2B3]">0</span>}
+                      {row.mAtRisk > 0 ? <TonePill tone="rose">{row.mAtRisk}</TonePill> : <span className="text-ink-400">0</span>}
                     </TableCell>
                     <TableCell className="tabular-nums">
-                      {row.startupsCount === 0 || row.mMedianRunway >= 99 ? <span className="text-[#98A2B3]">—</span> : `${row.mMedianRunway.toFixed(1)} mo`}
+                      {row.startupsCount === 0 || row.mMedianRunway >= 99 ? <span className="text-ink-400">—</span> : `${row.mMedianRunway.toFixed(1)} mo`}
                     </TableCell>
                     <TableCell className="text-center">
-                      {row.mRunwayU3 > 0 ? <TonePill tone="amber">{row.mRunwayU3}</TonePill> : <span className="text-[#98A2B3]">0</span>}
+                      {row.mRunwayU3 > 0 ? <TonePill tone="amber">{row.mRunwayU3}</TonePill> : <span className="text-ink-400">0</span>}
                     </TableCell>
                     <TableCell className="text-center tabular-nums">
-                      {row.mOverdueMilestones > 0 ? <TonePill tone="amber">{row.mOverdueMilestones}</TonePill> : <span className="text-[#98A2B3]">0</span>}
+                      {row.mOverdueMilestones > 0 ? <TonePill tone="amber">{row.mOverdueMilestones}</TonePill> : <span className="text-ink-400">0</span>}
                     </TableCell>
-                    <TableCell className="tabular-nums text-[#475467]">
+                    <TableCell className="tabular-nums text-ink-600">
                       {row.currentAssApproved} / {row.startupsCount}
                     </TableCell>
                     <TableCell className="text-right">
@@ -440,7 +440,7 @@ export default function AdminOverview() {
                           e.stopPropagation();
                           router.push(`/admin/managers/${row.mgr.id}`);
                         }}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#344054] transition-colors hover:border-transparent hover:bg-[image:var(--grad-ocean)] hover:text-white"
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-surface text-ink-700 transition-colors hover:border-transparent hover:bg-[image:var(--grad-ocean)] hover:text-white"
                         aria-label={`Open ${row.mgr.label}`}
                       >
                         <ArrowUpRight className="h-4 w-4" />
@@ -494,11 +494,11 @@ export default function AdminOverview() {
                 key={group.mgr.id}
                 className={cn(
                   'relative overflow-hidden rounded-[18px] border p-4',
-                  open ? 'border-[var(--tint-rose-ring)] bg-[linear-gradient(180deg,#FFF5F6_0%,#FFFFFF_55%)]' : 'border-[#EEF0F3] bg-white',
+                  open ? 'border-[var(--tint-rose-ring)] bg-[linear-gradient(180deg,#FFF5F6_0%,#FFFFFF_55%)]' : 'border-ink-50 bg-surface',
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="flex items-center gap-2.5 text-sm font-semibold text-[#101828]">
+                  <span className="flex items-center gap-2.5 text-sm font-semibold text-ink-900">
                     <span
                       className={cn(
                         'flex h-8 w-8 items-center justify-center rounded-[10px] text-[11px] font-bold text-white',
@@ -513,29 +513,29 @@ export default function AdminOverview() {
                     {open ? `${group.attention.length} open` : 'All clear'}
                   </TonePill>
                 </div>
-                <div className="mt-3 divide-y divide-[#F0F2F5]">
+                <div className="mt-3 divide-y divide-ink-50">
                   {group.attention.map((item) => (
                     <Link key={item.startup.id} href={`/startups/${item.startup.id}`} className="group flex items-start gap-3 py-3">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--tint-rose-bg)] text-xs font-bold text-[var(--tint-rose-fg)]">
                         {item.startup.name.charAt(0)}
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-[#101828] group-hover:underline">
+                        <span className="block truncate text-sm font-semibold text-ink-900 group-hover:underline">
                           {item.startup.name.replace(/ Private Limited$/, '')}
                         </span>
                         {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                         {item.rules.map((rule: any, i: number) => (
-                          <span key={i} className="mt-1 flex items-center gap-1.5 text-xs text-[#667085]">
+                          <span key={i} className="mt-1 flex items-center gap-1.5 text-xs text-ink-500">
                             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F43F5E]" />
                             {rule.text}
                           </span>
                         ))}
                       </span>
-                      <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[#98A2B3] transition-colors group-hover:text-[var(--tint-rose-fg)]" />
+                      <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-ink-400 transition-colors group-hover:text-[var(--tint-rose-fg)]" />
                     </Link>
                   ))}
                   {!open && (
-                    <p className="flex items-center gap-2 py-3 text-sm text-[#667085]">
+                    <p className="flex items-center gap-2 py-3 text-sm text-ink-500">
                       <CheckCircle2 className="h-4 w-4 text-[var(--tint-emerald-fg)]" aria-hidden />
                       All ventures under this head are in good standing.
                     </p>
@@ -554,7 +554,7 @@ function Panel({ children, className = '' }: { children: React.ReactNode; classN
   return (
     <section
       className={cn(
-        'overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]',
+        'overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]',
         className,
       )}
     >
@@ -578,8 +578,8 @@ function PanelHeading({
     <div className="flex items-center gap-3">
       <ToneIcon tone={tone} icon={icon} gradient />
       <div>
-        <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">{children}</h2>
-        {subtitle && <p className="text-[0.8125rem] text-[#667085]">{subtitle}</p>}
+        <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink-900">{children}</h2>
+        {subtitle && <p className="text-[0.8125rem] text-ink-500">{subtitle}</p>}
       </div>
     </div>
   );

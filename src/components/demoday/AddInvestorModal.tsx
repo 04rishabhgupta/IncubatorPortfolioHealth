@@ -221,7 +221,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
             {/* Sector Tags */}
             <div>
               <p className={modalStyles.label}>Sector Interests (Click to toggle)</p>
-              <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-2.5">
+              <div className="flex flex-wrap gap-1.5 rounded-2xl border border-ink-100 bg-ink-25 p-2.5">
                 {AVAILABLE_SECTORS.map((sec) => {
                   const isSelected = selectedSectors.includes(sec);
                   return (
@@ -242,7 +242,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
             {/* Stages Tags */}
             <div>
               <p className={modalStyles.label}>Target Investment Stages</p>
-              <div className="flex flex-wrap gap-1.5 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-2.5">
+              <div className="flex flex-wrap gap-1.5 rounded-2xl border border-ink-100 bg-ink-25 p-2.5">
                 {AVAILABLE_STAGES.map((stg) => {
                   const isSelected = selectedStages.includes(stg);
                   return (
@@ -264,7 +264,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="ai-email" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
-                  <Mail className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden /> Email
+                  <Mail className="h-3.5 w-3.5 text-ink-400" aria-hidden /> Email
                 </label>
                 <input
                   id="ai-email"
@@ -277,7 +277,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
               </div>
               <div>
                 <label htmlFor="ai-phone" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
-                  <Phone className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden /> Phone
+                  <Phone className="h-3.5 w-3.5 text-ink-400" aria-hidden /> Phone
                 </label>
                 <input
                   id="ai-phone"
@@ -289,7 +289,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
               </div>
               <div>
                 <label htmlFor="ai-web" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
-                  <Globe className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden /> Website
+                  <Globe className="h-3.5 w-3.5 text-ink-400" aria-hidden /> Website
                 </label>
                 <input
                   id="ai-web"
@@ -301,7 +301,7 @@ export function AddInvestorModal({ isOpen, onClose, onSuccess }: AddInvestorModa
               </div>
               <div>
                 <label htmlFor="ai-linkedin" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
-                  <ExternalLink className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden /> LinkedIn Profile
+                  <ExternalLink className="h-3.5 w-3.5 text-ink-400" aria-hidden /> LinkedIn Profile
                 </label>
                 <input
                   id="ai-linkedin"

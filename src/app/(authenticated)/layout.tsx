@@ -64,16 +64,16 @@ export default function AuthenticatedLayout({ children }: { children: React.Reac
       <main className="flex-1 w-full px-3 sm:px-5 lg:px-7 pb-4">
         <div className="mx-auto min-h-full max-w-[1480px] pt-2 pb-6">
           {crumb && (
-            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[12.5px] text-[#667085]">
-              <Link href="/" className="hover:text-[#101828]">Folio OS</Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden="true" />
-              <span className="font-medium text-[#101828]">{crumb}</span>
+            <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-[12.5px] text-ink-500">
+              <Link href="/" className="hover:text-ink-900">Folio OS</Link>
+              <ChevronRight className="h-3.5 w-3.5 text-ink-400" aria-hidden="true" />
+              <span className="font-medium text-ink-900">{crumb}</span>
             </nav>
           )}
           {children}
         </div>
       </main>
-      <footer className="py-4 px-4 text-center text-xs text-[#98A2B3]">
+      <footer className="py-4 px-4 text-center text-xs text-ink-400">
         Folio OS · Incubator Portfolio Health · FITT, IIT Delhi
       </footer>
     </div>

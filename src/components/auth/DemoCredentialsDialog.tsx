@@ -28,8 +28,8 @@ const ROLES: RoleConfig[] = [
     description: 'Full access — manage users, managers, the entire portfolio and system settings.',
     icon: ShieldCheck,
     card: 'border-violet-200 bg-violet-50/60',
-    badge: 'border-violet-200 bg-white text-violet-800',
-    field: 'border-violet-200 bg-white',
+    badge: 'border-violet-200 bg-surface text-violet-800',
+    field: 'border-violet-200 bg-surface',
     label: 'text-violet-400',
     value: 'text-violet-900',
     chipActive: 'border-violet-600 bg-violet-600 text-white',
@@ -41,8 +41,8 @@ const ROLES: RoleConfig[] = [
     description: 'Own a portfolio, assign portfolio managers, review assessments and approve submissions.',
     icon: Briefcase,
     card: 'border-blue-200 bg-blue-50/60',
-    badge: 'border-blue-200 bg-white text-blue-800',
-    field: 'border-blue-200 bg-white',
+    badge: 'border-blue-200 bg-surface text-blue-800',
+    field: 'border-blue-200 bg-surface',
     label: 'text-blue-400',
     value: 'text-blue-900',
     chipActive: 'border-blue-600 bg-blue-600 text-white',
@@ -54,8 +54,8 @@ const ROLES: RoleConfig[] = [
     description: 'Track assigned startups, log check-ins and support. Cannot manage users.',
     icon: UserRound,
     card: 'border-emerald-200 bg-emerald-50/60',
-    badge: 'border-emerald-200 bg-white text-emerald-800',
-    field: 'border-emerald-200 bg-white',
+    badge: 'border-emerald-200 bg-surface text-emerald-800',
+    field: 'border-emerald-200 bg-surface',
     label: 'text-emerald-500',
     value: 'text-emerald-900',
     chipActive: 'border-emerald-600 bg-emerald-600 text-white',
@@ -132,7 +132,7 @@ function RoleCard({ cfg, onUse }: { cfg: RoleConfig; onUse: (user: User) => void
                 aria-checked={active}
                 onClick={() => setSelectedId(u.id)}
                 className={`h-7 rounded-md border px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 ${
-                  active ? cfg.chipActive : 'border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
+                  active ? cfg.chipActive : 'border-zinc-200 bg-surface text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
                 }`}
               >
                 #{i + 1}
@@ -163,7 +163,7 @@ export function DemoCredentialsDialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Backdrop className="fixed inset-0 z-50 bg-zinc-950/50 backdrop-blur-sm duration-150 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
-        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-zinc-950/10 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
+        <DialogPrimitive.Popup className="fixed left-1/2 top-1/2 z-50 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-surface shadow-2xl ring-1 ring-zinc-950/10 outline-none duration-150 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
           <header className="flex items-start gap-3 border-b border-zinc-200 bg-gradient-to-b from-blue-50/60 to-white px-5 py-4">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
               <Zap className="h-4 w-4" aria-hidden />

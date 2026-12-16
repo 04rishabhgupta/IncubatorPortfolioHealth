@@ -38,20 +38,20 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
           return (
             <div key={stage.label} className="group relative">
               <div className="flex items-center justify-between text-xs mb-1">
-                <span className="flex items-center gap-1.5 font-semibold text-[#344054]">
+                <span className="flex items-center gap-1.5 font-semibold text-ink-700">
                   <span
                     className="inline-block w-2.5 h-2.5 rounded-full"
                     style={{ backgroundColor: color }}
                   />
                   {stage.label} · {stage.name}
                 </span>
-                <span className="font-semibold tabular-nums text-[#101828]">
+                <span className="font-semibold tabular-nums text-ink-900">
                   {stage.unit ? `${stage.unit} ` : '₹ '}{stage.value.toLocaleString('en-IN')} Cr
                 </span>
               </div>
 
               {/* Funnel segment */}
-              <div className="relative flex h-9 w-full items-center overflow-hidden rounded-xl bg-[#F2F4F7] p-1">
+              <div className="relative flex h-9 w-full items-center overflow-hidden rounded-xl bg-ink-50 p-1">
                 <div
                   className="flex h-full items-center justify-end rounded-[9px] px-3 shadow-[0_6px_14px_-10px_rgb(16_24_40/0.6)] transition-all duration-500 ease-out"
                   style={{
@@ -67,8 +67,8 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
 
               {/* Conversion badge */}
               {convRate !== null && (
-                <div className="mt-1 flex items-center gap-1 pl-4 text-[11px] tabular-nums text-[#667085]">
-                  <span className="text-[#98A2B3]">└</span> {convRate}% of {stages[idx - 1].label}
+                <div className="mt-1 flex items-center gap-1 pl-4 text-[11px] tabular-nums text-ink-500">
+                  <span className="text-ink-400">└</span> {convRate}% of {stages[idx - 1].label}
                 </div>
               )}
             </div>
@@ -77,13 +77,13 @@ export function FunnelChartComponent({ stages, cagr, note }: FunnelChartProps) {
       </div>
 
       {(cagr !== undefined || note) && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0F2F5] pt-3 text-xs text-[#475467]">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-ink-50 pt-3 text-xs text-ink-600">
           {cagr !== undefined && (
             <span className="inline-flex items-center gap-1 rounded-full bg-[var(--tint-emerald-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--tint-emerald-fg)] ring-1 ring-inset ring-[var(--tint-emerald-ring)]">
               CAGR {cagr}%
             </span>
           )}
-          {note && <span className="text-[11px] italic text-[#667085]">{note}</span>}
+          {note && <span className="text-[11px] italic text-ink-500">{note}</span>}
         </div>
       )}
     </div>

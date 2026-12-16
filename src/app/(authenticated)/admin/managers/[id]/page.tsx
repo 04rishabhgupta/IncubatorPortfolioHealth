@@ -247,7 +247,7 @@ export default function ManagerDrillDown() {
         subtitle={
           <>
             {associates.length} Portfolio Managers • {mStartups.length} Startups • Avg Health:{' '}
-            <span className="font-semibold text-[#101828]">{avgHealth}</span>
+            <span className="font-semibold text-ink-900">{avgHealth}</span>
             <span className={cn('ml-2 font-semibold', change3m >= 0 ? TONES.emerald.text : TONES.rose.text)}>
               ({change3m > 0 ? '▲' : '▼'} {Math.abs(change3m).toFixed(1)} vs 3m ago)
             </span>
@@ -330,7 +330,7 @@ export default function ManagerDrillDown() {
               <Building2 />
               <span className="min-w-0">
                 <span className="block">{manager.label} Portfolio Companies</span>
-                <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+                <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-ink-500">
                   Comprehensive view of ventures supervised under this portfolio head.
                 </span>
               </span>
@@ -360,7 +360,7 @@ export default function ManagerDrillDown() {
               <UserCheck />
               <span className="min-w-0">
                 <span className="block">Assigned Portfolio Managers</span>
-                <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+                <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-ink-500">
                   Portfolio Managers reporting to {manager.label} and their respective portfolio health averages.
                 </span>
               </span>
@@ -396,17 +396,17 @@ export default function ManagerDrillDown() {
                       <TableCell className="py-3.5">
                         <div className="flex items-center gap-3">
                           <ToneAvatar name={row.assoc.label} initials={roleInitials(row.assoc.label)} />
-                          <span className="font-semibold text-[#101828]">{row.assoc.label}</span>
+                          <span className="font-semibold text-ink-900">{row.assoc.label}</span>
                         </div>
                       </TableCell>
                       <TableCell className="py-3.5 font-semibold tabular-nums">{row.startupsCount}</TableCell>
                       <TableCell className="py-3.5">
                         <div className="flex items-center gap-2.5">
-                          <span className={cn('w-14 tabular-nums', row.avgHealth > 0 ? 'font-semibold text-[#101828]' : 'text-[#98A2B3]')}>
+                          <span className={cn('w-14 tabular-nums', row.avgHealth > 0 ? 'font-semibold text-ink-900' : 'text-ink-400')}>
                             {row.avgHealth}
-                            <span className="font-normal text-[#98A2B3]">/100</span>
+                            <span className="font-normal text-ink-400">/100</span>
                           </span>
-                          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-[#EEF1F5]">
+                          <span className="h-1.5 w-20 overflow-hidden rounded-full bg-ink-50">
                             <span className={cn('block h-full rounded-full', t.solid)} style={{ width: `${row.avgHealth}%` }} />
                           </span>
                         </div>

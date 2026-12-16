@@ -110,9 +110,9 @@ export function StatCard({
 
   const cleanTrend = trend?.replace(/^~\s*/, '');
   const pillTone = trendTone ?? (cleanTrend ? guessTrendTone(cleanTrend) : 'neutral');
-  const pillClass = filled ? 'bg-white/20 text-white ring-1 ring-inset ring-white/25' : cn(TONES[pillTone].soft, TONES[pillTone].ring);
+  const pillClass = filled ? 'bg-surface/20 text-white ring-1 ring-inset ring-white/25' : cn(TONES[pillTone].soft, TONES[pillTone].ring);
   const deltaClass = filled
-    ? 'bg-white/20 text-white'
+    ? 'bg-surface/20 text-white'
     : deltaGood === null
       ? TONES.neutral.soft
       : deltaGood
@@ -125,14 +125,14 @@ export function StatCard({
         'group/stat relative isolate flex flex-col overflow-hidden rounded-[var(--card-radius)] p-5 transition-[box-shadow,transform] duration-200',
         filled
           ? cn(t.grad, 'text-white shadow-[0_14px_30px_-16px_rgb(16_24_40/0.45)] hover:-translate-y-0.5 hover:shadow-[0_20px_36px_-16px_rgb(16_24_40/0.5)]')
-          : 'border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]',
+          : 'border border-[var(--card-border)] bg-surface shadow-[var(--shadow-card)] hover:shadow-[var(--shadow-card-hover)]',
         className,
       )}
     >
       {filled && (
         <>
           {/* Soft light blooms for depth */}
-          <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
+          <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-surface/15 blur-2xl" />
           <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 -z-10 h-40 w-40 rounded-full bg-black/10 blur-2xl" />
           <span
             aria-hidden
@@ -153,13 +153,13 @@ export function StatCard({
             <span
               className={cn(
                 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                filled ? 'border border-white/25 bg-white/15 text-white backdrop-blur-sm' : TONES[tone ?? 'neutral'].soft,
+                filled ? 'border border-white/25 bg-surface/15 text-white backdrop-blur-sm' : TONES[tone ?? 'neutral'].soft,
               )}
             >
               <Icon className="h-[18px] w-[18px]" />
             </span>
           )}
-          <span className={cn('line-clamp-2 font-medium leading-snug', filled ? 'text-white/90' : 'text-[#475467]')}>{title}</span>
+          <span className={cn('line-clamp-2 font-medium leading-snug', filled ? 'text-white/90' : 'text-ink-600')}>{title}</span>
         </p>
         {deltaText && diff !== 0 ? (
           <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold', deltaClass)} title="vs last month">
@@ -173,7 +173,7 @@ export function StatCard({
           <div
             className={cn(
               'font-heading font-semibold tabular-nums tracking-[-0.035em]',
-              filled ? 'text-white' : empty ? 'text-[#98A2B3]' : 'text-[#101828]',
+              filled ? 'text-white' : empty ? 'text-ink-400' : 'text-ink-900',
               valueClassName,
             )}
             style={{ fontSize: long ? 'clamp(1.375rem, 1.8vw, 1.75rem)' : '2rem', lineHeight: 1.1 }}
@@ -183,7 +183,7 @@ export function StatCard({
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             {empty && (emptyHint || emptyAction) ? (
               <>
-                {emptyHint && <span className="text-[#667085]">{emptyHint}</span>}
+                {emptyHint && <span className="text-ink-500">{emptyHint}</span>}
                 {emptyAction &&
                   (emptyAction.href ? (
                     <Link href={emptyAction.href} className={cn('inline-flex items-center gap-1 font-semibold hover:underline', TONES[tone ?? 'ocean'].text)}>
@@ -203,9 +203,9 @@ export function StatCard({
               <>
                 {cleanTrend && <span className={cn('shrink-0 rounded-full px-2 py-0.5 font-semibold', pillClass)}>{cleanTrend}</span>}
                 {hasSeries && diff !== 0 ? (
-                  <span className={filled ? 'text-white/75' : 'text-[#98A2B3]'}>vs last month</span>
+                  <span className={filled ? 'text-white/75' : 'text-ink-400'}>vs last month</span>
                 ) : (
-                  subtitle && <span className={cn('truncate', filled ? 'text-white/75' : 'text-[#98A2B3]')}>{subtitle}</span>
+                  subtitle && <span className={cn('truncate', filled ? 'text-white/75' : 'text-ink-400')}>{subtitle}</span>
                 )}
               </>
             )}

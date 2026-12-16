@@ -26,9 +26,9 @@ import { useSectorFeed } from '@/components/sectors/SectorUI';
 export const IMPACT_COLORS = { High: TONES.rose.hex, Opportunity: TONES.emerald.hex, Medium: TONES.amber.hex } as const;
 const SERIES = 'var(--chart-1)';
 const GRID = 'var(--chart-grid)';
-const AXIS_TICK = { fontSize: 11, fill: '#667085' };
+const AXIS_TICK = { fontSize: 11, fill: 'var(--color-ink-500)' };
 const CURSOR = { fill: '#F2F5FA' };
-const LABEL_FILL = '#475467';
+const LABEL_FILL = 'var(--color-ink-600)';
 
 const impactConfig = {
   High: { label: 'High impact', color: IMPACT_COLORS.High },
@@ -61,12 +61,12 @@ export function ChartCard({
   tone?: AccentTone;
 }) {
   return (
-    <figure className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]">
+    <figure className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]">
       <figcaption className="flex items-start gap-3">
         {icon && <ToneIcon tone={tone} icon={icon} size="sm" />}
         <div className="min-w-0">
-          <h3 className="font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-[#101828]">{title}</h3>
-          {description && <p className="mt-0.5 text-[0.8125rem] leading-5 text-[#667085]">{description}</p>}
+          <h3 className="font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-ink-900">{title}</h3>
+          {description && <p className="mt-0.5 text-[0.8125rem] leading-5 text-ink-500">{description}</p>}
         </div>
       </figcaption>
       <div className="mt-4 flex-1">{children}</div>
@@ -75,9 +75,9 @@ export function ChartCard({
           <summary className="w-fit cursor-pointer select-none rounded font-semibold text-[var(--tint-ocean-fg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]">
             View as table
           </summary>
-          <div className="mt-2 max-h-64 overflow-auto rounded-xl border border-[#EEF0F3]">
+          <div className="mt-2 max-h-64 overflow-auto rounded-xl border border-ink-50">
             <table className="w-full text-left text-xs">
-              <thead className="sticky top-0 bg-[#F9FAFB] text-[#667085]">
+              <thead className="sticky top-0 bg-ink-25 text-ink-500">
                 <tr>
                   {table.columns.map((c) => (
                     <th key={c} scope="col" className="px-3 py-1.5 font-semibold">
@@ -86,7 +86,7 @@ export function ChartCard({
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F0F2F5] text-[#344054]">
+              <tbody className="divide-y divide-ink-50 text-ink-700">
                 {table.rows.map((r, i) => (
                   <tr key={i}>
                     {r.map((v, j) => (
@@ -107,7 +107,7 @@ export function ChartCard({
 
 function EmptyChart({ text, icon = BarChart3 }: { text: string; icon?: LucideIcon }) {
   return (
-    <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-[#E4E7EC] bg-[#FCFCFD]">
+    <div className="flex h-48 items-center justify-center rounded-2xl border border-dashed border-ink-200 bg-ink-25">
       <EmptyState size="compact" icon={icon} tone="neutral" title={text} className="py-4" />
     </div>
   );
@@ -206,7 +206,7 @@ export function RegulatoryCalendarChart({ upcoming, today }: { upcoming: ScoredR
             <XAxis dataKey="month" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={0} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent />} />
-            <ChartLegend content={<ChartLegendContent className="text-[#475467]" />} />
+            <ChartLegend content={<ChartLegendContent className="text-ink-600" />} />
             {IMPACT_KEYS.map((k, i) => (
               <Bar
                 key={k}

@@ -47,7 +47,7 @@ export function StrategyTab({ tracker }: { tracker: FittTracker }) {
           ))}
         </div>
 
-        <div className="mt-5 border-t border-[#F0F2F5] pt-1">
+        <div className="mt-5 border-t border-ink-50 pt-1">
           <p className={styles.lbl2}>Value chain performance breakdown</p>
           <HorizontalBarChartComponent
             data={tracker.valueChain.map((v, i) => ({

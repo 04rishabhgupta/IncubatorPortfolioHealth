@@ -46,7 +46,7 @@ const REQUEST_STATUS_TONE: Record<DataRequest['status'], Tone> = {
 /** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
 function TabCount({ n }: { n: number }) {
   return (
-    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-surface/20 group-data-active/tab:text-white">
       {n}
     </span>
   );
@@ -57,10 +57,10 @@ function StartupLink({ id, name }: { id: string; name: string }) {
   return (
     <Link href={`/startups/${id}`} className="group/link flex items-center gap-3">
       <ToneAvatar name={name} size="sm" square />
-      <span className="font-medium text-[#101828] group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
+      <span className="font-medium text-ink-900 group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
         {name}
       </span>
-      <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+      <ExternalLink className="h-3 w-3 text-ink-400" />
     </Link>
   );
 }
@@ -68,7 +68,7 @@ function StartupLink({ id, name }: { id: string; name: string }) {
 /** Request category chip, e.g. MONTHLY_FINANCIALS → "Monthly Financials". */
 function CategoryTag({ type }: { type: string }) {
   return (
-    <span className="inline-flex rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-medium capitalize text-[#344054]">
+    <span className="inline-flex rounded-full bg-ink-50 px-2.5 py-0.5 text-xs font-medium capitalize text-ink-700">
       {type.replace(/_/g, ' ').toLowerCase()}
     </span>
   );
@@ -279,9 +279,9 @@ export default function SubmissionsPage() {
                     const req = scopedRequests.find((r) => r.id === sub.requestId);
                     return (
                       <TableRow key={sub.id}>
-                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
-                        <TableCell className="tabular-nums text-[#475467]">{sub.submittedOn}</TableCell>
-                        <TableCell className="font-medium text-[#101828]">{req?.title || 'Monthly Operating Update'}</TableCell>
+                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-ink-400">-</span>}</TableCell>
+                        <TableCell className="tabular-nums text-ink-600">{sub.submittedOn}</TableCell>
+                        <TableCell className="font-medium text-ink-900">{req?.title || 'Monthly Operating Update'}</TableCell>
                         <TableCell>
                           <CategoryTag type={req?.type || 'MIS'} />
                         </TableCell>
@@ -353,10 +353,10 @@ export default function SubmissionsPage() {
                     const req = scopedRequests.find((r) => r.id === sub.requestId);
                     return (
                       <TableRow key={sub.id}>
-                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
-                        <TableCell className="tabular-nums text-[#475467]">{sub.submittedOn}</TableCell>
-                        <TableCell className="font-medium text-[#101828]">{req?.title || 'Operating Metrics'}</TableCell>
-                        <TableCell className="text-[13px] text-[#475467]">{reviewerName(sub.reviewedBy)}</TableCell>
+                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-ink-400">-</span>}</TableCell>
+                        <TableCell className="tabular-nums text-ink-600">{sub.submittedOn}</TableCell>
+                        <TableCell className="font-medium text-ink-900">{req?.title || 'Operating Metrics'}</TableCell>
+                        <TableCell className="text-[13px] text-ink-600">{reviewerName(sub.reviewedBy)}</TableCell>
                         <TableCell>
                           <TonePill tone="emerald" dot>
                             Verified
@@ -413,15 +413,15 @@ export default function SubmissionsPage() {
                     const isOverdue = new Date().getTime() > new Date(req.dueDate).getTime() && req.status === 'OPEN';
                     return (
                       <TableRow key={req.id}>
-                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-[#98A2B3]">-</span>}</TableCell>
-                        <TableCell className="font-medium text-[#101828]">{req.title}</TableCell>
+                        <TableCell>{s ? <StartupLink id={s.id} name={s.name} /> : <span className="text-ink-400">-</span>}</TableCell>
+                        <TableCell className="font-medium text-ink-900">{req.title}</TableCell>
                         <TableCell>
                           <CategoryTag type={req.type} />
                         </TableCell>
                         <TableCell
                           className={cn(
                             'tabular-nums',
-                            isOverdue ? 'font-semibold text-[var(--tint-rose-fg)]' : 'text-[#475467]',
+                            isOverdue ? 'font-semibold text-[var(--tint-rose-fg)]' : 'text-ink-600',
                           )}
                         >
                           {req.dueDate} {isOverdue && '(Overdue)'}

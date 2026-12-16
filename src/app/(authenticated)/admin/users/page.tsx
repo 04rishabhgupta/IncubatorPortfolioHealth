@@ -104,7 +104,7 @@ export default function AdminUsersPage() {
             <Users />
             <span className="min-w-0">
               <span className="block">Active Team Directory</span>
-              <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+              <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-ink-500">
                 Role based access levels and reporting hierarchy across IIT Delhi FITT.
               </span>
             </span>
@@ -135,10 +135,10 @@ export default function AdminUsersPage() {
                     <TableCell className="py-3.5">
                       <div className="flex items-center gap-3">
                         <ToneAvatar name={u.label} initials={roleInitials(u.label)} />
-                        <span className="font-semibold text-[#101828]">{u.label}</span>
+                        <span className="font-semibold text-ink-900">{u.label}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="py-3.5 text-[13px] tabular-nums text-[#667085]">{u.email}</TableCell>
+                    <TableCell className="py-3.5 text-[13px] tabular-nums text-ink-500">{u.email}</TableCell>
                     <TableCell className="py-3.5">
                       <TonePill tone={ROLE_TONE[u.role]} dot>
                         {u.role === 'ADMIN'
@@ -150,12 +150,12 @@ export default function AdminUsersPage() {
                     </TableCell>
                     <TableCell className="py-3.5">
                       {mgr ? (
-                        <span className="flex items-center gap-2 font-medium text-[#344054]">
+                        <span className="flex items-center gap-2 font-medium text-ink-700">
                           <ToneAvatar name={mgr.label} initials={roleInitials(mgr.label)} size="xs" />
                           {mgr.label}
                         </span>
                       ) : (
-                        <span className="text-[#98A2B3]">—</span>
+                        <span className="text-ink-400">—</span>
                       )}
                     </TableCell>
                   </TableRow>

@@ -35,7 +35,7 @@ interface StartupComparisonProps {
 /** Left-hand label of a comparison row, with a small tinted icon. */
 function RowLabel({ icon: Icon, tone, children, className }: { icon: typeof Sparkles; tone: Tone; children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2.5 pr-2 text-xs font-semibold text-[#344054]', className)}>
+    <div className={cn('flex items-center gap-2.5 pr-2 text-xs font-semibold text-ink-700', className)}>
       <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', TONES[tone].soft)}>
         <Icon className="h-3.5 w-3.5" aria-hidden />
       </span>
@@ -56,13 +56,13 @@ function LeaderTag({ children }: { children: React.ReactNode }) {
 function ScoreBar({ label, value, max }: { label: string; value: number; max: number }) {
   return (
     <div>
-      <div className="flex justify-between tabular-nums text-[#667085]">
+      <div className="flex justify-between tabular-nums text-ink-500">
         <span>{label}</span>
-        <b className="font-semibold text-[#101828]">
+        <b className="font-semibold text-ink-900">
           {value}/{max}
         </b>
       </div>
-      <div className="mt-1 h-1 overflow-hidden rounded-full bg-[#EEF1F5]">
+      <div className="mt-1 h-1 overflow-hidden rounded-full bg-ink-50">
         <div className={cn('h-full rounded-full', TONES.violet.solid)} style={{ width: `${Math.max(0, Math.min(100, (value / max) * 100))}%` }} />
       </div>
     </div>
@@ -131,7 +131,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
             <GitCompareArrows />
             <span className="min-w-0">
               <span className="block">Select Startups to Compare (2 - 4 Ventures)</span>
-              <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">
+              <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-ink-500">
                 Side-by-side benchmark of Health, Investibility Grade, TRL, Runway, and AI Red Flags.
               </span>
             </span>
@@ -173,30 +173,30 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
 
       {/* Comparison Grid */}
       {selectedStartups.length > 0 && (
-        <div className="overflow-x-auto rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)]">
-          <div className="min-w-[760px] divide-y divide-[#F0F2F5]">
+        <div className="overflow-x-auto rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface shadow-[var(--shadow-card)]">
+          <div className="min-w-[760px] divide-y divide-ink-50">
             {/* Header Row: Company Names & Action Links */}
-            <div className={cn(row, 'items-center bg-[#F8FAFC]')}>
-              <div className="text-xs font-semibold text-[#475467]">Metrics & Dimensions</div>
+            <div className={cn(row, 'items-center bg-ink-25')}>
+              <div className="text-xs font-semibold text-ink-600">Metrics & Dimensions</div>
               {selectedStartups.map((s) => (
                 <div key={s.id} className="flex min-w-0 items-center gap-2.5 px-3">
                   <ToneAvatar name={s.name} square size="sm" />
                   <div className="min-w-0">
                     <Link
                       href={`/startups/${s.id}`}
-                      className="flex items-center gap-1 text-sm font-semibold text-[#101828] transition-colors hover:text-[var(--tint-ocean-fg)]"
+                      className="flex items-center gap-1 text-sm font-semibold text-ink-900 transition-colors hover:text-[var(--tint-ocean-fg)]"
                     >
                       <span className="truncate">{s.name}</span>
-                      <ExternalLink className="h-3 w-3 shrink-0 text-[#98A2B3]" />
+                      <ExternalLink className="h-3 w-3 shrink-0 text-ink-400" />
                     </Link>
-                    <div className="truncate text-[11px] text-[#667085]">{s.oneLiner}</div>
+                    <div className="truncate text-[11px] text-ink-500">{s.oneLiner}</div>
                   </div>
                 </div>
               ))}
             </div>
 
             {/* Section: Overall Investibility & Health */}
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={Sparkles} tone="violet">
                 Investibility Rating
               </RowLabel>
@@ -207,9 +207,9 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                 return (
                   <div key={s.id} className="px-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-heading text-2xl font-semibold tabular-nums tracking-[-0.03em] text-[#101828]">
+                      <span className="font-heading text-2xl font-semibold tabular-nums tracking-[-0.03em] text-ink-900">
                         {inv?.total ?? 75}
-                        <span className="text-sm font-medium text-[#98A2B3]">/100</span>
+                        <span className="text-sm font-medium text-ink-400">/100</span>
                       </span>
                       {gradeGood ? (
                         <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold text-white shadow-[0_4px_10px_-6px_rgb(124_58_237/0.8)]', TONES.violet.grad)}>
@@ -225,7 +225,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               })}
             </div>
 
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={HeartPulse} tone="emerald">
                 Health Assessment
               </RowLabel>
@@ -235,7 +235,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                 return (
                   <div key={s.id} className="px-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.02em] text-[#101828]">{ass?.total ?? '-'}</span>
+                      <span className="font-heading text-xl font-semibold tabular-nums tracking-[-0.02em] text-ink-900">{ass?.total ?? '-'}</span>
                       {ass && <BandPill band={ass.band} />}
                     </div>
                     {isBest && <LeaderTag>Top Health Score</LeaderTag>}
@@ -245,7 +245,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
             </div>
 
             {/* Section: Investibility Breakdown */}
-            <div className={cn(row, 'items-center bg-[#FCFCFD]')}>
+            <div className={cn(row, 'items-center bg-ink-25')}>
               <RowLabel icon={BarChart3} tone="violet">
                 Investibility Breakdown
               </RowLabel>
@@ -264,7 +264,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
             </div>
 
             {/* Section: Financials & Runway */}
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={Hourglass} tone="amber">
                 Cash Runway
               </RowLabel>
@@ -276,7 +276,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                     <span
                       className={cn(
                         'font-heading text-lg font-semibold tabular-nums tracking-[-0.02em]',
-                        r < 3 ? TONES.rose.text : r < 6 ? TONES.amber.text : 'text-[#101828]'
+                        r < 3 ? TONES.rose.text : r < 6 ? TONES.amber.text : 'text-ink-900'
                       )}
                     >
                       {r.toFixed(1)} months
@@ -291,7 +291,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               })}
             </div>
 
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={Wallet} tone="emerald">
                 Cash & Net Burn
               </RowLabel>
@@ -299,11 +299,11 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                 const m = getLatestMetrics(s.id, metrics);
                 return (
                   <div key={s.id} className="space-y-1 px-3 text-xs">
-                    <div className="text-[#667085]">
+                    <div className="text-ink-500">
                       Cash: <b className={cn('font-semibold tabular-nums', TONES.emerald.text)}>{formatINR(m?.cashBalance || 0)}</b>
                     </div>
-                    <div className="text-[#667085]">
-                      Burn: <b className="font-semibold tabular-nums text-[#101828]">{formatINR(m?.monthlyBurn || 0)}/mo</b>
+                    <div className="text-ink-500">
+                      Burn: <b className="font-semibold tabular-nums text-ink-900">{formatINR(m?.monthlyBurn || 0)}/mo</b>
                     </div>
                   </div>
                 );
@@ -311,7 +311,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
             </div>
 
             {/* Section: Stage, Sector & TRL */}
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={Layers} tone="ocean">
                 Sector & Stage
               </RowLabel>
@@ -320,18 +320,18 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                   <TonePill tone="neutral" className="px-2 text-[10px]">
                     {s.sector}
                   </TonePill>
-                  <div className="capitalize text-[#475467]">{s.stage.replace(/_/g, ' ').toLowerCase()}</div>
+                  <div className="capitalize text-ink-600">{s.stage.replace(/_/g, ' ').toLowerCase()}</div>
                 </div>
               ))}
             </div>
 
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={FlaskConical} tone="ocean">
                 TRL & IP Status
               </RowLabel>
               {selectedStartups.map((s) => (
                 <div key={s.id} className="space-y-1.5 px-3 text-xs">
-                  <div className="font-semibold text-[#101828]">TRL Level {s.trl}</div>
+                  <div className="font-semibold text-ink-900">TRL Level {s.trl}</div>
                   <div className="flex items-center gap-1.5">
                     <TonePill tone="neutral" className="px-2 text-[10px]">
                       {s.ipStatus}
@@ -346,7 +346,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               ))}
             </div>
 
-            <div className={cn(row, 'items-center hover:bg-[#FAFBFF]')}>
+            <div className={cn(row, 'items-center hover:bg-ink-25')}>
               <RowLabel icon={Handshake} tone="emerald">
                 Commercial Signal
               </RowLabel>
@@ -390,13 +390,13 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
             </div>
 
             {/* Section: AI Thesis & Recommendation */}
-            <div className={cn(row, 'items-start bg-[#FCFCFD]')}>
+            <div className={cn(row, 'items-start bg-ink-25')}>
               <RowLabel icon={Quote} tone="violet" className="pt-0.5">
                 AI Thesis / Summary
               </RowLabel>
               {selectedStartups.map((s) => (
                 <div key={s.id} className="px-3">
-                  <p className="border-l-2 border-[var(--tint-violet-ring)] pl-3 text-xs italic leading-relaxed text-[#475467]">
+                  <p className="border-l-2 border-[var(--tint-violet-ring)] pl-3 text-xs italic leading-relaxed text-ink-600">
                     &ldquo;{s.aiAnalysis?.thesis || `${s.name} demonstrates solid technical traction.`}&rdquo;
                   </p>
                 </div>

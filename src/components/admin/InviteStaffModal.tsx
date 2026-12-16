@@ -30,10 +30,10 @@ const ROLE_ACTIVE = {
 const roleOption = (active: boolean, tone: keyof typeof ROLE_ACTIVE) =>
   cn(
     'flex flex-col items-center justify-center gap-2 rounded-2xl border px-2 py-3 text-xs transition-[background-color,border-color,box-shadow,color]',
-    active ? cn(ROLE_ACTIVE[tone], 'font-semibold') : 'border-[#E4E7EC] bg-white text-[#475467] hover:border-[#D0D5DD] hover:bg-[#F9FAFB]'
+    active ? cn(ROLE_ACTIVE[tone], 'font-semibold') : 'border-ink-200 bg-surface text-ink-600 hover:border-ink-300 hover:bg-ink-25'
   );
 
-const fieldLabel = 'text-[13px] font-medium leading-5 text-[#344054]';
+const fieldLabel = 'text-[13px] font-medium leading-5 text-ink-700';
 
 interface InviteStaffModalProps {
   open: boolean;
@@ -106,7 +106,7 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
           <ToneIcon tone="ocean" icon={UserPlus} gradient />
           <div className="min-w-0 space-y-1">
             <DialogTitle>Invite Incubator Staff Member</DialogTitle>
-            <DialogDescription className="text-[13px] leading-5 tracking-normal text-[#667085]">
+            <DialogDescription className="text-[13px] leading-5 tracking-normal text-ink-500">
               Invite a new team member to IIT Delhi FITT Folio OS. They will receive an email invitation to set up their account.
             </DialogDescription>
           </div>
@@ -215,13 +215,13 @@ export function InviteStaffModal({ open, onOpenChange }: InviteStaffModalProps) 
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] leading-4 text-[#667085]">
+              <p className="text-[11px] leading-4 text-ink-500">
                 Required by FITT governance: Every venture manager must report to a designated Portfolio Head.
               </p>
             </div>
           )}
 
-          <DialogFooter className="-mx-6 -mb-6 mt-2 border-t border-[#F0F2F5] bg-[#FAFBFC] px-6 py-4">
+          <DialogFooter className="-mx-6 -mb-6 mt-2 border-t border-ink-50 bg-[#FAFBFC] px-6 py-4">
             <Button
               type="button"
               variant="outline"

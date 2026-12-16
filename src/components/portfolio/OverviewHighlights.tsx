@@ -6,7 +6,7 @@ import { HealthAssessment, Startup } from '@/types';
 import { avgHealthSeries, lastMonths, monthLabel } from '@/lib/kpiSeries';
 import { getLatestApprovedAssessment } from '@/lib/derived';
 import { TODAY } from '@/lib/clock';
-import { cn } from '@/lib/utils';
+import { cn, plural } from '@/lib/utils';
 import { ToneIcon, scoreTone, type Tone } from '@/lib/tones';
 
 const RANGES = [
@@ -35,7 +35,7 @@ const barFill = (value: number, active: boolean) => {
 
 function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKey) => void }) {
   return (
-    <div className="inline-flex rounded-full border border-[#ECEEF1] bg-white p-1 shadow-[0_1px_2px_rgb(16_24_40/0.04)]" role="tablist" aria-label="Time range">
+    <div className="inline-flex rounded-full border border-ink-100 bg-surface p-1 shadow-[0_1px_2px_rgb(16_24_40/0.04)]" role="tablist" aria-label="Time range">
       {RANGES.map((r) => (
         <button
           key={r.key}
@@ -44,7 +44,7 @@ function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKe
           onClick={() => onChange(r.key)}
           className={cn(
             'h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors',
-            value === r.key ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)]' : 'text-[#475467] hover:text-[#101828]'
+            value === r.key ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)]' : 'text-ink-600 hover:text-ink-900'
           )}
         >
           {r.key}
@@ -56,7 +56,7 @@ function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKe
 
 function CardHeading({ icon, tone, children }: { icon: typeof Activity; tone: Tone; children: React.ReactNode }) {
   return (
-    <h2 className="flex items-center gap-3 font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">
+    <h2 className="flex items-center gap-3 font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink-900">
       <ToneIcon tone={tone} icon={icon} gradient />
       {children}
     </h2>
@@ -178,7 +178,7 @@ export function OverviewHighlights({
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       {/* Health overview (bar chart) */}
-      <section className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)] xl:col-span-2">
+      <section className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)] xl:col-span-2">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-44"
           style={{ background: 'linear-gradient(120deg, rgb(219 234 254 / 0.7), transparent 45%, rgb(237 233 254 / 0.7))' }}
@@ -191,22 +191,22 @@ export function OverviewHighlights({
 
         <div className="relative mt-5 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-heading text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-[#101828]">
+            <p className="font-heading text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-ink-900">
               {current?.value != null ? (
                 <span className="bg-[image:var(--grad-ocean)] bg-clip-text text-transparent">{current.value}</span>
               ) : (
                 '—'
               )}
-              <span className="text-xl font-medium text-[#98A2B3]">/100</span>
+              <span className="text-xl font-medium text-ink-400">/100</span>
             </p>
-            <p className="mt-2 text-[13px] text-[#475467]">
+            <p className="mt-2 text-[13px] text-ink-600">
               <span className="font-semibold text-[var(--tint-emerald-fg)]">{healthy}</span> of {scored.length} scored startups healthy
               {' · '}
               {mom === null ? (
                 'avg approved health score'
               ) : (
                 <>
-                  <span className={cn('font-semibold', mom > 0 ? 'text-[var(--tint-emerald-fg)]' : mom < 0 ? 'text-[var(--tint-rose-fg)]' : 'text-[#475467]')}>
+                  <span className={cn('font-semibold', mom > 0 ? 'text-[var(--tint-emerald-fg)]' : mom < 0 ? 'text-[var(--tint-rose-fg)]' : 'text-ink-600')}>
                     {mom > 0 ? '+' : ''}
                     {mom} pts
                   </span>{' '}
@@ -215,7 +215,7 @@ export function OverviewHighlights({
               )}
             </p>
           </div>
-          <div className="flex items-center gap-4 text-xs text-[#475467]">
+          <div className="flex items-center gap-4 text-xs text-ink-600">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#10B981]" />Healthy ≥75</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F59E0B]" />Watch 60–74</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F43F5E]" />At risk &lt;60</span>
@@ -223,7 +223,7 @@ export function OverviewHighlights({
         </div>
 
         <div className="relative mt-8 flex gap-3">
-          <div className="flex h-[240px] flex-col justify-between pb-7 text-right text-[11px] text-[#98A2B3]">
+          <div className="flex h-[240px] flex-col justify-between pb-7 text-right text-[11px] text-ink-400">
             {[100, 75, 50, 25, 0].map((t) => (
               <span key={t}>{t}</span>
             ))}
@@ -260,7 +260,7 @@ export function OverviewHighlights({
                       </div>
                     )}
                     {active && (
-                      <div className="absolute left-1/2 z-10 w-36 -translate-x-1/2 rounded-xl bg-[#101828] px-3 py-2 text-white shadow-lg" style={{ bottom: `calc(${Math.max(4, b.value ?? 0)}% + 10px)`, ...(edge === 'right' ? { left: 'auto', right: 0, transform: 'none' } : edge === 'left' ? { left: 0, transform: 'none' } : {}) }}>
+                      <div className="absolute left-1/2 z-10 w-36 -translate-x-1/2 rounded-xl bg-ink-900 px-3 py-2 text-white shadow-lg" style={{ bottom: `calc(${Math.max(4, b.value ?? 0)}% + 10px)`, ...(edge === 'right' ? { left: 'auto', right: 0, transform: 'none' } : edge === 'left' ? { left: 0, transform: 'none' } : {}) }}>
                         <p className="text-[11px] text-white/60">
                           {b.label} {b.key.slice(0, 4)}
                         </p>
@@ -274,25 +274,25 @@ export function OverviewHighlights({
                       </div>
                     )}
                   </div>
-                  <span className={cn('mt-2.5 text-xs', active ? 'font-semibold text-[#101828]' : 'text-[#667085]')}>{b.label}</span>
+                  <span className={cn('mt-2.5 text-xs', active ? 'font-semibold text-ink-900' : 'text-ink-500')}>{b.label}</span>
                 </div>
               );
             })}
           </div>
         </div>
-        {latestIdx < 0 && <p className="relative mt-3 text-center text-sm text-[#667085]">No approved assessments in this period yet.</p>}
+        {latestIdx < 0 && <p className="relative mt-3 text-center text-sm text-ink-500">No approved assessments in this period yet.</p>}
       </section>
 
       {/* Assessments & risk (gauge = assessment coverage) */}
-      <section className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]">
+      <section className="flex flex-col rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]">
         <CardHeading icon={ClipboardCheck} tone="violet">Assessments &amp; risk</CardHeading>
 
         <div className="relative mt-4 flex flex-col items-center">
           <SegmentGauge value={coverage} />
           <div className="absolute bottom-0 flex flex-col items-center">
             <span className="bg-[image:var(--grad-violet)] bg-clip-text font-heading text-[2.5rem] font-semibold leading-none tracking-[-0.04em] text-transparent">{coverage}%</span>
-            <span className="mt-1 text-xs text-[#475467]">
-              Assessed · {assessedCount} of {startups.length} startups
+            <span className="mt-1 text-xs text-ink-600">
+              Assessed · {assessedCount} of {plural(startups.length, 'startup')}
             </span>
           </div>
         </div>
@@ -310,7 +310,7 @@ export function OverviewHighlights({
               )}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#475467]">{t.label}</span>
+                <span className="text-xs font-medium text-ink-600">{t.label}</span>
                 {t.move !== null && (
                   <span
                     className={cn('rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white', t.move > 0 ? 'bg-[#E11D48]' : 'bg-[#059669]')}
@@ -341,13 +341,13 @@ export function OverviewHighlights({
                 runwayUnder3 > 0 || risky > 0 ? 'bg-[image:var(--grad-rose)]' : 'bg-[image:var(--grad-emerald)]',
               )}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface/20">
                 <Activity className="h-4 w-4 text-white" />
               </span>
               <span className="min-w-0 flex-1 text-[13px] leading-snug">{insight}</span>
               <button
                 onClick={() => setInsightOpen(false)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface/10 hover:bg-surface/20"
                 aria-label="Dismiss insight"
               >
                 <X className="h-3.5 w-3.5" />

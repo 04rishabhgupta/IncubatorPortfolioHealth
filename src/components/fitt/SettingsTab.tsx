@@ -302,7 +302,7 @@ export function SettingsTab({
     return (
       <section className={styles.panel}>
         <div className={cx(styles.card, styles.deletedPanel)}>
-          <div className="font-heading text-xl font-semibold tracking-[-0.02em] text-[#101828]">{startup.name} was deleted</div>
+          <div className="font-heading text-xl font-semibold tracking-[-0.02em] text-ink-900">{startup.name} was deleted</div>
           <p className={styles.note} style={{ fontSize: 14 }}>This startup is archived. It no longer appears in active portfolio views.</p>
         </div>
       </section>
@@ -574,7 +574,7 @@ export function SettingsTab({
       {canArchive && (
         <div className={cx(styles.card, styles.danger)}>
           <SectionTitle icon={Trash2} tone="rose" className="!mb-2">Delete startup</SectionTitle>
-          <p style={{ margin: '0 0 14px', fontSize: 14, color: '#475467' }}>Removes {startup.name} and all its check-ins, reviews, support log, mentor connections and founder portal access. This can&rsquo;t be undone.</p>
+          <p style={{ margin: '0 0 14px', fontSize: 14, color: 'var(--color-ink-600)' }}>Removes {startup.name} and all its check-ins, reviews, support log, mentor connections and founder portal access. This can&rsquo;t be undone.</p>
           {!deleteOpen && (
             <button className={cx(styles.btn, styles.dangerbtn)} onClick={handleDeleteOpen}>Delete startup</button>
           )}

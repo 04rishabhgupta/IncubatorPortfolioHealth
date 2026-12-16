@@ -82,7 +82,7 @@ export function MentorCard({
 
         {formOpen && (
           <div className={cx(styles.confirm, styles.shareOn)} style={{ display: 'block' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#101828' }}>Request {mentor.name}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--color-ink-900)' }}>Request {mentor.name}</div>
             {fixedTaskN ? (
               <div className={styles.note}>For #{fixedTaskN} {fixedTaskTitle}</div>
             ) : (

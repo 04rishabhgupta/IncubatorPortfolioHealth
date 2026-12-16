@@ -15,7 +15,7 @@ import {
   MentorEvent,
   MentorEventKind,
 } from '@/lib/oversight';
-import { cn } from '@/lib/utils';
+import { cn, plural } from '@/lib/utils';
 import { BandPill, TONES, TonePill, ToneAvatar, ToneIcon, chipClass, type Tone } from '@/lib/tones';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,7 @@ const EVENT_STYLE: Record<MentorEventKind, { icon: typeof Clock; tone: Tone; lab
 };
 
 const selectClass =
-  'h-8 rounded-full border border-[#E4E7EC] bg-white pl-3 pr-8 text-[13px] font-medium text-[#475467] outline-none transition-[border-color,box-shadow] hover:border-[#D0D5DD] focus:border-[#457B9D] focus:shadow-[0_0_0_4px_rgb(69_123_157/0.14)]';
+  'h-8 rounded-full border border-ink-200 bg-surface pl-3 pr-8 text-[13px] font-medium text-ink-600 outline-none transition-[border-color,box-shadow] hover:border-ink-300 focus:border-[#457B9D] focus:shadow-[0_0_0_4px_rgb(69_123_157/0.14)]';
 
 function fmtDate(d?: string) {
   if (!d) return '';
@@ -64,17 +64,17 @@ function SectionTitle({ icon: Icon, title, subtitle }: { icon: typeof Clock; tit
       <Icon />
       <span className="min-w-0">
         <span className="block">{title}</span>
-        <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-[#667085]">{subtitle}</span>
+        <span className="mt-0.5 block font-sans text-[0.8125rem] font-normal leading-5 tracking-normal text-ink-500">{subtitle}</span>
       </span>
     </CardTitle>
   );
 }
 
 function HealthBadge({ health }: { health: StartupHealth | null }) {
-  if (!health) return <span className="text-xs text-[#98A2B3]">No score</span>;
+  if (!health) return <span className="text-xs text-ink-400">No score</span>;
   return (
     <div className="flex items-center gap-2 whitespace-nowrap">
-      <span className="text-sm font-semibold tabular-nums text-[#101828]">{health.total}</span>
+      <span className="text-sm font-semibold tabular-nums text-ink-900">{health.total}</span>
       <BandPill band={health.band} />
       {health.delta !== null && health.delta !== 0 && (
         <span className={cn('text-[11px] font-semibold tabular-nums', health.delta > 0 ? TONES.emerald.text : TONES.rose.text)}>
@@ -146,7 +146,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
             <Button
               size="xs"
               variant="ghost"
-              className="h-8 text-[13px] text-[#475467] hover:text-[#101828]"
+              className="h-8 text-[13px] text-ink-600 hover:text-ink-900"
               onClick={() => setExpanded(allOpen ? {} : Object.fromEntries(visible.map((r) => [r.startup.id, true])))}
             >
               {allOpen ? 'Collapse all' : 'Expand all'}
@@ -161,7 +161,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
             title="Healthy"
             value={totals.healthy}
             valueClassName={totals.healthy ? TONES.emerald.text : undefined}
-            subtitle={`of ${rows.length} startups`}
+            subtitle={`of ${plural(rows.length, 'startup')}`}
           />
           <StatCard
             className="shadow-none"
@@ -191,7 +191,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
         </div>
       </CardHeader>
 
-      <CardContent className="divide-y divide-[#F0F2F5] border-t border-[#F0F2F5] p-0">
+      <CardContent className="divide-y divide-ink-50 border-t border-ink-50 p-0">
         {visible.length === 0 && (
           <EmptyState
             size="compact"
@@ -212,15 +212,15 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                 aria-expanded={open}
                 className={cn(
                   'flex w-full flex-col gap-2 px-5 py-3.5 text-left transition-colors hover:bg-[#F5F8FF] md:flex-row md:items-center md:gap-4',
-                  open && 'bg-[#F8FAFC]'
+                  open && 'bg-ink-25'
                 )}
               >
                 <div className="flex min-w-0 items-center gap-3 md:w-80">
                   <ChevronRight
-                    className={cn('h-4 w-4 shrink-0 text-[#98A2B3] transition-transform duration-200', open && 'rotate-90 text-[#475467]')}
+                    className={cn('h-4 w-4 shrink-0 text-ink-400 transition-transform duration-200', open && 'rotate-90 text-ink-600')}
                   />
                   <ToneAvatar name={r.startup.name} square size="sm" />
-                  <span className="truncate text-sm font-semibold text-[#101828]">{r.startup.name}</span>
+                  <span className="truncate text-sm font-semibold text-ink-900">{r.startup.name}</span>
                 </div>
                 <div className="md:w-56">
                   <HealthBadge health={r.health} />
@@ -241,10 +241,10 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
               </button>
 
               {open && (
-                <div className="grid grid-cols-1 gap-4 bg-[#F8FAFC] px-5 pb-5 pt-1 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 bg-ink-25 px-5 pb-5 pt-1 lg:grid-cols-3">
                   {/* Health */}
-                  <section className="space-y-2.5 rounded-2xl border border-[var(--card-border)] bg-white p-4">
-                    <h4 className="flex items-center gap-2 text-xs font-semibold text-[#475467]">
+                  <section className="space-y-2.5 rounded-2xl border border-[var(--card-border)] bg-surface p-4">
+                    <h4 className="flex items-center gap-2 text-xs font-semibold text-ink-600">
                       <span className={cn('flex h-6 w-6 items-center justify-center rounded-lg', TONES.emerald.soft)}>
                         <HeartPulse className="h-3.5 w-3.5" aria-hidden />
                       </span>
@@ -252,12 +252,12 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                     </h4>
                     <HealthBadge health={r.health} />
                     {r.health ? (
-                      <p className="text-[11px] text-[#667085]">
+                      <p className="text-[11px] text-ink-500">
                         Source: {r.health.source}
                         {r.health.asOf ? ` · ${r.health.asOf}` : ''}
                       </p>
                     ) : (
-                      <p className="text-[11px] text-[#667085]">No approved assessment or FITT 6-month review yet.</p>
+                      <p className="text-[11px] text-ink-500">No approved assessment or FITT 6-month review yet.</p>
                     )}
                     {r.health?.concerns && (
                       <p className={cn('rounded-xl p-2.5 text-xs leading-relaxed', TONES.amber.soft)}>
@@ -265,11 +265,11 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                       </p>
                     )}
                     {activity.length > 0 && (
-                      <div className="space-y-1.5 border-t border-[#F0F2F5] pt-2.5">
-                        <div className="text-[11px] font-semibold text-[#475467]">Recent activity</div>
+                      <div className="space-y-1.5 border-t border-ink-50 pt-2.5">
+                        <div className="text-[11px] font-semibold text-ink-600">Recent activity</div>
                         {activity.map((a) => (
-                          <div key={a.id} className="text-[11px] leading-relaxed text-[#344054]">
-                            <span className="text-[#98A2B3]">{fmtDate(a.at)}</span> · {a.text}
+                          <div key={a.id} className="text-[11px] leading-relaxed text-ink-700">
+                            <span className="text-ink-400">{fmtDate(a.at)}</span> · {a.text}
                           </div>
                         ))}
                       </div>
@@ -283,8 +283,8 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                   </section>
 
                   {/* Red flags */}
-                  <section className="space-y-3 rounded-2xl border border-[var(--card-border)] bg-white p-4 lg:col-span-2">
-                    <h4 className="flex items-center gap-2 text-xs font-semibold text-[#475467]">
+                  <section className="space-y-3 rounded-2xl border border-[var(--card-border)] bg-surface p-4 lg:col-span-2">
+                    <h4 className="flex items-center gap-2 text-xs font-semibold text-ink-600">
                       <span className={cn('flex h-6 w-6 items-center justify-center rounded-lg', TONES.rose.soft)}>
                         <AlertTriangle className="h-3.5 w-3.5" aria-hidden />
                       </span>
@@ -301,9 +301,9 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                         <li key={i} className="flex items-start gap-2 text-xs">
                           <span className={cn('mt-1 h-2 w-2 shrink-0 rounded-full', f.critical ? TONES.rose.solid : TONES.amber.solid)} />
                           <div className="min-w-0">
-                            <span className="font-medium text-[#101828]">{f.text}</span>
-                            <span className="ml-1.5 text-[10px] font-medium text-[#98A2B3]">{f.source}</span>
-                            {f.evidence && <p className="mt-0.5 line-clamp-3 text-[11px] leading-relaxed text-[#667085]">{f.evidence}</p>}
+                            <span className="font-medium text-ink-900">{f.text}</span>
+                            <span className="ml-1.5 text-[10px] font-medium text-ink-400">{f.source}</span>
+                            {f.evidence && <p className="mt-0.5 line-clamp-3 text-[11px] leading-relaxed text-ink-500">{f.evidence}</p>}
                           </div>
                         </li>
                       ))}
@@ -376,7 +376,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" aria-hidden />
             </div>
             <div className="relative">
               <select
@@ -392,7 +392,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#98A2B3]" aria-hidden />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-400" aria-hidden />
             </div>
             <Link href="/mentor-connect">
               <Button size="xs" variant="outline" className="h-8 gap-1.5 px-3 text-[13px]">
@@ -446,7 +446,7 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
         </div>
       </CardHeader>
 
-      <CardContent className="border-t border-[#F0F2F5] p-0">
+      <CardContent className="border-t border-ink-50 p-0">
         {visible.length === 0 ? (
           feed.length === 0 ? (
             <EmptyState
@@ -460,17 +460,17 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
             <EmptyState size="compact" icon={Filter} tone="violet" title="No activity matches these filters" />
           )
         ) : (
-          <ol className="divide-y divide-[#F0F2F5]">
+          <ol className="divide-y divide-ink-50">
             {visible.map((e) => {
               const { icon: Icon, tone, label } = EVENT_STYLE[e.kind];
               return (
-                <li key={`${e.startup.id}-${e.id}`} className="flex gap-3 px-5 py-3.5 transition-colors hover:bg-[#F8FAFC]">
+                <li key={`${e.startup.id}-${e.id}`} className="flex gap-3 px-5 py-3.5 transition-colors hover:bg-ink-25">
                   <ToneIcon tone={tone} icon={Icon} size="sm" />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <Link
                         href={`/startups/${e.startup.id}`}
-                        className="text-[13px] font-semibold text-[#101828] hover:text-[var(--tint-ocean-fg)] hover:underline"
+                        className="text-[13px] font-semibold text-ink-900 hover:text-[var(--tint-ocean-fg)] hover:underline"
                       >
                         {e.startup.name}
                       </Link>
@@ -478,10 +478,10 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
                         {label}
                       </TonePill>
                     </div>
-                    <div className="mt-0.5 text-[13px] text-[#344054]">{e.title}</div>
-                    {e.detail && <p className="line-clamp-2 text-xs text-[#667085]">{e.detail}</p>}
+                    <div className="mt-0.5 text-[13px] text-ink-700">{e.title}</div>
+                    {e.detail && <p className="line-clamp-2 text-xs text-ink-500">{e.detail}</p>}
                   </div>
-                  <div className="whitespace-nowrap text-xs text-[#98A2B3]">{fmtDate(e.date)}</div>
+                  <div className="whitespace-nowrap text-xs text-ink-400">{fmtDate(e.date)}</div>
                 </li>
               );
             })}

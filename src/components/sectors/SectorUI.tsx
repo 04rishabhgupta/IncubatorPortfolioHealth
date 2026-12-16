@@ -79,7 +79,7 @@ export function GrowthBadge({ signal, onGradient = false }: { signal: 'Strong' |
     <span
       className={cn(
         'inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-xs font-semibold',
-        onGradient ? cn('bg-white shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)]', t.text) : cn(t.soft, t.ring),
+        onGradient ? cn('bg-surface shadow-[0_6px_16px_-8px_rgb(0_0_0/0.45)]', t.text) : cn(t.soft, t.ring),
       )}
     >
       <span className={cn('h-1.5 w-1.5 rounded-full', t.solid)} aria-hidden="true" />
@@ -183,28 +183,28 @@ export function LiveFeed({
   return (
     <section
       aria-labelledby={headingId}
-      className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[var(--shadow-card)]"
+      className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface shadow-[var(--shadow-card)]"
     >
       <span aria-hidden="true" className={cn('absolute inset-x-0 top-0 h-[3px]', accent.edge)} />
-      <div className="flex items-start justify-between gap-3 border-b border-[#F0F2F5] px-5 pb-4 pt-5">
+      <div className="flex items-start justify-between gap-3 border-b border-ink-50 px-5 pb-4 pt-5">
         <div className="flex min-w-0 items-start gap-3">
           <ToneIcon tone={accentTone} icon={style.icon} size="sm" />
           <div className="min-w-0">
-            <h3 id={headingId} className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-[#101828]">
+            <h3 id={headingId} className="flex items-center gap-2 font-heading text-[0.9375rem] font-semibold tracking-[-0.015em] text-ink-900">
               {title} <LiveDot />
             </h3>
-            {description && <p className="mt-0.5 text-[0.8125rem] leading-5 text-[#667085]">{description}</p>}
+            {description && <p className="mt-0.5 text-[0.8125rem] leading-5 text-ink-500">{description}</p>}
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {fetchedAt && !loading && (
-            <span className="hidden text-xs text-[#98A2B3] sm:inline">Updated {timeAgo(fetchedAt)}</span>
+            <span className="hidden text-xs text-ink-400 sm:inline">Updated {timeAgo(fetchedAt)}</span>
           )}
           <button
             type="button"
             onClick={reload}
             disabled={loading}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E4E7EC] bg-white text-[#475467] transition-colors hover:border-[#D0D5DD] hover:bg-[#F9FAFB] hover:text-[#101828] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)] disabled:opacity-50"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-200 bg-surface text-ink-600 transition-colors hover:border-ink-300 hover:bg-ink-25 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)] disabled:opacity-50"
             aria-label={`Refresh ${title}`}
           >
             <RefreshCw className={cn('h-3.5 w-3.5', loading && 'motion-safe:animate-spin')} />
@@ -214,11 +214,11 @@ export function LiveFeed({
 
       <div aria-live="polite" aria-busy={loading}>
         {loading && items.length === 0 ? (
-          <ul className="divide-y divide-[#F0F2F5]" aria-label="Loading headlines">
+          <ul className="divide-y divide-ink-50" aria-label="Loading headlines">
             {Array.from({ length: 3 }).map((_, i) => (
               <li key={i} className="space-y-2 px-5 py-3.5">
-                <div className="h-3 w-4/5 rounded-full bg-[#EEF1F5] motion-safe:animate-pulse" />
-                <div className="h-2.5 w-1/3 rounded-full bg-[#EEF1F5] motion-safe:animate-pulse" />
+                <div className="h-3 w-4/5 rounded-full bg-ink-50 motion-safe:animate-pulse" />
+                <div className="h-2.5 w-1/3 rounded-full bg-ink-50 motion-safe:animate-pulse" />
               </li>
             ))}
           </ul>
@@ -243,7 +243,7 @@ export function LiveFeed({
             }
           />
         ) : (
-          <ul className="divide-y divide-[#F0F2F5]">
+          <ul className="divide-y divide-ink-50">
             {items.slice(0, limit).map((it) => (
               <li key={it.link}>
                 <a
@@ -251,17 +251,17 @@ export function LiveFeed({
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    'group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-[#F9FAFB] focus-visible:bg-[#F9FAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset',
+                    'group flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-ink-25 focus-visible:bg-ink-25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset',
                     accent.ring,
                   )}
                 >
                   <span className={cn('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', TONES[accentTone].solid)} aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className={cn('block text-[13px] font-medium leading-snug text-[#101828] transition-colors', accent.hover)}>
+                    <span className={cn('block text-[13px] font-medium leading-snug text-ink-900 transition-colors', accent.hover)}>
                       {it.title}
                       <span className="sr-only"> (opens in a new tab)</span>
                     </span>
-                    <span className="mt-1 block text-xs text-[#98A2B3]">
+                    <span className="mt-1 block text-xs text-ink-400">
                       {it.source}
                       {it.publishedAt && ` · ${timeAgo(it.publishedAt)}`}
                     </span>
@@ -274,7 +274,7 @@ export function LiveFeed({
       </div>
 
       {webUrl && items.length > 0 && (
-        <div className="border-t border-[#F0F2F5] bg-[#FCFCFD] px-5 py-2.5 text-right">
+        <div className="border-t border-ink-50 bg-ink-25 px-5 py-2.5 text-right">
           <a
             href={webUrl}
             target="_blank"

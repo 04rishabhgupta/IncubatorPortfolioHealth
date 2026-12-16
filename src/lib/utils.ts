@@ -16,3 +16,8 @@ export function formatINRExact(rupees: number): string {
   })}`;
 }
 
+
+/** "1 startup", "3 startups", "0 startups". Pass `pluralWord` for irregular plurals. */
+export function plural(n: number, word: string, pluralWord = `${word}s`): string {
+  return `${n.toLocaleString('en-IN')} ${n === 1 ? word : pluralWord}`;
+}

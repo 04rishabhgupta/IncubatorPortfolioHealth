@@ -35,31 +35,31 @@ export function RadarChartComponent({
   return (
     <div className="w-full flex flex-col items-center">
       {title && (
-        <div className="mb-2 self-start text-xs font-semibold text-[#667085]">
+        <div className="mb-2 self-start text-xs font-semibold text-ink-500">
           {title}
         </div>
       )}
       <div style={{ width: '100%', height }} className="relative">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
-            <PolarGrid stroke="#E4E7EC" />
+            <PolarGrid stroke="var(--color-ink-200)" />
             <PolarAngleAxis
               dataKey="dimension"
-              tick={{ fill: '#344054', fontSize: 11, fontWeight: 500 }}
+              tick={{ fill: 'var(--color-ink-700)', fontSize: 11, fontWeight: 500 }}
             />
             <PolarRadiusAxis
               angle={90}
               domain={[0, Math.max(...data.map(d => d.fullMark || 5))]}
-              tick={{ fill: '#98A2B3', fontSize: 10 }}
-              stroke="#E4E7EC"
+              tick={{ fill: 'var(--color-ink-400)', fontSize: 10 }}
+              stroke="var(--color-ink-200)"
             />
             <Tooltip
               content={({ active, payload }) => {
                 if (active && payload && payload.length) {
                   const item = payload[0].payload as RadarDataPoint;
                   return (
-                    <div className="bg-white px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-[#101828]">{item.dimension}</p>
+                    <div className="bg-surface px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
+                      <p className="font-semibold text-ink-900">{item.dimension}</p>
                       <p className="font-bold text-[var(--tint-violet-fg)]">
                         Score: {item.score} / {item.fullMark}
                       </p>

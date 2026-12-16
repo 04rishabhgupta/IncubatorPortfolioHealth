@@ -73,8 +73,8 @@ export function DialogChrome({
             <div className="flex min-w-0 items-start gap-3">
               {icon && <ToneIcon tone={tone} icon={icon} gradient />}
               <div className="min-w-0">
-                <div className="text-[12px] font-medium text-[#667085]">{kicker}</div>
-                <h2 id="fittDlgTitle" className="mt-0.5 font-heading text-lg font-semibold leading-snug tracking-[-0.02em] text-[#101828]">{title}</h2>
+                <div className="text-[12px] font-medium text-ink-500">{kicker}</div>
+                <h2 id="fittDlgTitle" className="mt-0.5 font-heading text-lg font-semibold leading-snug tracking-[-0.02em] text-ink-900">{title}</h2>
                 {meta && <div className="mt-2">{meta}</div>}
               </div>
             </div>
@@ -83,7 +83,7 @@ export function DialogChrome({
               aria-label="Close"
               ref={closeRef}
               onClick={onClose}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[#667085] transition-colors hover:bg-[#F2F4F7] hover:text-[#101828] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB]"
             >
               <X className="h-[18px] w-[18px]" />
             </button>

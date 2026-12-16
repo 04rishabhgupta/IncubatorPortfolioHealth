@@ -22,7 +22,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr:hover]:bg-transparent [&_th]:border-b [&_th]:border-[#EAECF0] [&_th]:bg-[#F8FAFC] [&_th:first-child]:rounded-l-xl [&_th:last-child]:rounded-r-xl", className)}
+      className={cn("[&_tr:hover]:bg-transparent [&_th]:border-b [&_th]:border-ink-100 [&_th]:bg-ink-25 [&_th:first-child]:rounded-l-xl [&_th:last-child]:rounded-r-xl", className)}
       {...props}
     />
   )
@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "transition-colors [&>td]:border-b [&>td]:border-[#F0F2F5] hover:bg-[#F5F8FF] has-aria-expanded:bg-[#F5F8FF] data-[state=selected]:bg-[var(--tint-ocean-bg)]",
+        "transition-colors [&>td]:border-b [&>td]:border-ink-50 hover:bg-[#F5F8FF] has-aria-expanded:bg-[#F5F8FF] data-[state=selected]:bg-[var(--tint-ocean-bg)]",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-4 text-left align-middle text-xs font-semibold normal-case tracking-normal whitespace-nowrap text-[#475467] [&:has([role=checkbox])]:pr-0",
+        "h-10 px-4 text-left align-middle text-xs font-semibold normal-case tracking-normal whitespace-nowrap text-ink-600 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "px-4 py-4 align-middle whitespace-nowrap text-[#101828] [&:has([role=checkbox])]:pr-0",
+        "px-4 py-4 align-middle whitespace-nowrap text-ink-900 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

@@ -217,12 +217,12 @@ export function TopNavbar() {
             className={`group/nav flex h-12 items-center gap-3 rounded-2xl pl-2 pr-3 text-sm font-medium transition-all duration-200 ${
               isActive
                 ? 'bg-[image:var(--grad-brand)] text-white shadow-[0_10px_22px_-12px_rgb(29_53_87/0.75)]'
-                : 'text-[#475467] hover:bg-white hover:text-[#101828] hover:shadow-[0_1px_2px_rgb(16_24_40/0.06)]'
+                : 'text-ink-600 hover:bg-surface hover:text-ink-900 hover:shadow-[0_1px_2px_rgb(16_24_40/0.06)]'
             }`}
           >
             <span
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
-                isActive ? 'bg-white/15 text-white ring-1 ring-inset ring-white/20' : TONES[item.tone].soft
+                isActive ? 'bg-surface/15 text-white ring-1 ring-inset ring-white/20' : TONES[item.tone].soft
               }`}
             >
               <item.icon className="h-[18px] w-[18px]" strokeWidth={isActive ? 2.25 : 2} />
@@ -231,7 +231,7 @@ export function TopNavbar() {
             {item.badge !== undefined && item.badge > 0 && (
               <span
                 className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
-                  isActive ? 'bg-white text-[#1D3557]' : 'bg-[image:var(--grad-rose)] text-white'
+                  isActive ? 'bg-surface text-[#1D3557]' : 'bg-[image:var(--grad-rose)] text-white'
                 }`}
               >
                 {item.badge}
@@ -249,8 +249,8 @@ export function TopNavbar() {
         <TrendingUp className="h-5 w-5" aria-hidden />
       </div>
       <div className="min-w-0">
-        <span className="block font-heading text-[17px] font-semibold tracking-[-0.01em] text-[#101828] leading-6">Folio OS</span>
-        <span className="block text-xs text-[#667085] leading-4">FITT · IIT Delhi</span>
+        <span className="block font-heading text-[17px] font-semibold tracking-[-0.01em] text-ink-900 leading-6">Folio OS</span>
+        <span className="block text-xs text-ink-500 leading-4">FITT · IIT Delhi</span>
       </div>
     </Link>
   );
@@ -271,18 +271,18 @@ export function TopNavbar() {
   return (
     <>
       {/* ── M3 Navigation drawer (standard, persistent on large screens) ── */}
-      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[288px] flex-col gap-4 border-r border-[#EEF0F3] bg-white/70 px-4 py-4 backdrop-blur-xl overflow-y-auto">
+      <aside className="hidden lg:flex fixed inset-y-0 left-0 z-40 w-[288px] flex-col gap-4 border-r border-ink-50 bg-surface/70 px-4 py-4 backdrop-blur-xl overflow-y-auto">
         {brand}
         <div>{addStartupFab()}</div>
-        <div className="px-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#98A2B3]">Workspace</div>
+        <div className="px-2 pt-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-400">Workspace</div>
         {navList()}
-        <div className="mt-auto flex items-center gap-3 rounded-2xl border border-[#EEF0F3] bg-white p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
+        <div className="mt-auto flex items-center gap-3 rounded-2xl border border-ink-50 bg-surface p-3 shadow-[0_1px_2px_rgb(16_24_40/0.04)]">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[image:var(--grad-violet)] text-xs font-bold text-white">
             {currentUser.label.charAt(0)}
           </div>
           <div className="min-w-0 leading-tight">
-            <p className="truncate text-[13px] font-semibold text-[#101828]">{currentUser.label}</p>
-            <p className="truncate text-[11px] text-[#667085]">{getRoleLabel()}</p>
+            <p className="truncate text-[13px] font-semibold text-ink-900">{currentUser.label}</p>
+            <p className="truncate text-[11px] text-ink-500">{getRoleLabel()}</p>
           </div>
         </div>
       </aside>
@@ -291,7 +291,7 @@ export function TopNavbar() {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-[60]">
           <div className="absolute inset-0 bg-md-scrim/32" onClick={() => setMobileMenuOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] rounded-r-3xl bg-[#F8FAFC] px-4 py-4 shadow-2xl flex flex-col gap-3 overflow-y-auto animate-in slide-in-from-left duration-200">
+          <aside className="absolute inset-y-0 left-0 w-[300px] max-w-[85vw] rounded-r-3xl bg-ink-25 px-4 py-4 shadow-2xl flex flex-col gap-3 overflow-y-auto animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between">
               {brand}
               <button
@@ -309,7 +309,7 @@ export function TopNavbar() {
       )}
 
       {/* ── M3 Top app bar ── */}
-      <header className="sticky top-0 z-50 w-full bg-[#F8FAFC]/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 w-full bg-ink-25/70 backdrop-blur-xl">
         <div className="flex h-[72px] items-center gap-2 sm:gap-3 px-2 sm:px-4 lg:px-5 w-full">
           <button
             onClick={() => setMobileMenuOpen(true)}
@@ -322,15 +322,15 @@ export function TopNavbar() {
 
           {/* M3 Search bar */}
           <div ref={searchRef} className="relative hidden md:block flex-1 max-w-[560px]">
-            <div className="relative flex h-11 items-center rounded-full border border-[#E4E7EC] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-[box-shadow,border-color] focus-within:border-[#457B9D] focus-within:shadow-[0_0_0_4px_rgb(69_123_157/0.12)]">
-              <Search className="absolute left-4 h-[18px] w-[18px] text-[#344054]" />
+            <div className="relative flex h-11 items-center rounded-full border border-ink-200 bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-[box-shadow,border-color] focus-within:border-[#457B9D] focus-within:shadow-[0_0_0_4px_rgb(69_123_157/0.12)]">
+              <Search className="absolute left-4 h-[18px] w-[18px] text-ink-700" />
               <input
                 type="text"
                 placeholder="Search startups, sectors…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 onFocus={() => setSearchFocused(true)}
-                className="h-full w-full rounded-full bg-transparent pl-11 pr-16 text-[15px] text-[#101828] placeholder:text-[#667085] focus:outline-none"
+                className="h-full w-full rounded-full bg-transparent pl-11 pr-16 text-[15px] text-ink-900 placeholder:text-ink-500 focus:outline-none"
               />
               {searchQuery ? (
                 <button
@@ -342,8 +342,8 @@ export function TopNavbar() {
                 </button>
               ) : (
                 <span className="pointer-events-none absolute right-4 hidden select-none items-center gap-0.5 sm:flex">
-                  <kbd className="text-[12px] font-semibold text-[#344054]">⌘</kbd>
-                  <kbd className="text-[12px] font-semibold text-[#344054]">K</kbd>
+                  <kbd className="text-[12px] font-semibold text-ink-700">⌘</kbd>
+                  <kbd className="text-[12px] font-semibold text-ink-700">K</kbd>
                 </span>
               )}
             </div>
@@ -387,11 +387,11 @@ export function TopNavbar() {
 
           <div className="ml-auto flex items-center gap-1 sm:gap-2 shrink-0">
             {/* Date pill */}
-            <span className="hidden lg:inline-flex h-11 items-center gap-2 rounded-full border border-[#ECEEF1] bg-white px-4 text-[13px] font-medium text-[#344054]">
+            <span className="hidden lg:inline-flex h-11 items-center gap-2 rounded-full border border-ink-100 bg-surface px-4 text-[13px] font-medium text-ink-700">
               <CalendarDays className="h-4 w-4 text-[var(--tint-violet-fg)]" />
               {new Date(TODAY).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
             </span>
-            <span className="mx-1 hidden h-6 w-px bg-[#E4E7EC] lg:block" aria-hidden="true" />
+            <span className="mx-1 hidden h-6 w-px bg-ink-200 lg:block" aria-hidden="true" />
             {/* Add Startup — compact filled button on small screens */}
             <Button onClick={() => setUploadModalOpen(true)} className="lg:hidden" size="icon" aria-label="Add Startup">
               <Plus className="h-5 w-5" />
@@ -401,8 +401,8 @@ export function TopNavbar() {
             <div ref={notifRef} className="relative">
               <button
                 onClick={() => setNotifOpen(!notifOpen)}
-                className={`md-state relative h-11 w-11 rounded-full border border-[#ECEEF1] bg-white flex items-center justify-center ${
-                  notifOpen ? 'text-[#101828] shadow-[0_0_0_4px_rgb(69_123_157/0.12)]' : 'text-[#344054]'
+                className={`md-state relative h-11 w-11 rounded-full border border-ink-100 bg-surface flex items-center justify-center ${
+                  notifOpen ? 'text-ink-900 shadow-[0_0_0_4px_rgb(69_123_157/0.12)]' : 'text-ink-700'
                 }`}
                 aria-label="Open notifications"
               >
@@ -500,7 +500,7 @@ export function TopNavbar() {
             <div ref={userMenuRef} className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="md-state flex items-center gap-2.5 rounded-full border border-[#E4E7EC] bg-white pl-1 pr-1 md:pr-3.5 h-11 text-[#101828] shadow-[0_1px_2px_rgb(16_24_40/0.04)] shrink-0"
+                className="md-state flex items-center gap-2.5 rounded-full border border-ink-200 bg-surface pl-1 pr-1 md:pr-3.5 h-11 text-ink-900 shadow-[0_1px_2px_rgb(16_24_40/0.04)] shrink-0"
                 aria-label="Account menu"
               >
                 <div className="h-9 w-9 rounded-full bg-[image:var(--grad-violet)] text-white flex items-center justify-center text-xs font-bold shrink-0">
@@ -508,9 +508,9 @@ export function TopNavbar() {
                 </div>
                 <div className="hidden md:flex flex-col text-left leading-tight">
                   <span className="text-[13px] font-semibold truncate max-w-[140px]">{currentUser.label}</span>
-                  <span className="text-[11px] text-[#667085] whitespace-nowrap">{getRoleLabel()}</span>
+                  <span className="text-[11px] text-ink-500 whitespace-nowrap">{getRoleLabel()}</span>
                 </div>
-                <ChevronDown className="hidden md:block h-4 w-4 text-[#98A2B3] shrink-0" />
+                <ChevronDown className="hidden md:block h-4 w-4 text-ink-400 shrink-0" />
               </button>
 
               {userMenuOpen && (

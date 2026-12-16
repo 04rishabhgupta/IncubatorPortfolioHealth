@@ -31,7 +31,7 @@ function Card({
       data-tone={tone}
       className={cn(
         accent && tone && cn("before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-['']", ACCENT[tone]),
-        "group/card relative flex flex-col gap-(--card-spacing) overflow-hidden rounded-[var(--card-radius)] bg-white py-(--card-spacing) text-sm text-md-on-surface border border-[var(--card-border)] shadow-[var(--shadow-card)] transition-shadow duration-200 [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[var(--card-radius)] *:[img:last-child]:rounded-b-[var(--card-radius)]",
+        "group/card relative flex flex-col gap-(--card-spacing) overflow-hidden rounded-[var(--card-radius)] bg-surface py-(--card-spacing) text-sm text-md-on-surface border border-[var(--card-border)] shadow-[var(--shadow-card)] transition-shadow duration-200 [--card-spacing:--spacing(5)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 data-[size=sm]:[--card-spacing:--spacing(3)] data-[size=sm]:has-data-[slot=card-footer]:pb-0 *:[img:first-child]:rounded-t-[var(--card-radius)] *:[img:last-child]:rounded-b-[var(--card-radius)]",
         className
       )}
       {...props}
@@ -57,7 +57,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-[1.0625rem] leading-6 font-semibold tracking-[-0.02em] text-[#101828] group-data-[size=sm]/card:text-sm",
+        "font-heading text-[1.0625rem] leading-6 font-semibold tracking-[-0.02em] text-ink-900 group-data-[size=sm]/card:text-sm",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-[0.8125rem] leading-5 text-[#667085]", className)}
+      className={cn("text-[0.8125rem] leading-5 text-ink-500", className)}
       {...props}
     />
   )

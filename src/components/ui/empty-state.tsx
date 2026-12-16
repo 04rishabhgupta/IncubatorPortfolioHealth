@@ -26,14 +26,14 @@ export function EmptyState({ title, hint, icon = Inbox, tone = 'ocean', action, 
       className={cn(
         'flex flex-col items-center justify-center text-center',
         compact ? 'gap-2 px-4 py-8' : 'gap-3 px-6 py-12',
-        framed && 'rounded-[var(--card-radius)] border border-dashed border-[#D0D5DD] bg-white/70',
+        framed && 'rounded-[var(--card-radius)] border border-dashed border-ink-300 bg-surface/70',
         className,
       )}
     >
       <ToneIcon tone={tone} icon={icon} size={compact ? 'md' : 'lg'} />
       <div className="max-w-md">
-        <p className={cn('font-heading font-semibold tracking-[-0.015em] text-[#101828]', compact ? 'text-sm' : 'text-base')}>{title}</p>
-        {hint && <p className={cn('mt-1 text-[#667085]', compact ? 'text-xs' : 'text-sm')}>{hint}</p>}
+        <p className={cn('font-heading font-semibold tracking-[-0.015em] text-ink-900', compact ? 'text-sm' : 'text-base')}>{title}</p>
+        {hint && <p className={cn('mt-1 text-ink-500', compact ? 'text-xs' : 'text-sm')}>{hint}</p>}
       </div>
       {action && <div className="mt-1 flex flex-wrap items-center justify-center gap-2">{action}</div>}
     </div>

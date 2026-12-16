@@ -81,7 +81,7 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
   };
 
   return (
-    <header className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-white shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]">
+    <header className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)]">
       {/* Thin brand edge + a soft violet bloom, so the profile card reads as the page header */}
       <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-hero)]" />
       <span aria-hidden className="pointer-events-none absolute -right-28 -top-32 h-72 w-72 rounded-full bg-[#8B5CF6]/10 blur-3xl" />
@@ -96,10 +96,10 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
             className="h-14 w-14 rounded-[16px] text-base shadow-[var(--shadow-tone)]"
           />
           <div className="min-w-0">
-            <h1 className="font-heading text-[1.625rem] font-semibold leading-tight tracking-[-0.035em] text-[#101828] sm:text-[1.875rem]">
+            <h1 className="font-heading text-[1.625rem] font-semibold leading-tight tracking-[-0.035em] text-ink-900 sm:text-[1.875rem]">
               {startup.name}
             </h1>
-            <p className="mt-1 max-w-3xl text-[14px] leading-relaxed text-[#667085]">{startup.oneLiner}</p>
+            <p className="mt-1 max-w-3xl text-[14px] leading-relaxed text-ink-500">{startup.oneLiner}</p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <TonePill tone="ocean">{SECTOR_LABELS[startup.sector] || startup.sector}</TonePill>
               {tracker.baseline.tags.map(t => <TonePill tone="neutral" key={t}>{t}</TonePill>)}
@@ -141,24 +141,24 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
         </div>
       </div>
 
-      <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#F0F2F5] bg-[#FAFBFC] px-5 py-3 text-[13px] text-[#667085] sm:px-6">
+      <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink-50 bg-[#FAFBFC] px-5 py-3 text-[13px] text-ink-500 sm:px-6">
         <span className="inline-flex items-center gap-1.5">
-          <UserRound className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden />
-          Portfolio Head: <b className="font-semibold text-[#101828]">{manager?.label || 'Unassigned'}</b>
+          <UserRound className="h-3.5 w-3.5 text-ink-400" aria-hidden />
+          Portfolio Head: <b className="font-semibold text-ink-900">{manager?.label || 'Unassigned'}</b>
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <UsersRound className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden />
-          Portfolio Manager: <b className="font-semibold text-[#101828]">{associate?.label || 'To be assigned'}</b>
+          <UsersRound className="h-3.5 w-3.5 text-ink-400" aria-hidden />
+          Portfolio Manager: <b className="font-semibold text-ink-900">{associate?.label || 'To be assigned'}</b>
         </span>
         {lastCheckin && (
           <span className="inline-flex items-center gap-1.5">
-            <CalendarCheck className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden />
+            <CalendarCheck className="h-3.5 w-3.5 text-ink-400" aria-hidden />
             Last check-in: {monthLabel(lastCheckin.month)}
           </span>
         )}
         {lastReview && (
           <span className="inline-flex items-center gap-1.5">
-            <RotateCcw className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden />
+            <RotateCcw className="h-3.5 w-3.5 text-ink-400" aria-hidden />
             Review cycle: {lastReview.cycle}
           </span>
         )}

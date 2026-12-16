@@ -43,7 +43,7 @@ const ASSESSMENT_TONE: Record<HealthAssessment['status'], Tone> = {
 /** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
 function TabCount({ n }: { n: number }) {
   return (
-    <span className="min-w-5 rounded-full bg-[#F2F4F7] px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-[#475467] group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
+    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-surface/20 group-data-active/tab:text-white">
       {n}
     </span>
   );
@@ -202,13 +202,13 @@ export default function AssessmentsPage() {
                     <TableCell className="min-w-[190px] whitespace-normal">
                       <Link href={`/startups/${s.id}`} className="group/link flex items-center gap-3">
                         <ToneAvatar name={s.name} size="sm" square />
-                        <span className="font-medium text-[#101828] group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
+                        <span className="font-medium text-ink-900 group-hover/link:text-[var(--tint-ocean-fg)] group-hover/link:underline">
                           {s.name}
                         </span>
-                        <ExternalLink className="h-3 w-3 text-[#98A2B3]" />
+                        <ExternalLink className="h-3 w-3 text-ink-400" />
                       </Link>
                     </TableCell>
-                    <TableCell className="tabular-nums text-[#475467]">{a.month}</TableCell>
+                    <TableCell className="tabular-nums text-ink-600">{a.month}</TableCell>
                     <TableCell>
                       <TonePill tone={ASSESSMENT_TONE[a.status] ?? 'neutral'} dot className="capitalize">
                         {a.status.replace(/_/g, ' ').toLowerCase()}
@@ -217,7 +217,7 @@ export default function AssessmentsPage() {
                     <TableCell>
                       <div className="flex items-center gap-2.5">
                         <span className={cn('w-7 text-sm font-semibold tabular-nums', scoreT.text)}>{a.total}</span>
-                        <span className="hidden h-1.5 w-10 overflow-hidden 2xl:block rounded-full bg-[#EEF1F5]" aria-hidden>
+                        <span className="hidden h-1.5 w-10 overflow-hidden 2xl:block rounded-full bg-ink-50" aria-hidden>
                           <span
                             className={cn('block h-full rounded-full', scoreT.solid)}
                             style={{ width: `${Math.max(0, Math.min(100, a.total))}%` }}
@@ -231,8 +231,8 @@ export default function AssessmentsPage() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell className="whitespace-normal text-[13px] text-[#475467]">{preparer?.label || 'Staff'}</TableCell>
-                    <TableCell className="whitespace-normal text-[13px] text-[#475467]">{approver?.label || '—'}</TableCell>
+                    <TableCell className="whitespace-normal text-[13px] text-ink-600">{preparer?.label || 'Staff'}</TableCell>
+                    <TableCell className="whitespace-normal text-[13px] text-ink-600">{approver?.label || '—'}</TableCell>
                     <TableCell className="text-right">
                       {a.status === 'AWAITING_APPROVAL' && currentUser.role === 'INVESTMENT_MANAGER' ? (
                         <Button size="xs" variant="emerald" onClick={() => handleQuickApprove(a.id)}>

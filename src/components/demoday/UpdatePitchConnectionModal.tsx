@@ -121,7 +121,7 @@ export function UpdatePitchConnectionModal({
             {/* Investor Interest Rating */}
             <div>
               <p className={modalStyles.label}>Investor Interest Rating</p>
-              <div className="flex items-center gap-1 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] px-2 py-1.5">
+              <div className="flex items-center gap-1 rounded-2xl border border-ink-100 bg-ink-25 px-2 py-1.5">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
                     type="button"
@@ -131,10 +131,10 @@ export function UpdatePitchConnectionModal({
                     onClick={() => setRating(star === rating ? 0 : star)}
                     className="rounded-lg p-1 transition-transform hover:scale-110"
                   >
-                    <Star className={cn('h-5 w-5', star <= rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-[#D0D5DD]')} />
+                    <Star className={cn('h-5 w-5', star <= rating ? 'fill-[#F59E0B] text-[#F59E0B]' : 'text-ink-300')} />
                   </button>
                 ))}
-                <span className="ml-2 text-xs font-medium text-[#667085]">
+                <span className="ml-2 text-xs font-medium text-ink-500">
                   {rating === 0
                     ? 'Unrated'
                     : rating === 5

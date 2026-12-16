@@ -71,7 +71,7 @@ export function MonthlyCheckinTab({ tracker }: { tracker: FittTracker }) {
               </span>
             ))}
           </div>
-          <div style={{ fontSize: 13, marginTop: 10, color: '#344054' }}>{checkin.fundraisingNote}</div>
+          <div style={{ fontSize: 13, marginTop: 10, color: 'var(--color-ink-700)' }}>{checkin.fundraisingNote}</div>
         </div>
       </div>
 

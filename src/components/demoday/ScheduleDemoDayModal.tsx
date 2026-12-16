@@ -10,9 +10,9 @@ import { DemoDayEvent } from '@/types';
 import { Calendar, Presentation, MapPin, Clock, Building2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 
-const pickList = 'max-h-40 space-y-0.5 overflow-y-auto rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] p-1.5';
+const pickList = 'max-h-40 space-y-0.5 overflow-y-auto rounded-2xl border border-ink-100 bg-ink-25 p-1.5';
 const pickRow =
-  'flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors hover:bg-white has-[:checked]:bg-white has-[:checked]:shadow-[0_1px_2px_rgb(16_24_40/0.06)]';
+  'flex cursor-pointer select-none items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] transition-colors hover:bg-surface has-[:checked]:bg-surface has-[:checked]:shadow-[0_1px_2px_rgb(16_24_40/0.06)]';
 
 interface ScheduleDemoDayModalProps {
   isOpen: boolean;
@@ -201,14 +201,14 @@ export function ScheduleDemoDayModal({ isOpen, onClose }: ScheduleDemoDayModalPr
             {/* Startups selection */}
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#344054]">
+                <span className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700">
                   <Building2 className="h-3.5 w-3.5 text-[var(--tint-ocean-fg)]" aria-hidden />
                   Pitching Startups ({selectedStartupIds.length} selected)
                 </span>
-                <span className="text-[11px] text-[#98A2B3]">Click to include in lineup</span>
+                <span className="text-[11px] text-ink-400">Click to include in lineup</span>
               </div>
               {accessibleStartups.length === 0 ? (
-                <p className="text-xs text-[#667085]">No startups in scope.</p>
+                <p className="text-xs text-ink-500">No startups in scope.</p>
               ) : (
                 <div className={pickList}>
                   {accessibleStartups.map((s) => {
@@ -221,8 +221,8 @@ export function ScheduleDemoDayModal({ isOpen, onClose }: ScheduleDemoDayModalPr
                           onChange={() => toggleStartup(s.id)}
                           className="h-4 w-4 shrink-0 rounded accent-[#D97706]"
                         />
-                        <span className="font-medium text-[#101828]">{s.name}</span>
-                        <span className="truncate text-xs text-[#667085]">
+                        <span className="font-medium text-ink-900">{s.name}</span>
+                        <span className="truncate text-xs text-ink-500">
                           • {s.sector.replace('_', ' ')} • {s.stage.replace('_', ' ')}
                         </span>
                       </label>
@@ -235,11 +235,11 @@ export function ScheduleDemoDayModal({ isOpen, onClose }: ScheduleDemoDayModalPr
             {/* Investors selection */}
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-1.5 text-[13px] font-medium text-[#344054]">
+                <span className="flex items-center gap-1.5 text-[13px] font-medium text-ink-700">
                   <Users className="h-3.5 w-3.5 text-[var(--tint-violet-fg)]" aria-hidden />
                   Invited Investors / VCs ({selectedInvestorIds.length} selected)
                 </span>
-                <span className="text-[11px] text-[#98A2B3]">Click to invite</span>
+                <span className="text-[11px] text-ink-400">Click to invite</span>
               </div>
               {investors.length === 0 ? (
                 <p className="rounded-xl border border-[var(--tint-amber-ring)] bg-[var(--tint-amber-bg)] p-3 text-xs text-[var(--tint-amber-fg)]">
@@ -257,8 +257,8 @@ export function ScheduleDemoDayModal({ isOpen, onClose }: ScheduleDemoDayModalPr
                           onChange={() => toggleInvestor(inv.id)}
                           className="h-4 w-4 shrink-0 rounded accent-[#D97706]"
                         />
-                        <span className="font-medium text-[#101828]">{inv.firm}</span>
-                        <span className="truncate text-xs text-[#667085]">
+                        <span className="font-medium text-ink-900">{inv.firm}</span>
+                        <span className="truncate text-xs text-ink-500">
                           ({inv.name} • {inv.ticketSize})
                         </span>
                       </label>

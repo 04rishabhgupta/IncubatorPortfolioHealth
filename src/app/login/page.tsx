@@ -135,12 +135,12 @@ export default function LoginPage() {
   };
 
   const inputBase =
-    'h-12 w-full rounded-full border bg-white pl-11 pr-4 text-[15px] text-[#101828] caret-md-primary placeholder:text-[#98A2B3] transition-[border-color,box-shadow] outline-none focus:border-[#457B9D] focus:shadow-[0_0_0_4px_rgb(69_123_157/0.14)] disabled:cursor-not-allowed disabled:opacity-60';
+    'h-12 w-full rounded-full border bg-surface pl-11 pr-4 text-[15px] text-ink-900 caret-md-primary placeholder:text-ink-400 transition-[border-color,box-shadow] outline-none focus:border-[#457B9D] focus:shadow-[0_0_0_4px_rgb(69_123_157/0.14)] disabled:cursor-not-allowed disabled:opacity-60';
   const inputState = (hasError: boolean) =>
     hasError
       ? 'border-md-error shadow-[0_0_0_4px_rgb(187_21_44/0.10)] focus:border-md-error focus:shadow-[0_0_0_4px_rgb(187_21_44/0.14)]'
-      : 'border-[#D0D5DD] hover:border-[#98A2B3]';
-  const iconClass = 'pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-[#98A2B3] transition-colors peer-focus:text-[#457B9D]';
+      : 'border-ink-300 hover:border-ink-400';
+  const iconClass = 'pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-ink-400 transition-colors peer-focus:text-[#457B9D]';
   const demoMode = process.env.NEXT_PUBLIC_DEMO_MODE !== 'false';
 
   return (
@@ -154,17 +154,17 @@ export default function LoginPage() {
             <TrendingUp className="h-5 w-5 text-[#A8DADC]" aria-hidden />
           </div>
           <div className="leading-tight">
-            <p className="font-heading text-base font-semibold text-[#101828]">Folio OS</p>
-            <p className="text-[13px] text-[#667085]">Portfolio Health &amp; Governance</p>
+            <p className="font-heading text-base font-semibold text-ink-900">Folio OS</p>
+            <p className="text-[13px] text-ink-500">Portfolio Health &amp; Governance</p>
           </div>
         </header>
 
         <div className="flex flex-1 items-center justify-center px-5 py-10 sm:px-8">
           <div className="w-full max-w-[440px]" style={{ animation: 'ls-feed-in 0.6s cubic-bezier(0.22,1,0.36,1) both' }}>
-            <div className="rounded-[24px] border border-[#E4E7EC] bg-white p-7 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-16px_rgba(29,53,87,0.18)] sm:p-9">
+            <div className="rounded-[24px] border border-ink-200 bg-surface p-7 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_24px_48px_-16px_rgba(29,53,87,0.18)] sm:p-9">
               <div className="mb-7">
-                <h1 className="!text-[1.75rem] !leading-9 !font-semibold !tracking-[-0.03em] text-[#101828]">Welcome back</h1>
-                <p className="mt-1.5 text-[15px] text-[#667085]">Sign in to your portfolio workspace.</p>
+                <h1 className="!text-[1.75rem] !leading-9 !font-semibold !tracking-[-0.03em] text-ink-900">Welcome back</h1>
+                <p className="mt-1.5 text-[15px] text-ink-500">Sign in to your portfolio workspace.</p>
               </div>
 
               <form onSubmit={handleSubmit} noValidate>
@@ -179,7 +179,7 @@ export default function LoginPage() {
 
                 <div className="space-y-5">
                   <div>
-                    <label htmlFor="identifier" className="mb-2 block text-sm font-medium text-[#344054]">
+                    <label htmlFor="identifier" className="mb-2 block text-sm font-medium text-ink-700">
                       Email or user ID
                     </label>
                     <div className="relative">
@@ -215,7 +215,7 @@ export default function LoginPage() {
 
                   <div>
                     <div className="mb-2 flex items-center justify-between">
-                      <label htmlFor="password" className="block text-sm font-medium text-[#344054]">
+                      <label htmlFor="password" className="block text-sm font-medium text-ink-700">
                         Password
                       </label>
                       <button
@@ -256,7 +256,7 @@ export default function LoginPage() {
                         onClick={() => setShowPassword(v => !v)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         aria-pressed={showPassword}
-                        className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-[#98A2B3] transition-colors hover:bg-[#F2F4F7] hover:text-[#344054] focus-visible:outline-2 focus-visible:outline-[#457B9D]"
+                        className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-ink-400 transition-colors hover:bg-ink-50 hover:text-ink-700 focus-visible:outline-2 focus-visible:outline-[#457B9D]"
                       >
                         {showPassword ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
                       </button>
@@ -291,17 +291,17 @@ export default function LoginPage() {
 
               {demoMode && (
                 <>
-                  <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.08em] text-[#98A2B3]">
-                    <span className="h-px flex-1 bg-[#EAECF0]" />
+                  <div className="my-6 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.08em] text-ink-400">
+                    <span className="h-px flex-1 bg-ink-100" />
                     or
-                    <span className="h-px flex-1 bg-[#EAECF0]" />
+                    <span className="h-px flex-1 bg-ink-100" />
                   </div>
                   <button
                     type="button"
                     onClick={() => setDemoOpen(true)}
                     aria-haspopup="dialog"
                     disabled={submitting}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-[#D0D5DD] bg-white text-[15px] font-medium text-[#344054] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:border-[#98A2B3] hover:bg-[#F9FAFB] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#457B9D] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-ink-300 bg-surface text-[15px] font-medium text-ink-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition-colors hover:border-ink-400 hover:bg-ink-25 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#457B9D] disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <Zap className="h-4 w-4 text-[#457B9D]" aria-hidden /> Use demo credentials
                   </button>
@@ -309,7 +309,7 @@ export default function LoginPage() {
               )}
             </div>
 
-            <p className="mt-6 flex items-center justify-center gap-2 text-[13px] text-[#667085]">
+            <p className="mt-6 flex items-center justify-center gap-2 text-[13px] text-ink-500">
               <ShieldCheck className="h-4 w-4 text-[#457B9D]" aria-hidden />
               Secure, role-based access for FITT portfolio teams
             </p>

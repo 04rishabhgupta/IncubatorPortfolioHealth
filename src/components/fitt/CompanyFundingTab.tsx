@@ -14,7 +14,7 @@ import { cx, fmtCr } from './helpers';
 import { DonutChartComponent, HorizontalBarChartComponent } from './charts';
 
 // Categorical chart palette from the app tokens (rose last: it means risk elsewhere).
-const DONUT_PALETTE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', '#0EA5E9', '#98A2B3', 'var(--chart-5)'];
+const DONUT_PALETTE = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', '#0EA5E9', 'var(--color-ink-400)', 'var(--chart-5)'];
 
 export function CompanyFundingTab({
   tracker,
@@ -170,17 +170,17 @@ export function CompanyFundingTab({
                     <ToneAvatar name={inv?.firm || 'Investor Firm'} square size="md" />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <b className="text-[13.5px] font-semibold text-[#101828]">{inv?.firm || 'Investor Firm'}</b>
-                        <span className="text-xs text-[#667085]">
+                        <b className="text-[13.5px] font-semibold text-ink-900">{inv?.firm || 'Investor Firm'}</b>
+                        <span className="text-xs text-ink-500">
                           ({inv?.name || 'Partner'} &middot; {p.round})
                         </span>
                         <TonePill tone={statusTone(p.status)}>{p.status}</TonePill>
                       </div>
-                      <div className="mt-1 text-xs text-[#475467]">
+                      <div className="mt-1 text-xs text-ink-600">
                         Ask: <b className="font-semibold text-[var(--tint-emerald-fg)]">{p.askAmount}</b>
                         {p.nextAction && <span> &middot; Next: {p.nextAction}</span>}
                       </div>
-                      {p.notes && <div className="mt-0.5 text-[11.5px] text-[#667085]">{p.notes}</div>}
+                      {p.notes && <div className="mt-0.5 text-[11.5px] text-ink-500">{p.notes}</div>}
                     </div>
                   </div>
                   <Link href="/demo-day">

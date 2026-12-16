@@ -225,7 +225,7 @@ export function ConnectStartupModal({
             {/* Pitch Deck URL */}
             <div>
               <label htmlFor="cs-deck" className={cn(modalStyles.label, 'flex items-center gap-1.5')}>
-                <LinkIcon className="h-3.5 w-3.5 text-[#667085]" aria-hidden />
+                <LinkIcon className="h-3.5 w-3.5 text-ink-500" aria-hidden />
                 Pitch Deck or Data Room Link (Optional)
               </label>
               <input

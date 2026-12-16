@@ -21,9 +21,9 @@ export interface PageHeaderProps {
 /** Glass buttons that read well on the hero gradient. */
 export const heroButton = {
   primary:
-    'inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#1D3557] shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+    'inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-[#1D3557] shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition hover:bg-surface/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
   secondary:
-    'inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+    'inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-surface/10 px-4 text-sm font-medium text-white backdrop-blur transition hover:bg-surface/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
 };
 
 export function PageHeader({ title, subtitle, actions, eyebrow, back, hero = false, children, className }: PageHeaderProps) {
@@ -32,7 +32,7 @@ export function PageHeader({ title, subtitle, actions, eyebrow, back, hero = fal
       href={back.href}
       className={cn(
         'mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors',
-        hero ? 'text-white/75 hover:text-white' : 'text-[#667085] hover:text-[#101828]',
+        hero ? 'text-white/75 hover:text-white' : 'text-ink-500 hover:text-ink-900',
       )}
     >
       <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {back.label}
@@ -46,13 +46,13 @@ export function PageHeader({ title, subtitle, actions, eyebrow, back, hero = fal
         <h1
           className={cn(
             'font-heading text-[1.75rem] font-semibold leading-tight tracking-[-0.035em] sm:text-[2rem]',
-            hero ? 'text-white' : 'text-[#101828]',
+            hero ? 'text-white' : 'text-ink-900',
           )}
         >
           {title}
         </h1>
         {subtitle && (
-          <p className={cn('mt-1.5 max-w-3xl text-[14px] leading-relaxed', hero ? 'text-white/75' : 'text-[#667085]')}>{subtitle}</p>
+          <p className={cn('mt-1.5 max-w-3xl text-[14px] leading-relaxed', hero ? 'text-white/75' : 'text-ink-500')}>{subtitle}</p>
         )}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}

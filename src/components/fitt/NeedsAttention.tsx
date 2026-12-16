@@ -77,7 +77,7 @@ export function NeedsAttention({ startupId, tracker, founderName, actor }: { sta
 
       {open && (
         <div className={cx(styles.share, styles.shareOn, styles.card)}>
-          <div className="font-heading text-[15px] font-semibold tracking-[-0.01em] text-[#101828]">Share with {founderName}</div>
+          <div className="font-heading text-[15px] font-semibold tracking-[-0.01em] text-ink-900">Share with {founderName}</div>
           <div className={styles.note} style={{ marginBottom: 6 }}>Pick what the founder sees. Cause, effect and fix go with each item.</div>
           {items.map(item => (
             <label key={item.key}>

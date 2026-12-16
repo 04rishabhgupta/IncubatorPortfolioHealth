@@ -17,24 +17,24 @@ const INTEREST: Record<DemoDayInterest, { label: string; tone: Tone }> = {
 function PitchCard({ pitch }: { pitch: DemoDayPitch }) {
   const strong = pitch.investors.filter((i) => i.interest === 'HIGH').length;
   return (
-    <div className="space-y-4 rounded-[20px] border border-[var(--card-border)] bg-white p-4 shadow-[var(--shadow-card)] sm:p-5">
+    <div className="space-y-4 rounded-[20px] border border-[var(--card-border)] bg-surface p-4 shadow-[var(--shadow-card)] sm:p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <ToneAvatar name={pitch.startup} size="md" square />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h4 className="font-heading text-base font-semibold tracking-[-0.015em] text-[#101828]">{pitch.startup}</h4>
-              <span className="rounded-full border border-[#E4E7EC] bg-white px-2.5 py-0.5 text-xs font-medium text-[#344054]">
+              <h4 className="font-heading text-base font-semibold tracking-[-0.015em] text-ink-900">{pitch.startup}</h4>
+              <span className="rounded-full border border-ink-200 bg-surface px-2.5 py-0.5 text-xs font-medium text-ink-700">
                 {pitch.sector}
               </span>
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#667085]">
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-500">
               <span className="flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden />
+                <Clock className="h-3.5 w-3.5 text-ink-400" aria-hidden />
                 {pitch.time}
               </span>
               <span className="flex items-center gap-1.5">
-                <Mic className="h-3.5 w-3.5 text-[#98A2B3]" aria-hidden />
+                <Mic className="h-3.5 w-3.5 text-ink-400" aria-hidden />
                 {pitch.presenter}
               </span>
             </div>
@@ -52,30 +52,30 @@ function PitchCard({ pitch }: { pitch: DemoDayPitch }) {
         </div>
       </div>
 
-      <p className="text-sm leading-relaxed text-[#475467]">{pitch.summary}</p>
+      <p className="text-sm leading-relaxed text-ink-600">{pitch.summary}</p>
 
       <div>
-        <p className="mb-2 text-xs font-semibold text-[#667085]">Pitched to {pitch.investors.length} investors</p>
-        <ul className="divide-y divide-[#F0F2F5] overflow-hidden rounded-2xl border border-[#EAECF0]">
+        <p className="mb-2 text-xs font-semibold text-ink-500">Pitched to {pitch.investors.length} investors</p>
+        <ul className="divide-y divide-ink-50 overflow-hidden rounded-2xl border border-ink-100">
           {pitch.investors.map((inv) => (
-            <li key={inv.firm + inv.investor} className="flex flex-col gap-2 bg-[#FCFCFD] px-4 py-3 sm:flex-row sm:items-start sm:gap-4">
+            <li key={inv.firm + inv.investor} className="flex flex-col gap-2 bg-ink-25 px-4 py-3 sm:flex-row sm:items-start sm:gap-4">
               <div className="shrink-0 sm:w-56">
-                <p className="text-sm font-medium text-[#101828]">{inv.firm}</p>
-                <p className="text-xs text-[#667085]">{inv.investor}</p>
+                <p className="text-sm font-medium text-ink-900">{inv.firm}</p>
+                <p className="text-xs text-ink-500">{inv.investor}</p>
               </div>
               <TonePill tone={INTEREST[inv.interest].tone} dot className="shrink-0 self-start">
                 {INTEREST[inv.interest].label}
               </TonePill>
-              <p className="text-sm leading-5 text-[#475467]">{inv.note}</p>
+              <p className="text-sm leading-5 text-ink-600">{inv.note}</p>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="flex items-start gap-3 rounded-2xl border border-[#EAECF0] bg-[#F9FAFB] px-4 py-3">
+      <div className="flex items-start gap-3 rounded-2xl border border-ink-100 bg-ink-25 px-4 py-3">
         <ToneIcon tone="emerald" icon={Handshake} size="sm" />
-        <p className="text-sm leading-5 text-[#344054]">
-          <span className="font-semibold text-[#101828]">Outcome: </span>
+        <p className="text-sm leading-5 text-ink-700">
+          <span className="font-semibold text-ink-900">Outcome: </span>
           {pitch.outcome}
         </p>
       </div>
@@ -106,11 +106,11 @@ export function DemoDayEventDetails({
                 <TonePill tone={statusTone(event.status)} dot className="capitalize">
                   {event.status.toLowerCase()}
                 </TonePill>
-                <span className="text-xs text-[#667085]">Cohort: {event.cohort}</span>
+                <span className="text-xs text-ink-500">Cohort: {event.cohort}</span>
               </div>
               <DialogTitle className="text-xl">{event.title}</DialogTitle>
-              <DialogDescription className="text-[#667085]">{event.description}</DialogDescription>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-sm text-[#475467]">
+              <DialogDescription className="text-ink-500">{event.description}</DialogDescription>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-sm text-ink-600">
                 <span className="flex items-center gap-1.5">
                   <Calendar className="h-4 w-4 text-[var(--tint-amber-fg)]" aria-hidden />
                   {event.date}
@@ -136,12 +136,12 @@ export function DemoDayEventDetails({
                   { label: 'Passed', value: passed, icon: XCircle, tone: 'rose' },
                 ] as const
               ).map((s) => (
-                <div key={s.label} className="rounded-[18px] border border-[var(--card-border)] bg-white p-4 shadow-[var(--shadow-card)]">
-                  <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-[#475467]">
+                <div key={s.label} className="rounded-[18px] border border-[var(--card-border)] bg-surface p-4 shadow-[var(--shadow-card)]">
+                  <div className="flex items-center justify-between gap-2 text-[13px] font-medium text-ink-600">
                     {s.label}
                     <ToneIcon tone={s.tone} icon={s.icon} size="sm" />
                   </div>
-                  <p className="mt-2 font-heading text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums text-[#101828]">
+                  <p className="mt-2 font-heading text-[1.75rem] font-semibold leading-none tracking-[-0.03em] tabular-nums text-ink-900">
                     {s.value}
                   </p>
                 </div>
@@ -159,8 +159,8 @@ export function DemoDayEventDetails({
                 </TabsList>
                 {agenda.map((d) => (
                   <TabsContent key={d.day} value={`day-${d.day}`} className="space-y-4">
-                    <p className="text-sm text-[#475467]">
-                      <span className="font-semibold text-[#101828]">Theme:</span> {d.theme} · {d.pitches.length} pitches
+                    <p className="text-sm text-ink-600">
+                      <span className="font-semibold text-ink-900">Theme:</span> {d.theme} · {d.pitches.length} pitches
                     </p>
                     {d.pitches.map((p) => (
                       <PitchCard key={p.startup} pitch={p} />

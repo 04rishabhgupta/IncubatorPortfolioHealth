@@ -312,22 +312,22 @@ export function FounderPortalClient({
   const healthTone = latestAss ? bandTone(latestAss.band) : 'neutral';
 
   return (
-    <div className="folio-canvas min-h-screen pb-16 text-[#101828] antialiased">
+    <div className="folio-canvas min-h-screen pb-16 text-ink-900 antialiased">
       {/* Top Banner */}
-      <div className="sticky top-0 z-30 border-b border-[#EEF0F3] bg-white/85 shadow-[0_8px_24px_-20px_rgb(16_24_40/0.35)] backdrop-blur-xl">
+      <div className="sticky top-0 z-30 border-b border-ink-50 bg-surface/85 shadow-[0_8px_24px_-20px_rgb(16_24_40/0.35)] backdrop-blur-xl">
         <span aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-[image:var(--grad-hero)]" />
         <div className="mx-auto flex max-w-6xl flex-col justify-between gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
           <div className="flex min-w-0 items-center gap-3.5">
             <ToneAvatar name={startup.name} size="lg" square className="shadow-[var(--shadow-tone)]" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h1 className="font-heading text-xl font-semibold tracking-[-0.03em] text-[#101828] sm:text-2xl">{startup.name}</h1>
+                <h1 className="font-heading text-xl font-semibold tracking-[-0.03em] text-ink-900 sm:text-2xl">{startup.name}</h1>
                 <TonePill tone="emerald">
                   <ShieldCheck className="h-3 w-3" aria-hidden />
                   Verified Founder Access
                 </TonePill>
               </div>
-              <p className="mt-0.5 line-clamp-1 text-[13px] text-[#667085]">{startup.oneLiner}</p>
+              <p className="mt-0.5 line-clamp-1 text-[13px] text-ink-500">{startup.oneLiner}</p>
             </div>
           </div>
 
@@ -408,18 +408,18 @@ export function FounderPortalClient({
             <div className="flex items-center gap-3">
               <ToneIcon tone="amber" icon={Compass} gradient />
               <div className="min-w-0">
-                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-[#101828]">Recommended Action Items</h2>
-                <p className="text-[0.8125rem] text-[#667085]">Key interventions and priorities shared by your incubator investment team.</p>
+                <h2 className="font-heading text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink-900">Recommended Action Items</h2>
+                <p className="text-[0.8125rem] text-ink-500">Key interventions and priorities shared by your incubator investment team.</p>
               </div>
             </div>
             <div className="mt-5 space-y-3">
               {initialActionItems.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-[#FDE68A]/70 bg-white p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--tint-amber-ring)]"
+                  className="rounded-2xl border border-[#FDE68A]/70 bg-surface p-4 shadow-[var(--shadow-card)] transition-colors hover:border-[var(--tint-amber-ring)]"
                 >
                   <div className="mb-3 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#101828]">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-ink-900">
                       <span className="h-2 w-2 shrink-0 rounded-full bg-[#F59E0B]" aria-hidden />
                       {item.title}
                     </h3>
@@ -427,9 +427,9 @@ export function FounderPortalClient({
                       Shared {item.sharedOn}
                     </TonePill>
                   </div>
-                  <div className="grid grid-cols-1 gap-3 text-xs leading-5 text-[#475467] md:grid-cols-3">
-                    <div className="rounded-xl bg-[#F9FAFB] p-3 ring-1 ring-inset ring-[#EEF0F3]">
-                      <span className="mb-1 block font-semibold text-[#344054]">Root Cause:</span>
+                  <div className="grid grid-cols-1 gap-3 text-xs leading-5 text-ink-600 md:grid-cols-3">
+                    <div className="rounded-xl bg-ink-25 p-3 ring-1 ring-inset ring-ink-50">
+                      <span className="mb-1 block font-semibold text-ink-700">Root Cause:</span>
                       {item.cause}
                     </div>
                     <div className="rounded-xl bg-[var(--tint-amber-bg)] p-3 ring-1 ring-inset ring-[var(--tint-amber-ring)]">
@@ -442,7 +442,7 @@ export function FounderPortalClient({
                     </div>
                   </div>
                   {item.note && (
-                    <p className="mt-3 border-l-2 border-[#F59E0B] pl-3 text-xs italic text-[#667085]">&ldquo;{item.note}&rdquo;</p>
+                    <p className="mt-3 border-l-2 border-[#F59E0B] pl-3 text-xs italic text-ink-500">&ldquo;{item.note}&rdquo;</p>
                   )}
                 </div>
               ))}
@@ -483,14 +483,14 @@ export function FounderPortalClient({
                 openRequests.map((req) => (
                   <div
                     key={req.id}
-                    className="space-y-4 rounded-2xl border border-[#EEF0F3] bg-white p-4 transition-colors hover:border-[#E4E7EC] sm:p-5"
+                    className="space-y-4 rounded-2xl border border-ink-50 bg-surface p-4 transition-colors hover:border-ink-200 sm:p-5"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h4 className="text-sm font-semibold text-[#101828]">{req.title}</h4>
-                        {req.message && <p className="mt-0.5 text-xs leading-5 text-[#667085]">{req.message}</p>}
+                        <h4 className="text-sm font-semibold text-ink-900">{req.title}</h4>
+                        {req.message && <p className="mt-0.5 text-xs leading-5 text-ink-500">{req.message}</p>}
                         <div className="mt-2 flex items-center gap-2 text-xs">
-                          <span className="flex items-center gap-1 text-[#98A2B3]">
+                          <span className="flex items-center gap-1 text-ink-400">
                             <Clock className="h-3.5 w-3.5" aria-hidden /> Due date:
                           </span>
                           <span className="font-semibold tabular-nums text-[var(--tint-rose-fg)]">{req.dueDate}</span>
@@ -508,7 +508,7 @@ export function FounderPortalClient({
 
                     {/* Monthly Financials Form */}
                     {req.type === 'MONTHLY_FINANCIALS' && (
-                      <div className="space-y-3 border-t border-[#F0F2F5] pt-4">
+                      <div className="space-y-3 border-t border-ink-50 pt-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                           <div className="space-y-1.5">
                             <Label className={FIELD_LABEL}>Cash Balance (₹)</Label>
@@ -561,7 +561,7 @@ export function FounderPortalClient({
 
                     {/* Traction Form */}
                     {req.type === 'TRACTION' && (
-                      <div className="space-y-3 border-t border-[#F0F2F5] pt-4">
+                      <div className="space-y-3 border-t border-ink-50 pt-4">
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                           <div className="space-y-1.5">
                             <Label className={FIELD_LABEL}>Conversations</Label>
@@ -635,8 +635,8 @@ export function FounderPortalClient({
 
                     {/* Milestone Status Form */}
                     {req.type === 'MILESTONE_STATUS' && (
-                      <div className="space-y-3 border-t border-[#F0F2F5] pt-4">
-                        <p className="text-xs leading-5 text-[#475467]">
+                      <div className="space-y-3 border-t border-ink-50 pt-4">
+                        <p className="text-xs leading-5 text-ink-600">
                           Please review and adjust your progress in the Milestones section. When your milestone
                           progress reflects current execution, click below to confirm.
                         </p>
@@ -681,12 +681,12 @@ export function FounderPortalClient({
                   return (
                     <div
                       key={m.id}
-                      className="space-y-4 rounded-2xl border border-[#EEF0F3] bg-white p-4 transition-colors hover:border-[#E4E7EC]"
+                      className="space-y-4 rounded-2xl border border-ink-50 bg-surface p-4 transition-colors hover:border-ink-200"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <h4 className="text-sm font-semibold leading-snug text-[#101828]">{m.title}</h4>
-                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums text-[#667085]">
+                          <h4 className="text-sm font-semibold leading-snug text-ink-900">{m.title}</h4>
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs tabular-nums text-ink-500">
                             <span>Target: {m.targetDate}</span>
                             {m.revisedDate && <span className="font-semibold text-[var(--tint-amber-fg)]">Revised: {m.revisedDate}</span>}
                           </div>
@@ -703,13 +703,13 @@ export function FounderPortalClient({
 
                       {/* Progress slider / % indicator */}
                       <div className="space-y-1.5">
-                        <div className="flex justify-between text-xs tabular-nums text-[#667085]">
+                        <div className="flex justify-between text-xs tabular-nums text-ink-500">
                           <span>Progress</span>
-                          <span className={cn('font-semibold', mTone === 'neutral' ? 'text-[#344054]' : TONES[mTone].text)}>{m.percentComplete}%</span>
+                          <span className={cn('font-semibold', mTone === 'neutral' ? 'text-ink-700' : TONES[mTone].text)}>{m.percentComplete}%</span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#EEF1F5]">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-ink-50">
                           <div
-                            className={cn('h-full rounded-full transition-all duration-300', mTone === 'neutral' ? 'bg-[#98A2B3]' : TONES[mTone].grad)}
+                            className={cn('h-full rounded-full transition-all duration-300', mTone === 'neutral' ? 'bg-ink-400' : TONES[mTone].grad)}
                             style={{ width: `${m.percentComplete}%` }}
                           />
                         </div>
@@ -723,7 +723,7 @@ export function FounderPortalClient({
                             value={m.status}
                             onValueChange={(val) => handleMilestoneStatusChange(m, val as MilestoneStatus)}
                           >
-                            <SelectTrigger className="w-full rounded-xl border-[#D0D5DD] text-sm data-[size=default]:h-10">
+                            <SelectTrigger className="w-full rounded-xl border-ink-300 text-sm data-[size=default]:h-10">
                               <SelectValue placeholder="Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -765,9 +765,9 @@ export function FounderPortalClient({
                       )}
 
                       {/* Evidence Attachment Section */}
-                      <div className="flex flex-col justify-between gap-2 border-t border-[#F0F2F5] pt-3 text-xs sm:flex-row sm:items-center">
+                      <div className="flex flex-col justify-between gap-2 border-t border-ink-50 pt-3 text-xs sm:flex-row sm:items-center">
                         <div className="flex items-center gap-2">
-                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-[#98A2B3]" aria-hidden />
+                          <Paperclip className="h-3.5 w-3.5 shrink-0 text-ink-400" aria-hidden />
                           {m.evidenceLink ? (
                             <div className="flex flex-wrap items-center gap-1.5">
                               <TonePill tone="emerald" className="text-[11px]">
@@ -784,7 +784,7 @@ export function FounderPortalClient({
                               </a>
                             </div>
                           ) : (
-                            <span className="text-[11px] italic text-[#98A2B3]">No evidence file attached yet</span>
+                            <span className="text-[11px] italic text-ink-400">No evidence file attached yet</span>
                           )}
                         </div>
 
@@ -797,7 +797,7 @@ export function FounderPortalClient({
                               accept=".pdf,.png,.jpg,.jpeg,.xlsx,.doc,.docx"
                               onChange={(e) => handleEvidenceUpload(m, e)}
                             />
-                            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[#E4E7EC] bg-white px-3 text-[11px] font-semibold text-[#344054] transition-colors hover:border-[#D0D5DD] hover:bg-[#F9FAFB] hover:text-[#101828] peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--tint-ocean-ring)]">
+                            <span className="inline-flex h-8 items-center gap-1.5 rounded-full border border-ink-200 bg-surface px-3 text-[11px] font-semibold text-ink-700 transition-colors hover:border-ink-300 hover:bg-ink-25 hover:text-ink-900 peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--tint-ocean-ring)]">
                               <Paperclip className="h-3 w-3" aria-hidden />
                               {uploadingEvidenceId === m.id ? 'Uploading...' : m.evidenceLink ? 'Replace File' : 'Upload Evidence'}
                             </span>
@@ -816,8 +816,8 @@ export function FounderPortalClient({
   );
 }
 
-const FIELD_LABEL = 'text-[13px] font-medium text-[#344054]';
-const FIELD = 'h-10 rounded-xl border-[#D0D5DD] text-sm tabular-nums';
+const FIELD_LABEL = 'text-[13px] font-medium text-ink-700';
+const FIELD = 'h-10 rounded-xl border-ink-300 text-sm tabular-nums';
 
 const MILESTONE_STATUS_LABEL: Record<string, string> = {
   NOT_STARTED: 'Not Started',
