@@ -23,7 +23,7 @@ function Tabs({
 }
 
 const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit max-w-full items-center justify-start gap-1 overflow-x-auto rounded-full border border-ink-100 bg-surface p-1 text-ink-600 shadow-[0_1px_2px_rgb(16_24_40/0.04)] group-data-horizontal/tabs:h-11 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
+  "group/tabs-list relative inline-flex w-fit max-w-full items-center justify-start gap-1 overflow-x-auto rounded-full border border-ink-100 bg-surface p-1 text-ink-600 shadow-[0_1px_2px_rgb(16_24_40/0.04)] group-data-horizontal/tabs:h-11 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
   {
     variants: {
       variant: {
@@ -40,6 +40,7 @@ const tabsListVariants = cva(
 function TabsList({
   className,
   variant = "default",
+  children,
   ...props
 }: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
   return (
@@ -48,7 +49,20 @@ function TabsList({
       data-variant={variant}
       className={cn(tabsListVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {children}
+      {/* One indicator per list that slides to the active tab (Base UI sets --active-tab-* vars). */}
+      <TabsPrimitive.Indicator
+        data-slot="tabs-indicator"
+        renderBeforeHydration
+        className={cn(
+          "pointer-events-none absolute z-0 transition-[left,top,width,height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+          variant === "line"
+            ? "bottom-0 left-[var(--active-tab-left)] h-[3px] w-[var(--active-tab-width)] rounded-t-[3px] bg-[image:var(--grad-brand)]"
+            : "top-[var(--active-tab-top)] left-[var(--active-tab-left)] h-[var(--active-tab-height)] w-[var(--active-tab-width)] rounded-full bg-[image:var(--grad-brand)] shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)]"
+        )}
+      />
+    </TabsPrimitive.List>
   )
 }
 
@@ -57,10 +71,9 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
     <TabsPrimitive.Tab
       data-slot="tabs-trigger"
       className={cn(
-        "relative inline-flex h-full flex-none items-center justify-center gap-2 rounded-full border-0 px-4 py-0 text-[13px] font-medium whitespace-nowrap text-ink-600 hover:text-ink-900 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground outline-none focus-visible:outline-none focus-visible:ring-0 focus-visible:bg-md-on-surface/[0.1] disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:bg-[image:var(--grad-brand)] data-active:text-white data-active:hover:text-white data-active:shadow-[0_6px_14px_-8px_rgb(29_53_87/0.7)] group-data-[variant=line]/tabs-list:data-active:bg-none group-data-[variant=line]/tabs-list:data-active:text-ink-900 group-data-[variant=line]/tabs-list:data-active:hover:text-ink-900 dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
-        "before:absolute before:bg-md-primary before:opacity-0 before:transition-opacity before:rounded-t-[3px] group-data-horizontal/tabs:before:inset-x-3 group-data-horizontal/tabs:before:bottom-0 group-data-horizontal/tabs:before:h-[3px] data-active:before:opacity-0 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
+        "relative z-10 inline-flex h-full flex-none items-center justify-center gap-2 rounded-full border-0 bg-transparent px-4 py-0 text-[13px] font-medium whitespace-nowrap text-ink-600 outline-none transition-colors duration-200 hover:text-ink-900 group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)] disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "data-active:text-white data-active:hover:text-white",
+        "group-data-[variant=line]/tabs-list:data-active:text-ink-900 group-data-[variant=line]/tabs-list:data-active:hover:text-ink-900",
         className
       )}
       {...props}

@@ -94,3 +94,21 @@ export function usableSeries(series: (number | null)[]): number[] | undefined {
   for (const v of series.slice(firstIdx)) trimmed.push(v === null ? trimmed[trimmed.length - 1] : v);
   return trimmed.length >= 2 ? trimmed : undefined;
 }
+
+/** One startup's approved health score as of each month (latest approved assessment). null where none yet. */
+export function startupHealthSeries(startupId: string, assessments: HealthAssessment[], months: string[]) {
+  return months.map((m) => latestApprovedAsOf(startupId, assessments, m)?.total ?? null);
+}
+
+/** One startup's runway in months (cash ÷ net burn, latest metrics as of each month). null where it can't be calculated. */
+export function startupRunwaySeries(startupId: string, metrics: MonthlyMetrics[], months: string[]) {
+  return months.map((m) => {
+    let latest: MonthlyMetrics | undefined;
+    for (const x of metrics) {
+      if (x.startupId !== startupId || x.month.slice(0, 7) > m) continue;
+      if (!latest || x.month > latest.month) latest = x;
+    }
+    if (!latest || !(latest.monthlyBurn > 0)) return null;
+    return Math.round((latest.cashBalance / latest.monthlyBurn) * 10) / 10;
+  });
+}

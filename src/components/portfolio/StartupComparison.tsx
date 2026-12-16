@@ -4,7 +4,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useStore } from '@/store';
 import { Startup } from '@/types';
-import { getLatestApprovedAssessment, getRunwayMonths, getLatestMetrics } from '@/lib/derived';
+import { getLatestApprovedAssessment, getRunwayInfo, getLatestMetrics } from '@/lib/derived';
+import { SEVERITY_META, summarizeRedFlags } from '@/lib/redFlags';
+import { RunwayBadge } from '@/components/ui/runway-badge';
 import { cn, formatINR } from '@/lib/utils';
 import { BandPill, TONES, TonePill, ToneAvatar, chipClass, type Tone } from '@/lib/tones';
 import {
@@ -23,6 +25,7 @@ import {
   Handshake,
   CheckCircle2,
   Quote,
+  ChevronDown,
 } from 'lucide-react';
 import { Card, CardContent, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -114,11 +117,13 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
   }));
   const maxInvestId = investScores.reduce((max, cur) => (cur.score > max.score ? cur : max), investScores[0])?.id;
 
-  const runways = selectedStartups.map((s) => ({
-    id: s.id,
-    runway: getRunwayMonths(s.id, metrics),
-  }));
-  const maxRunwayId = runways.reduce((max, cur) => (cur.runway > max.runway ? cur : max), runways[0])?.id;
+  // Only startups with a calculable runway can lead (no metrics / no burn used to read as 99 months).
+  const runways = selectedStartups
+    .map((s) => ({ id: s.id, info: getRunwayInfo(s.id, metrics) }))
+    .filter((r) => r.info.months !== null);
+  const maxRunwayId =
+    runways.length > 1 ? runways.reduce((max, cur) => (cur.info.months! > max.info.months! ? cur : max), runways[0]).id : undefined;
+  const [flagsOpen, setFlagsOpen] = useState(false);
 
   const row = 'grid grid-cols-5 px-5 py-4 transition-colors';
 
@@ -269,18 +274,10 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
                 Cash Runway
               </RowLabel>
               {selectedStartups.map((s) => {
-                const r = getRunwayMonths(s.id, metrics);
                 const isBest = s.id === maxRunwayId;
                 return (
                   <div key={s.id} className="px-3">
-                    <span
-                      className={cn(
-                        'font-heading text-lg font-semibold tabular-nums tracking-[-0.02em]',
-                        r < 3 ? TONES.rose.text : r < 6 ? TONES.amber.text : 'text-ink-900'
-                      )}
-                    >
-                      {r.toFixed(1)} months
-                    </span>
+                    <RunwayBadge info={getRunwayInfo(s.id, metrics)} size="lg" />
                     {isBest && (
                       <div>
                         <LeaderTag>Longest Runway</LeaderTag>
@@ -363,26 +360,72 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
               ))}
             </div>
 
-            {/* Section: Red Flags */}
-            <div className={cn(row, 'items-start bg-[#FFF8F9]')}>
-              <RowLabel icon={ShieldAlert} tone="rose" className={cn('pt-0.5', TONES.rose.text)}>
-                Active AI Red Flags
-              </RowLabel>
+            {/* Section: Red Flags: severity summary, full list on demand (one toggle keeps columns aligned) */}
+            <div className={cn(row, 'items-start bg-[color-mix(in_oklab,var(--tint-rose-bg)_55%,transparent)]')}>
+              <div className="space-y-2 pr-2">
+                <RowLabel icon={ShieldAlert} tone="rose" className={cn('pt-0.5', TONES.rose.text)}>
+                  Active AI Red Flags
+                </RowLabel>
+                {selectedStartups.some((s) => (s.aiAnalysis?.redFlags || []).length > 0) && (
+                  <button
+                    type="button"
+                    onClick={() => setFlagsOpen((o) => !o)}
+                    aria-expanded={flagsOpen}
+                    className="ml-[38px] inline-flex items-center gap-1 rounded-md text-[11px] font-semibold text-[var(--tint-rose-fg)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-rose-ring)]"
+                  >
+                    {flagsOpen ? 'Hide details' : 'Show details'}
+                    <ChevronDown className={cn('h-3 w-3 transition-transform', flagsOpen && 'rotate-180')} aria-hidden />
+                  </button>
+                )}
+              </div>
               {selectedStartups.map((s) => {
                 const flags = s.aiAnalysis?.redFlags || [];
+                const { parsed, counts } = summarizeRedFlags(flags);
                 return (
-                  <div key={s.id} className="space-y-1.5 px-3">
+                  <div key={s.id} className="space-y-2 px-3">
                     {flags.length === 0 ? (
                       <span className={cn('inline-flex items-center gap-1 pt-1.5 text-xs font-medium', TONES.emerald.text)}>
                         <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                         None detected
                       </span>
                     ) : (
-                      flags.map((f, i) => (
-                        <div key={i} className={cn('rounded-lg px-2 py-1.5 text-[11px] leading-snug', TONES.rose.soft, TONES.rose.ring)}>
-                          {f}
+                      <>
+                        <div className="flex flex-wrap gap-1.5">
+                          {counts.map((c) => (
+                            <TonePill key={c.severity} tone={SEVERITY_META[c.severity].tone} dot className="px-2 text-[10px]">
+                              {c.count} {SEVERITY_META[c.severity].label.toLowerCase()}
+                            </TonePill>
+                          ))}
                         </div>
-                      ))
+                        {!flagsOpen ? (
+                          <button
+                            type="button"
+                            onClick={() => setFlagsOpen(true)}
+                            aria-expanded={false}
+                            className="block text-left text-[11px] leading-snug text-ink-600 hover:text-ink-900"
+                          >
+                            {parsed
+                              .slice(0, 2)
+                              .map((f) => f.kind)
+                              .join(' · ')}
+                            {parsed.length > 2 ? ` · +${parsed.length - 2} more` : ''}
+                            <span className="mt-1 block font-semibold text-[var(--tint-rose-fg)]">Show all {parsed.length}</span>
+                          </button>
+                        ) : (
+                          <ul className="space-y-1.5">
+                            {parsed.map((f, i) => (
+                              <li key={i} className="rounded-lg bg-surface px-2 py-1.5 text-[11px] leading-snug ring-1 ring-inset ring-ink-100">
+                                <span className="flex items-center gap-1.5 font-semibold text-ink-900">
+                                  <span className={cn('h-1.5 w-1.5 shrink-0 rounded-full', TONES[SEVERITY_META[f.severity].tone].solid)} aria-hidden />
+                                  {f.kind}
+                                  <span className="sr-only">({SEVERITY_META[f.severity].label} severity)</span>
+                                </span>
+                                {f.detail && <span className="mt-0.5 block text-ink-600">{f.detail}</span>}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </>
                     )}
                   </div>
                 );

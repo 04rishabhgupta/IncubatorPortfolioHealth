@@ -11,6 +11,8 @@ import {
   Cell,
   ReferenceLine,
 } from 'recharts';
+import { ChartSummary } from '@/components/ui/chart-summary';
+import { ChartTooltipCard } from '@/components/ui/chart-tooltip';
 
 export interface HorizontalBarItem {
   label: string;
@@ -62,6 +64,10 @@ export function HorizontalBarChartComponent({
 
   return (
     <div className="w-full py-1">
+      <ChartSummary
+        label="Bar chart"
+        items={chartData.map((d) => `${d.label}: ${valuePrefix}${d.value}${valueSuffix} of ${d.max} (${d.pct}%)`)}
+      />
       <div style={{ width: '100%', height: chartHeight }}>
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
@@ -86,26 +92,30 @@ export function HorizontalBarChartComponent({
               axisLine={false}
             />
             <Tooltip
-              cursor={{ fill: 'rgb(16 24 40 / 0.04)' }}
+              cursor={{ fill: 'var(--color-ink-50)' }}
               content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const item = payload[0].payload as HorizontalBarItem & { pct: number; resolvedColor: string };
-                  return (
-                    <div className="bg-surface px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-ink-900">{item.label}</p>
-                      <p className="tabular-nums font-bold mt-0.5" style={{ color: item.resolvedColor }}>
-                        {valuePrefix}{item.value}{valueSuffix} / {item.max}{item.unit || ''} ({item.pct}%)
-                      </p>
-                      {item.badge && (
-                        <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--tint-neutral-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--tint-neutral-fg)]">
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: item.resolvedColor }} aria-hidden />
+                if (!active || !payload?.length) return null;
+                const item = payload[0].payload as HorizontalBarItem & { pct: number; resolvedColor: string };
+                return (
+                  <ChartTooltipCard
+                    title={item.category}
+                    rows={[
+                      {
+                        label: item.label,
+                        value: `${valuePrefix}${item.value}${valueSuffix} / ${item.max}${item.unit || ''}`,
+                        color: item.resolvedColor,
+                      },
+                      { label: 'Share of max', value: `${item.pct}%` },
+                    ]}
+                    footer={
+                      item.badge ? (
+                        <span className="mt-0.5 inline-flex w-fit items-center gap-1 rounded-full bg-[var(--tint-neutral-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--tint-neutral-fg)]">
                           {item.badge}
                         </span>
-                      )}
-                    </div>
-                  );
-                }
-                return null;
+                      ) : null
+                    }
+                  />
+                );
               }}
             />
             {referenceLines?.map((ref, idx) => (

@@ -6,7 +6,12 @@ import Link from 'next/link';
 import { AlertTriangle, ArrowUpDown, Download, Eye, Pencil } from 'lucide-react';
 import { cn, formatINR } from '@/lib/utils';
 import { useStore } from '@/store';
-import { BandPill, TONES, TonePill, ToneAvatar } from '@/lib/tones';
+import { BandPill, TONES, TonePill, ToneAvatar, scoreTone } from '@/lib/tones';
+import { getRunwayInfo } from '@/lib/derived';
+import { lastMonths, startupHealthSeries, startupRunwaySeries, usableSeries } from '@/lib/kpiSeries';
+import { TODAY } from '@/lib/clock';
+import { Sparkline } from '@/components/ui/sparkline';
+import { RunwayBadge } from '@/components/ui/runway-badge';
 
 export type PortfolioRow = {
   startup: Startup;
@@ -59,6 +64,44 @@ function Person({ label }: { label?: string }) {
     <span className="flex items-center gap-2 whitespace-nowrap text-ink-700">
       <ToneAvatar name={label} initials={roleInitials(label)} size="sm" />
       {label}
+    </span>
+  );
+}
+
+function RunwayCell({ startupId }: { startupId: string }) {
+  const metrics = useStore((s) => s.metrics);
+  return <RunwayBadge info={getRunwayInfo(startupId, metrics)} />;
+}
+
+const TREND_MONTHS = lastMonths(TODAY, 6);
+
+/** Six-month health and runway sparklines from real assessments / metrics; "—" with fewer than two points. */
+function TrendCell({ startupId }: { startupId: string }) {
+  const assessments = useStore((s) => s.assessments);
+  const metrics = useStore((s) => s.metrics);
+  const health = usableSeries(startupHealthSeries(startupId, assessments, TREND_MONTHS));
+  const runway = usableSeries(startupRunwaySeries(startupId, metrics, TREND_MONTHS));
+  if (!health && !runway) return <span className="text-ink-400">—</span>;
+  const line = (label: string, values: number[] | undefined, el: React.ReactNode) => (
+    <span className="flex items-center gap-2">
+      <span className="w-11 text-[10px] font-medium uppercase tracking-wide text-ink-400">{label}</span>
+      {values ? el : <span className="text-[11px] text-ink-400">—</span>}
+    </span>
+  );
+  return (
+    <span className="flex flex-col gap-0.5 whitespace-nowrap">
+      {line(
+        'Health',
+        health,
+        health && (
+          <Sparkline values={health} tone={scoreTone(health[health.length - 1])} domain={[0, 100]} width={64} height={16} label={`Health, last ${health.length} months: ${health.join(', ')}`} />
+        ),
+      )}
+      {line(
+        'Runway',
+        runway,
+        runway && <Sparkline values={runway} tone="amber" width={64} height={16} label={`Runway in months, last ${runway.length} months: ${runway.join(', ')}`} />,
+      )}
     </span>
   );
 }
@@ -193,17 +236,13 @@ export const columns: ColumnDef<PortfolioRow>[] = [
   {
     accessorKey: 'runway',
     header: ({ column }) => <SortHeader label="Runway" onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')} />,
-    cell: ({ row }) => {
-      const r = row.original.runway;
-      if (r >= 99) return <span className="text-ink-400">No data</span>;
-      if (r < 6)
-        return (
-          <TonePill tone={r < 3 ? 'rose' : 'amber'} dot className="tabular-nums">
-            {r.toFixed(1)} mo
-          </TonePill>
-        );
-      return <span className="whitespace-nowrap font-medium tabular-nums text-ink-900">{r.toFixed(1)} mo</span>;
-    },
+    cell: ({ row }) => <RunwayCell startupId={row.original.startup.id} />,
+  },
+  {
+    id: 'trend',
+    header: '6-mo trend',
+    enableSorting: false,
+    cell: ({ row }) => <TrendCell startupId={row.original.startup.id} />,
   },
   {
     accessorKey: 'cash',

@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { TONES, type AccentTone, type Tone } from '@/lib/tones';
+import { CountUp } from '@/components/ui/count-up';
+import { Sparkline } from '@/components/ui/sparkline';
 
 export interface StatCardProps {
   title: string;
@@ -16,7 +18,7 @@ export interface StatCardProps {
   valueClassName?: string;
   /** Optional 0–100 ratio drawn as a small ring (e.g. % deployed, score out of 100). */
   progress?: number;
-  /** Real monthly history, oldest first. Drawn as a sparkline with a "vs last month" delta. */
+  /** Real monthly history, oldest first. Drawn as a sparkline (unless `progress` is set) with a "vs last month" delta. */
   series?: number[];
   /** Which direction is good for this metric (affects delta colour). Default 'up'. */
   goodDirection?: 'up' | 'down';
@@ -54,13 +56,13 @@ function MiniRing({ value, onGradient }: { value: number; onGradient: boolean })
   return (
     <div className="relative h-12 w-12 shrink-0" aria-hidden="true">
       <svg viewBox="0 0 44 44" className="h-12 w-12 -rotate-90">
-        <circle cx="22" cy="22" r={r} fill="none" stroke={onGradient ? 'rgb(255 255 255 / 0.25)' : '#EDF1F5'} strokeWidth="5" />
+        <circle cx="22" cy="22" r={r} fill="none" stroke={onGradient ? 'rgb(255 255 255 / 0.25)' : 'var(--color-ink-100)'} strokeWidth="5" />
         <circle
           cx="22"
           cy="22"
           r={r}
           fill="none"
-          stroke={onGradient ? '#fff' : '#1D3557'}
+          stroke={onGradient ? '#fff' : 'var(--color-ink-800)'}
           strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={`${(v / 100) * c} ${c}`}
@@ -110,9 +112,9 @@ export function StatCard({
 
   const cleanTrend = trend?.replace(/^~\s*/, '');
   const pillTone = trendTone ?? (cleanTrend ? guessTrendTone(cleanTrend) : 'neutral');
-  const pillClass = filled ? 'bg-surface/20 text-white ring-1 ring-inset ring-white/25' : cn(TONES[pillTone].soft, TONES[pillTone].ring);
+  const pillClass = filled ? 'bg-white/20 text-white ring-1 ring-inset ring-white/25' : cn(TONES[pillTone].soft, TONES[pillTone].ring);
   const deltaClass = filled
-    ? 'bg-surface/20 text-white'
+    ? 'bg-white/20 text-white'
     : deltaGood === null
       ? TONES.neutral.soft
       : deltaGood
@@ -121,6 +123,7 @@ export function StatCard({
 
   return (
     <div
+      data-slot="stat-card"
       className={cn(
         'group/stat relative isolate flex flex-col overflow-hidden rounded-[var(--card-radius)] p-5 transition-[box-shadow,transform] duration-200',
         filled
@@ -132,7 +135,7 @@ export function StatCard({
       {filled && (
         <>
           {/* Soft light blooms for depth */}
-          <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-surface/15 blur-2xl" />
+          <span aria-hidden className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
           <span aria-hidden className="pointer-events-none absolute -bottom-20 -left-10 -z-10 h-40 w-40 rounded-full bg-black/10 blur-2xl" />
           <span
             aria-hidden
@@ -153,7 +156,7 @@ export function StatCard({
             <span
               className={cn(
                 'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl',
-                filled ? 'border border-white/25 bg-surface/15 text-white backdrop-blur-sm' : TONES[tone ?? 'neutral'].soft,
+                filled ? 'border border-white/25 bg-white/15 text-white backdrop-blur-sm' : TONES[tone ?? 'neutral'].soft,
               )}
             >
               <Icon className="h-[18px] w-[18px]" />
@@ -178,7 +181,7 @@ export function StatCard({
             )}
             style={{ fontSize: long ? 'clamp(1.375rem, 1.8vw, 1.75rem)' : '2rem', lineHeight: 1.1 }}
           >
-            {value}
+            {!empty && (typeof value === 'string' || typeof value === 'number') ? <CountUp value={value} /> : value}
           </div>
           <div className="mt-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             {empty && (emptyHint || emptyAction) ? (
@@ -211,7 +214,19 @@ export function StatCard({
             )}
           </div>
         </div>
-        {typeof progress === 'number' && Number.isFinite(progress) && <MiniRing value={progress} onGradient={filled} />}
+        {typeof progress === 'number' && Number.isFinite(progress) ? (
+          <MiniRing value={progress} onGradient={filled} />
+        ) : hasSeries && !empty ? (
+          <Sparkline
+            values={series!}
+            tone={tone ?? (deltaGood === false ? 'rose' : deltaGood ? 'emerald' : 'ocean')}
+            onGradient={filled}
+            width={84}
+            height={32}
+            className="mb-1"
+            label={`${title}: last ${series!.length} months, from ${series![0]} to ${series![series!.length - 1]}`}
+          />
+        ) : null}
       </div>
     </div>
   );

@@ -295,7 +295,19 @@ export function SettingsTab({
   const handleDeleteCancel = () => { setDeleteOpen(false); setDeleteError(false); };
   const handleDeleteGo = async () => {
     if (deleteText.trim() !== startup.name) { setDeleteError(true); return; }
-    await updateStartup({ ...startup, archived: true });
+    const res = await updateStartup({ ...startup, archived: true });
+    if (res?.error) { toast.error(res.error); return; }
+    toast.success(`${startup.name} archived`, {
+      description: 'It no longer appears in active portfolio views.',
+      action: {
+        label: 'Undo',
+        onClick: async () => {
+          const undo = await updateStartup({ ...startup, archived: false });
+          if (undo?.error) toast.error(undo.error);
+          else toast.info(`${startup.name} restored`);
+        },
+      },
+    });
   };
 
   if (startup.archived) {

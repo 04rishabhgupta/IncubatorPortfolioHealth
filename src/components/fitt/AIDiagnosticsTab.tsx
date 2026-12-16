@@ -155,7 +155,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
 
       {/* Top Investibility Hero */}
       <div className="relative isolate overflow-hidden rounded-[var(--card-radius)] bg-[image:var(--grad-violet)] p-6 text-white shadow-[0_20px_40px_-24px_rgb(91_33_182/0.7)] sm:p-7">
-        <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-surface/15 blur-3xl" />
+        <span aria-hidden className="pointer-events-none absolute -right-20 -top-24 -z-10 h-72 w-72 rounded-full bg-white/15 blur-3xl" />
         <span aria-hidden className="pointer-events-none absolute -bottom-28 left-1/4 -z-10 h-64 w-64 rounded-full bg-[#0EA5E9]/25 blur-3xl" />
         <span
           aria-hidden
@@ -170,14 +170,14 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="min-w-0 max-w-[640px] flex-1 basis-[300px]">
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-surface/15 ring-1 ring-inset ring-white/25 backdrop-blur-sm">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] bg-white/15 ring-1 ring-inset ring-white/25 backdrop-blur-sm">
                 <Sparkles className="h-4 w-4" aria-hidden />
               </span>
               <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85">AI Investibility Evaluation</span>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="font-heading text-[2.75rem] font-semibold leading-none tracking-[-0.04em] tabular-nums">{investibility.total}/100</span>
-              <span className="rounded-full bg-surface/20 px-3 py-1 text-sm font-semibold ring-1 ring-inset ring-white/30">Grade {investibility.grade}</span>
+              <span className="rounded-full bg-white/20 px-3 py-1 text-sm font-semibold ring-1 ring-inset ring-white/30">Grade {investibility.grade}</span>
             </div>
             <p className="mt-3 text-[13.5px] leading-relaxed text-white/85">{investibility.recommendation}</p>
           </div>
@@ -187,7 +187,7 @@ export function AIDiagnosticsTab({ startup, metrics }: { startup: Startup; metri
               <div key={label} className="rounded-2xl bg-surface/[0.12] px-3.5 py-3 ring-1 ring-inset ring-white/20 backdrop-blur-sm">
                 <span className="block text-[11px] font-medium text-white/75">{label}</span>
                 <b className="font-heading text-lg font-semibold tabular-nums">{score}/{max}</b>
-                <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface/20">
+                <span aria-hidden className="mt-2 block h-1.5 overflow-hidden rounded-full bg-white/20">
                   <span className="block h-full rounded-full bg-surface" style={{ width: `${Math.max(0, Math.min(100, (score / max) * 100))}%` }} />
                 </span>
               </div>

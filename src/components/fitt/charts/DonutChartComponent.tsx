@@ -8,6 +8,8 @@ import {
   Cell,
   Tooltip,
 } from 'recharts';
+import { ChartSummary } from '@/components/ui/chart-summary';
+import { ChartTooltipCard } from '@/components/ui/chart-tooltip';
 
 export interface DonutSegment {
   name: string;
@@ -41,23 +43,15 @@ export function DonutChartComponent({
 
   return (
     <div className="w-full flex flex-col md:flex-row items-center gap-6 py-2">
+      <ChartSummary label={`Donut chart, ${centerLabel}: ${centerValue}`} items={data.map((d) => `${d.name}: ${d.value}${d.subtitle ? ` (${d.subtitle})` : ''}`)} />
       <div style={{ width: height, height }} className="relative shrink-0">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Tooltip
               content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const item = payload[0].payload as DonutSegment;
-                  return (
-                    <div className="bg-surface px-3 py-1.5 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-ink-900">{item.name}</p>
-                      <p className="font-bold tabular-nums" style={{ color: item.color }}>
-                        {item.value}%
-                      </p>
-                    </div>
-                  );
-                }
-                return null;
+                if (!active || !payload?.length) return null;
+                const item = payload[0].payload as DonutSegment;
+                return <ChartTooltipCard title={item.subtitle} rows={[{ label: item.name, value: `${item.value}%`, color: item.color }]} />;
               }}
             />
             <Pie
@@ -75,7 +69,7 @@ export function DonutChartComponent({
                 <Cell
                   key={`cell-${index}`}
                   fill={entry.color}
-                  stroke="#fff"
+                  stroke="var(--color-surface)"
                   strokeWidth={2}
                   style={{
                     opacity: activeIndex === null || activeIndex === index ? 1 : 0.45,

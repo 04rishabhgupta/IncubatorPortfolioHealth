@@ -62,7 +62,7 @@ const PITCH_STAGE_LABEL: Record<PitchConnectionStatus, string> = {
 /** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
 function TabCount({ n }: { n: number }) {
   return (
-    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-surface/20 group-data-active/tab:text-white">
+    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
       {n}
     </span>
   );

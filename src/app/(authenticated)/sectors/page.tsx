@@ -111,7 +111,7 @@ function SectorTile({
           className="pointer-events-none absolute inset-0 -z-10"
           style={{ background: 'linear-gradient(105deg, rgb(0 0 0 / 0.24) 0%, rgb(0 0 0 / 0.1) 55%, transparent 85%)' }}
         />
-        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-surface/15 blur-2xl" />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 -z-10 h-44 w-44 rounded-full bg-white/15 blur-2xl" />
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 -z-10 opacity-[0.16]"
@@ -123,7 +123,7 @@ function SectorTile({
           }}
         />
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-surface/15 backdrop-blur-sm" aria-hidden="true">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 backdrop-blur-sm" aria-hidden="true">
             <Icon className="h-5 w-5" />
           </span>
           <div className="min-w-0">

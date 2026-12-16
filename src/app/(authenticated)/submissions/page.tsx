@@ -46,7 +46,7 @@ const REQUEST_STATUS_TONE: Record<DataRequest['status'], Tone> = {
 /** Count bubble inside a tab trigger; flips to white-on-gradient when its tab is active. */
 function TabCount({ n }: { n: number }) {
   return (
-    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-surface/20 group-data-active/tab:text-white">
+    <span className="min-w-5 rounded-full bg-ink-50 px-1.5 py-px text-center text-[11px] font-semibold tabular-nums text-ink-600 group-data-active/tab:bg-white/20 group-data-active/tab:text-white">
       {n}
     </span>
   );
@@ -108,28 +108,23 @@ export default function SubmissionsPage() {
   const openRequests = scopedRequests.filter((r) => r.status === 'OPEN');
   const overdueRequests = openRequests.filter((r) => new Date().getTime() > new Date(r.dueDate).getTime());
 
-  const handleApprove = async (subId: string) => {
-    const sub = submissions.find((s) => s.id === subId);
-    if (!sub) return;
-    const res = await updateSubmission({
-      ...sub,
-      status: 'ACCEPTED',
-      reviewedBy: currentUser.id,
-      reviewedOn: new Date().toISOString().split('T')[0],
-    });
+  /** Put a reviewed submission back to how it was before the review (Undo in the toast). */
+  const undoReview = async (before: (typeof submissions)[number]) => {
+    // null (not undefined) so the server clears reviewed_on when the submission had none.
+    const res = await updateSubmission({ ...before, reviewedOn: (before.reviewedOn ?? null) as string | undefined });
     if (res?.error) {
-      toast.error(res.error);
+      toast.error('Could not undo', { description: res.error });
       return;
     }
-    toast.success('Submission accepted and logged');
+    toast.info('Review undone', { description: 'The submission is back in Pending Review.' });
   };
 
-  const handleReject = async (subId: string) => {
+  const review = async (subId: string, status: 'ACCEPTED' | 'RETURNED') => {
     const sub = submissions.find((s) => s.id === subId);
     if (!sub) return;
     const res = await updateSubmission({
       ...sub,
-      status: 'RETURNED',
+      status,
       reviewedBy: currentUser.id,
       reviewedOn: new Date().toISOString().split('T')[0],
     });
@@ -137,8 +132,16 @@ export default function SubmissionsPage() {
       toast.error(res.error);
       return;
     }
-    toast.error('Submission returned for founder revision');
+    const action = { label: 'Undo', onClick: () => void undoReview(sub) };
+    if (status === 'ACCEPTED') {
+      toast.success('Submission accepted and logged', { action });
+    } else {
+      toast.warning('Submission returned for founder revision', { action });
+    }
   };
+
+  const handleApprove = (subId: string) => review(subId, 'ACCEPTED');
+  const handleReject = (subId: string) => review(subId, 'RETURNED');
 
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault();

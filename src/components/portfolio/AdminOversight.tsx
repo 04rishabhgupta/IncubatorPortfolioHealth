@@ -177,7 +177,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
             title="Red flags"
             value={totals.flags}
             valueClassName={totals.flags ? TONES.rose.text : undefined}
-            subtitle={`${totals.flaggedStartups} startup${totals.flaggedStartups === 1 ? '' : 's'}`}
+            subtitle={plural(totals.flaggedStartups, 'startup')}
             emptyHint="No active red flags"
           />
           <StatCard
@@ -229,7 +229,7 @@ export function AdminOversight({ startups }: { startups: Startup[] }) {
                   {r.flags.length ? (
                     <TonePill tone="rose">
                       <AlertTriangle className="h-3 w-3" aria-hidden />
-                      {r.flags.length} flag{r.flags.length > 1 ? 's' : ''}
+                      {plural(r.flags.length, 'flag')}
                     </TonePill>
                   ) : (
                     <span className={cn('inline-flex items-center gap-1 text-xs font-semibold', TONES.emerald.text)}>
@@ -347,6 +347,45 @@ export function MentorActivity({ startups }: { startups: Startup[] }) {
     feed.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     return { feed, totals };
   }, [startups, mentorRequests, mentorMatches, mentors, users]);
+
+  const nothingYet = feed.length === 0 && Object.values(totals).every((n) => n === 0);
+
+  if (nothingYet) {
+    return (
+      <Card tone="violet" className="gap-0">
+        <CardHeader className="pb-2">
+          <SectionTitle
+            icon={Users}
+            title="Mentor Activity"
+            subtitle="Requests raised, granted matches, sessions and closures from Mentor Connect."
+          />
+        </CardHeader>
+        <CardContent className="pb-2">
+          <EmptyState
+            icon={Users}
+            tone="violet"
+            title="No mentor activity yet"
+            hint={
+              startups.length === 0
+                ? 'Mentor requests, matches and sessions will show up here once you have startups.'
+                : `${
+                    startups.length === 1
+                      ? 'Your startup has no mentor requests, matches or sessions yet.'
+                      : `None of your ${plural(startups.length, 'startup')} has a mentor request, match or session yet.`
+                  } Requests raised in Mentor Connect will show up here.`
+            }
+            action={
+              <Link href="/mentor-connect">
+                <Button size="sm" variant="violet" className="gap-1.5">
+                  Open Mentor Connect <ExternalLink className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            }
+          />
+        </CardContent>
+      </Card>
+    );
+  }
 
   const visible = feed.filter(
     (e) => (kind === 'ALL' || e.kind === kind) && (startupId === 'ALL' || e.startup.id === startupId)

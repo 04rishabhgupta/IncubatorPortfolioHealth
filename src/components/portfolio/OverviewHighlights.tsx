@@ -7,7 +7,8 @@ import { avgHealthSeries, lastMonths, monthLabel } from '@/lib/kpiSeries';
 import { getLatestApprovedAssessment } from '@/lib/derived';
 import { TODAY } from '@/lib/clock';
 import { cn, plural } from '@/lib/utils';
-import { ToneIcon, scoreTone, type Tone } from '@/lib/tones';
+import { TONES, ToneIcon, scoreTone, type Tone } from '@/lib/tones';
+import { ChartTooltipCard } from '@/components/ui/chart-tooltip';
 
 const RANGES = [
   { key: '3M', months: 3 },
@@ -16,7 +17,7 @@ const RANGES = [
 ] as const;
 type RangeKey = (typeof RANGES)[number]['key'];
 
-const HATCH_IDLE = 'repeating-linear-gradient(135deg, #EEF2F7 0 6px, #F8FAFC 6px 12px)';
+const HATCH_IDLE = 'repeating-linear-gradient(135deg, var(--color-ink-50) 0 6px, var(--color-ink-25) 6px 12px)';
 // Bars are coloured by the health band of their value (top → bottom stops).
 const BAR_STOPS: Record<Tone, [string, string]> = {
   emerald: ['#34D399', '#059669'],
@@ -30,7 +31,7 @@ const barFill = (value: number, active: boolean) => {
   const [top, bottom] = BAR_STOPS[scoreTone(value)];
   return active
     ? `linear-gradient(180deg, ${top}, ${bottom})`
-    : `linear-gradient(180deg, color-mix(in oklab, ${top} 38%, white), color-mix(in oklab, ${bottom} 45%, white))`;
+    : `linear-gradient(180deg, color-mix(in oklab, ${top} 38%, var(--color-surface)), color-mix(in oklab, ${bottom} 45%, var(--color-surface)))`;
 };
 
 function Segmented({ value, onChange }: { value: RangeKey; onChange: (v: RangeKey) => void }) {
@@ -74,8 +75,8 @@ function SegmentGauge({ value }: { value: number }) {
     <svg viewBox="0 0 240 132" className="w-full max-w-[260px]" aria-hidden="true">
       <defs>
         <pattern id="gaugeHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#F5F3FF" />
-          <line x1="0" y1="0" x2="0" y2="6" stroke="#EDE9FE" strokeWidth="3" />
+          <rect width="6" height="6" style={{ fill: 'var(--tint-violet-bg)' }} />
+          <line x1="0" y1="0" x2="0" y2="6" style={{ stroke: 'var(--tint-violet-ring)' }} strokeOpacity={0.6} strokeWidth="3" />
         </pattern>
       </defs>
       {Array.from({ length: segments }).map((_, i) => {
@@ -98,7 +99,7 @@ function SegmentGauge({ value }: { value: number }) {
             rx={7}
             transform={`rotate(${(am * 180) / Math.PI + 90} ${x} ${y})`}
             fill={fill}
-            stroke={on ? 'none' : '#E9E3FD'}
+            style={on ? undefined : { stroke: 'var(--tint-violet-ring)' }}
             strokeWidth={on ? 0 : 1}
           />
         );
@@ -181,7 +182,7 @@ export function OverviewHighlights({
       <section className="relative overflow-hidden rounded-[var(--card-radius)] border border-[var(--card-border)] bg-surface p-5 shadow-[0_1px_2px_rgb(16_24_40/0.04),0_8px_24px_-18px_rgb(16_24_40/0.18)] xl:col-span-2">
         <div
           className="pointer-events-none absolute inset-x-0 top-0 h-44"
-          style={{ background: 'linear-gradient(120deg, rgb(219 234 254 / 0.7), transparent 45%, rgb(237 233 254 / 0.7))' }}
+          style={{ background: 'linear-gradient(120deg, color-mix(in oklab, var(--tint-ocean-bg) 85%, transparent), transparent 45%, color-mix(in oklab, var(--tint-violet-bg) 85%, transparent))' }}
           aria-hidden="true"
         />
         <div className="relative flex flex-wrap items-center justify-between gap-3">
@@ -216,9 +217,9 @@ export function OverviewHighlights({
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs text-ink-600">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#10B981]" />Healthy ≥75</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F59E0B]" />Watch 60–74</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#F43F5E]" />At risk &lt;60</span>
+            <span className="flex items-center gap-1.5"><span className={cn('h-2 w-2 rounded-full', TONES.emerald.solid)} />Healthy ≥75</span>
+            <span className="flex items-center gap-1.5"><span className={cn('h-2 w-2 rounded-full', TONES.amber.solid)} />Watch 60–74</span>
+            <span className="flex items-center gap-1.5"><span className={cn('h-2 w-2 rounded-full', TONES.rose.solid)} />At risk &lt;60</span>
           </div>
         </div>
 
@@ -260,18 +261,18 @@ export function OverviewHighlights({
                       </div>
                     )}
                     {active && (
-                      <div className="absolute left-1/2 z-10 w-36 -translate-x-1/2 rounded-xl bg-ink-900 px-3 py-2 text-white shadow-lg" style={{ bottom: `calc(${Math.max(4, b.value ?? 0)}% + 10px)`, ...(edge === 'right' ? { left: 'auto', right: 0, transform: 'none' } : edge === 'left' ? { left: 0, transform: 'none' } : {}) }}>
-                        <p className="text-[11px] text-white/60">
-                          {b.label} {b.key.slice(0, 4)}
-                        </p>
-                        <p className="mt-0.5 flex items-center justify-between text-[12px]">
-                          <span className="flex items-center gap-1.5">
-                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: BAR_STOPS[scoreTone(b.value)][0] }} />
-                            Avg score
-                          </span>
-                          <span className="font-semibold">{b.value}</span>
-                        </p>
-                      </div>
+                      <ChartTooltipCard
+                        className="absolute left-1/2 z-10 w-40 -translate-x-1/2"
+                        style={{
+                          bottom: `calc(${Math.max(4, b.value ?? 0)}% + 10px)`,
+                          ...(edge === 'right' ? { left: 'auto', right: 0, transform: 'none' } : edge === 'left' ? { left: 0, transform: 'none' } : {}),
+                        }}
+                        title={`${b.label} ${b.key.slice(0, 4)}`}
+                        rows={[
+                          { label: 'Avg health', value: `${b.value}/100`, color: BAR_STOPS[scoreTone(b.value)][1] },
+                          ...(b.change !== null ? [{ label: 'vs prior month', value: `${b.change > 0 ? '+' : ''}${b.change}%` }] : []),
+                        ]}
+                      />
                     )}
                   </div>
                   <span className={cn('mt-2.5 text-xs', active ? 'font-semibold text-ink-900' : 'text-ink-500')}>{b.label}</span>
@@ -341,13 +342,13 @@ export function OverviewHighlights({
                 runwayUnder3 > 0 || risky > 0 ? 'bg-[image:var(--grad-rose)]' : 'bg-[image:var(--grad-emerald)]',
               )}
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface/20">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
                 <Activity className="h-4 w-4 text-white" />
               </span>
               <span className="min-w-0 flex-1 text-[13px] leading-snug">{insight}</span>
               <button
                 onClick={() => setInsightOpen(false)}
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-surface/10 hover:bg-surface/20"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
                 aria-label="Dismiss insight"
               >
                 <X className="h-3.5 w-3.5" />

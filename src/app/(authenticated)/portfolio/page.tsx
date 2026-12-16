@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/empty-state';
+import { PinnedStrip } from '@/components/dashboard/PinnedStrip';
 import { TONES, TonePill, ToneAvatar, ToneIcon, type AccentTone } from '@/lib/tones';
 import { cn, plural } from '@/lib/utils';
 import Link from 'next/link';
@@ -265,6 +266,8 @@ function PortfolioContent() {
           </Button>
         }
       />
+
+      <PinnedStrip />
 
       {/* Startup Directory Table */}
       <Card tone="ocean" className="gap-0">

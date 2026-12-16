@@ -328,6 +328,10 @@
 .dark {
   color-scheme: dark;
   --chart-grid: #232D43;
+  --card-border: #1F2940;
+  --shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow-card-hover: 0 10px 24px -10px rgb(0 0 0 / 0.55);
+  --shadow-tone: 0 10px 24px -12px rgb(0 0 0 / 0.6);
   --chart-tick: #98A2B3;
   --color-surface: #131A2A;
   --color-ink-25: #172033;
@@ -542,4 +546,28 @@ table { border-collapse: separate; border-spacing: 0; }
   [data-tone="amber"] [data-slot="card-title"] > svg:first-child { background: var(--grad-amber); }
   [data-tone="rose"] [data-slot="card-title"] > svg:first-child { background: var(--grad-rose); }
   [data-tone="brand"] [data-slot="card-title"] > svg:first-child { background: var(--grad-brand); }
+}
+
+/* ───────────────────────────── Motion ─────────────────────────────
+   Small, quick entrances only. Everything here is switched off for people who
+   ask for reduced motion. `backwards` fill so no transform lingers after the
+   animation (a lingering transform would trap fixed/sticky descendants).
+   StatCard joins in once its root carries data-slot="stat-card". */
+@keyframes folio-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  main [data-slot="card"],
+  main [data-slot="stat-card"] {
+    animation: folio-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  /* Stagger siblings, capped so long grids never wait more than ~200ms. */
+  main :is([data-slot="card"], [data-slot="stat-card"]):nth-child(2) { animation-delay: 40ms; }
+  main :is([data-slot="card"], [data-slot="stat-card"]):nth-child(3) { animation-delay: 80ms; }
+  main :is([data-slot="card"], [data-slot="stat-card"]):nth-child(4) { animation-delay: 120ms; }
+  main :is([data-slot="card"], [data-slot="stat-card"]):nth-child(5) { animation-delay: 160ms; }
+  main :is([data-slot="card"], [data-slot="stat-card"]):nth-child(n + 6) { animation-delay: 200ms; }
+  /* Nested cards ride along with their parent instead of animating twice. */
+  main [data-slot="card"] :is([data-slot="card"], [data-slot="stat-card"]) { animation: none; }
 }

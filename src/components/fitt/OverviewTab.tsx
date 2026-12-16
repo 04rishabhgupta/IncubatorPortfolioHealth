@@ -74,7 +74,7 @@ export function OverviewTab({ startupId, tracker, latestMetrics, runway, founder
       </div>
 
       {/* AI Investibility & Red Flag Summary Bar */}
-      <div className={cx(styles.card, 'flex flex-wrap items-center justify-between gap-3 !border-[var(--tint-violet-ring)] !bg-[linear-gradient(100deg,var(--tint-violet-bg),#fff_62%)]')}>
+      <div className={cx(styles.card, 'flex flex-wrap items-center justify-between gap-3 !border-[var(--tint-violet-ring)] !bg-[linear-gradient(100deg,var(--tint-violet-bg),var(--color-surface)_62%)]')}>
         <div className="flex min-w-0 flex-[1_1_420px] flex-wrap items-center gap-3">
           <ToneIcon tone="violet" icon={Sparkles} gradient size="sm" />
           <span className="inline-flex items-center rounded-full bg-[image:var(--grad-violet)] px-3 py-1 text-[13px] font-semibold text-white shadow-[0_8px_18px_-10px_rgb(124_58_237/0.8)]">

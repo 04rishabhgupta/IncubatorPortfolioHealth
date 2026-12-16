@@ -10,6 +10,8 @@ import {
   Radar,
   Tooltip,
 } from 'recharts';
+import { ChartSummary } from '@/components/ui/chart-summary';
+import { ChartTooltipCard } from '@/components/ui/chart-tooltip';
 
 export interface RadarDataPoint {
   dimension: string;
@@ -39,6 +41,7 @@ export function RadarChartComponent({
           {title}
         </div>
       )}
+      <ChartSummary label={title ? `Radar chart: ${title}` : 'Radar chart'} items={data.map((d) => `${d.dimension}: ${d.score} of ${d.fullMark}`)} />
       <div style={{ width: '100%', height }} className="relative">
         <ResponsiveContainer width="100%" height="100%">
           <RadarChart cx="50%" cy="50%" outerRadius="75%" data={data}>
@@ -54,19 +57,11 @@ export function RadarChartComponent({
               stroke="var(--color-ink-200)"
             />
             <Tooltip
+              cursor={false}
               content={({ active, payload }) => {
-                if (active && payload && payload.length) {
-                  const item = payload[0].payload as RadarDataPoint;
-                  return (
-                    <div className="bg-surface px-3 py-2 border border-[var(--card-border)] rounded-[var(--card-radius)] text-xs shadow-[var(--shadow-card)]">
-                      <p className="font-semibold text-ink-900">{item.dimension}</p>
-                      <p className="font-bold text-[var(--tint-violet-fg)]">
-                        Score: {item.score} / {item.fullMark}
-                      </p>
-                    </div>
-                  );
-                }
-                return null;
+                if (!active || !payload?.length) return null;
+                const item = payload[0].payload as RadarDataPoint;
+                return <ChartTooltipCard title={item.dimension} rows={[{ label: 'Score', value: `${item.score} / ${item.fullMark}`, color }]} />;
               }}
             />
             <Radar
@@ -76,8 +71,8 @@ export function RadarChartComponent({
               strokeWidth={2}
               fill={fillColor}
               fillOpacity={0.22}
-              dot={{ r: 3, fill: color, strokeWidth: 1, stroke: '#fff' }}
-              activeDot={{ r: 5, fill: color, stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 3, fill: color, strokeWidth: 1, stroke: 'var(--color-surface)' }}
+              activeDot={{ r: 5, fill: color, stroke: 'var(--color-surface)', strokeWidth: 2 }}
             />
           </RadarChart>
         </ResponsiveContainer>

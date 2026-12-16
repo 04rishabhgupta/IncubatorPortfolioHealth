@@ -81,3 +81,30 @@ export function getNeedsAttentionRules(startupId: string, data: { metrics: Month
 
   return rules;
 }
+
+/** Why a runway figure is (or isn't) available. */
+export type RunwayReason = 'ok' | 'no-data' | 'no-burn' | 'no-cash';
+
+export interface RunwayInfo {
+  /** Months of runway (cash ÷ net monthly burn), or null when it can't be calculated. */
+  months: number | null;
+  cash: number;
+  burn: number;
+  /** 'YYYY-MM' of the metrics row used, or null when there is none. */
+  month: string | null;
+  reason: RunwayReason;
+}
+
+/**
+ * The same calculation as getRunwayMonths (latest monthly metrics, cash ÷ net monthly burn),
+ * with the inputs kept so the UI can explain the number. getRunwayMonths returns 99 for
+ * "no metrics" and "no burn"; here those are reported as null months with a reason.
+ */
+export function getRunwayInfo(startupId: string, metrics: MonthlyMetrics[]): RunwayInfo {
+  const latest = getLatestMetrics(startupId, metrics);
+  if (!latest) return { months: null, cash: 0, burn: 0, month: null, reason: 'no-data' };
+  const base = { cash: latest.cashBalance, burn: latest.monthlyBurn, month: latest.month.slice(0, 7) };
+  if (!(latest.monthlyBurn > 0)) return { ...base, months: null, reason: 'no-burn' };
+  const months = latest.cashBalance / latest.monthlyBurn;
+  return { ...base, months, reason: latest.cashBalance <= 0 ? 'no-cash' : 'ok' };
+}

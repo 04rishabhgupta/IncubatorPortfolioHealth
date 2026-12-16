@@ -21,13 +21,13 @@ import { useSectorFeed } from '@/components/sectors/SectorUI';
  * Colours come from the Folio OS tone system (src/lib/tones.tsx), so impact reads the same as the pills:
  *   High → rose #F43F5E · Medium → amber #F59E0B · Opportunity → emerald #10B981
  * Bars stack in the order High → Opportunity → Medium, which keeps rose and amber from touching, and every
- * segment has a white edge. Single series use --chart-1 (ocean). Every chart also has a legend and a table view.
+ * segment has a surface-coloured edge. Single series use --chart-1 (ocean). Every chart also has a legend and a table view.
  */
 export const IMPACT_COLORS = { High: TONES.rose.hex, Opportunity: TONES.emerald.hex, Medium: TONES.amber.hex } as const;
 const SERIES = 'var(--chart-1)';
 const GRID = 'var(--chart-grid)';
-const AXIS_TICK = { fontSize: 11, fill: 'var(--color-ink-500)' };
-const CURSOR = { fill: '#F2F5FA' };
+const AXIS_TICK = { fontSize: 11, fill: 'var(--chart-tick)' };
+const CURSOR = { fill: 'var(--color-ink-50)' };
 const LABEL_FILL = 'var(--color-ink-600)';
 
 const impactConfig = {
@@ -114,7 +114,7 @@ function EmptyChart({ text, icon = BarChart3 }: { text: string; icon?: LucideIco
 }
 
 function ChartSkeleton() {
-  return <div className="h-48 rounded-2xl bg-[#F5F7FA] motion-safe:animate-pulse" aria-label="Loading chart" />;
+  return <div className="h-48 rounded-2xl bg-ink-50 motion-safe:animate-pulse" aria-label="Loading chart" />;
 }
 
 // ---------------------------------------------------------------------------
@@ -150,7 +150,7 @@ export function HeadlineVolumeChart({ sector }: { sector: Sector }) {
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} interval={6} />
             <YAxis allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent hideIndicator />} />
+            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent />} />
             <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} maxBarSize={14} />
           </BarChart>
         </ChartContainer>
@@ -214,7 +214,7 @@ export function RegulatoryCalendarChart({ upcoming, today }: { upcoming: ScoredR
                 name={impactConfig[k].label}
                 stackId="cal"
                 fill={`var(--color-${k})`}
-                stroke="#FFFFFF"
+                stroke="var(--color-surface)"
                 strokeWidth={2}
                 radius={i === IMPACT_KEYS.length - 1 ? [4, 4, 0, 0] : 0}
                 maxBarSize={22}
@@ -247,7 +247,7 @@ export function PortfolioHealthChart({ data }: { data: { name: string; health: n
           <CartesianGrid horizontal={false} stroke={GRID} />
           <XAxis type="number" domain={[0, 100]} tick={AXIS_TICK} tickLine={false} axisLine={false} />
           <YAxis type="category" dataKey="name" width={140} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-          <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent hideIndicator />} />
+          <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent valueFormat="score" />} />
           <Bar
             dataKey="health"
             fill="var(--color-health)"
@@ -300,7 +300,7 @@ export function CoverageByTopicChart({ sector }: { sector: Sector }) {
             <CartesianGrid horizontal={false} stroke={GRID} />
             <XAxis type="number" allowDecimals={false} tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <YAxis type="category" dataKey="topic" width={84} tick={AXIS_TICK} tickLine={false} axisLine={false} />
-            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent hideIndicator />} />
+            <ChartTooltip cursor={CURSOR} content={<ChartTooltipContent />} />
             <Bar
               dataKey="headlines"
               fill="var(--color-headlines)"

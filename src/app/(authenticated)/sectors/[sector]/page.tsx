@@ -42,7 +42,7 @@ import {
 } from 'lucide-react';
 
 const SECTIONS: { id: string; label: string; dot: string }[] = [
-  { id: 'charts', label: 'At a glance', dot: 'bg-[#1D3557]' },
+  { id: 'charts', label: 'At a glance', dot: 'bg-ink-800' },
   { id: 'regulations', label: 'Regulations', dot: 'bg-[#F59E0B]' },
   { id: 'market', label: 'Market', dot: 'bg-[#10B981]' },
   { id: 'competitors', label: 'News & competitors', dot: 'bg-[#2563EB]' },
@@ -125,6 +125,7 @@ export default function SectorMasterView() {
       <header>
         <Link
           href="/sectors"
+          data-page-back=""
           className="mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-ink-500 transition-colors hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> All sectors

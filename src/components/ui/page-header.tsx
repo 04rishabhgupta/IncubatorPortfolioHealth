@@ -21,15 +21,16 @@ export interface PageHeaderProps {
 /** Glass buttons that read well on the hero gradient. */
 export const heroButton = {
   primary:
-    'inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-sm font-semibold text-[#1D3557] shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition hover:bg-surface/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+    'inline-flex h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-[#1D3557] shadow-[0_8px_20px_-10px_rgb(0_0_0/0.5)] transition hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
   secondary:
-    'inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-surface/10 px-4 text-sm font-medium text-white backdrop-blur transition hover:bg-surface/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+    'inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
 };
 
 export function PageHeader({ title, subtitle, actions, eyebrow, back, hero = false, children, className }: PageHeaderProps) {
   const backLink = back && (
     <Link
       href={back.href}
+      data-page-back=""
       className={cn(
         'mb-3 inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors',
         hero ? 'text-white/75 hover:text-white' : 'text-ink-500 hover:text-ink-900',

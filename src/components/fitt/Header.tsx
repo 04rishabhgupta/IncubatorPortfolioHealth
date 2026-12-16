@@ -4,7 +4,9 @@ import { useStore } from '@/store';
 import { parseStartupExcel, generateStartupExcel } from '@/lib/excelService';
 import { computeInvestibilityScore, generateAIAnalysis } from '@/lib/aiAnalysis';
 import { toast } from 'sonner';
-import { Upload, Download, RefreshCw, BadgeCheck, Globe, UserRound, UsersRound, CalendarCheck, RotateCcw } from 'lucide-react';
+import { Upload, Download, RefreshCw, BadgeCheck, Globe, UserRound, UsersRound, CalendarCheck, RotateCcw, Pin } from 'lucide-react';
+import { usePrefsStore, useUserPrefs } from '@/store/prefs';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { TonePill, ToneAvatar } from '@/lib/tones';
 import { monthLabel, SECTOR_LABELS, STAGE_LABELS } from './helpers';
@@ -15,7 +17,10 @@ function displayDomain(url?: string) {
 }
 
 export function Header({ startup, manager, associate }: { startup: Startup; manager?: User; associate?: User }) {
-  const { updateStartup } = useStore();
+  const { updateStartup, currentUser } = useStore();
+  const prefs = useUserPrefs(currentUser?.id);
+  const togglePin = usePrefsStore((st) => st.togglePin);
+  const isPinned = prefs.pinned.includes(startup.id);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [syncing, setSyncing] = useState(false);
 
@@ -123,6 +128,22 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
 
         {/* Action buttons for live Excel update and export */}
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {currentUser && (
+            <Button
+              size="sm"
+              variant="outline"
+              aria-pressed={isPinned}
+              title={isPinned ? 'Unpin from your dashboard' : 'Pin to your dashboard'}
+              onClick={() => {
+                const now = togglePin(currentUser.id, startup.id);
+                toast.success(now ? `Pinned ${startup.name} to your dashboard` : `Unpinned ${startup.name}`);
+              }}
+              className={cn(isPinned && 'border-[var(--tint-amber-ring)] bg-[var(--tint-amber-bg)] text-[var(--tint-amber-fg)] hover:bg-[var(--tint-amber-bg)] hover:text-[var(--tint-amber-fg)]')}
+            >
+              <Pin className={cn(isPinned && 'fill-current')} />
+              {isPinned ? 'Pinned' : 'Pin'}
+            </Button>
+          )}
           <input
             ref={fileInputRef}
             type="file"
@@ -141,7 +162,7 @@ export function Header({ startup, manager, associate }: { startup: Startup; mana
         </div>
       </div>
 
-      <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink-50 bg-[#FAFBFC] px-5 py-3 text-[13px] text-ink-500 sm:px-6">
+      <div className="relative flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink-50 bg-ink-25 px-5 py-3 text-[13px] text-ink-500 sm:px-6">
         <span className="inline-flex items-center gap-1.5">
           <UserRound className="h-3.5 w-3.5 text-ink-400" aria-hidden />
           Portfolio Head: <b className="font-semibold text-ink-900">{manager?.label || 'Unassigned'}</b>
