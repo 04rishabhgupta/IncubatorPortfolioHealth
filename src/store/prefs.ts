@@ -11,11 +11,42 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 
 export type RecentItem = { kind: 'startup' | 'sector' | 'page'; id: string; label: string; href: string };
 
+export type PortfolioSort = 'attention' | 'name' | 'health' | 'runway' | 'investibility';
+export type BandFilter = 'HEALTHY' | 'WATCH' | 'AT_RISK' | 'CRITICAL' | 'NONE';
+
+/** Portfolio directory filters (search text is intentionally not persisted). */
+export type PortfolioFilters = {
+  bands: BandFilter[];
+  sectors: string[];
+  stages: string[];
+  heads: string[];
+  needsAttention: boolean;
+  criticalOnly: boolean;
+  runwayUnder3: boolean;
+  pinnedOnly: boolean;
+  sort: PortfolioSort;
+};
+
+export const DEFAULT_PORTFOLIO_FILTERS: PortfolioFilters = {
+  bands: [],
+  sectors: [],
+  stages: [],
+  heads: [],
+  needsAttention: false,
+  criticalOnly: false,
+  runwayUnder3: false,
+  pinnedOnly: false,
+  sort: 'attention',
+};
+
 export type UserPrefs = {
   pinned: string[];
   hiddenSections: string[];
   pinHintDismissed: boolean;
   recent: RecentItem[];
+  /** Added later: may be missing on stored prefs, so read with a fallback. */
+  portfolioView?: 'table' | 'cards';
+  portfolioFilters?: PortfolioFilters;
 };
 
 const EMPTY: UserPrefs = { pinned: [], hiddenSections: [], pinHintDismissed: false, recent: [] };
@@ -27,6 +58,8 @@ type PrefsState = {
   setHiddenSections: (userId: string, ids: string[]) => void;
   dismissPinHint: (userId: string) => void;
   pushRecent: (userId: string, item: RecentItem) => void;
+  setPortfolioView: (userId: string, view: 'table' | 'cards') => void;
+  setPortfolioFilters: (userId: string, filters: PortfolioFilters) => void;
 };
 
 export const usePrefsStore = create<PrefsState>()(
@@ -46,6 +79,8 @@ export const usePrefsStore = create<PrefsState>()(
         },
         setHiddenSections: (userId, ids) => update(userId, (p) => ({ ...p, hiddenSections: ids })),
         dismissPinHint: (userId) => update(userId, (p) => ({ ...p, pinHintDismissed: true })),
+        setPortfolioView: (userId, view) => update(userId, (p) => ({ ...p, portfolioView: view })),
+        setPortfolioFilters: (userId, filters) => update(userId, (p) => ({ ...p, portfolioFilters: filters })),
         pushRecent: (userId, item) =>
           update(userId, (p) => ({
             ...p,

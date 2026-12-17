@@ -8,6 +8,7 @@ import { TonePill, ToneAvatar, ToneIcon, chipClass, type Tone } from '@/lib/tone
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
 import { PageHeader } from '@/components/ui/page-header';
+import { MentorActivity } from '@/components/mentor/MentorActivity';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ModalHeader, modalStyles } from '@/components/ui/modal-chrome';
 import { Button } from '@/components/ui/button';
@@ -473,6 +474,9 @@ export default function MentorConnectPage() {
           emptyHint="No advisory sessions logged yet"
         />
       </div>
+
+      {/* Portfolio Head only: the Mentor Connect activity feed for the startups they head (moved here from Portfolio) */}
+      {currentUser.role === 'INVESTMENT_MANAGER' && <MentorActivity startups={accessibleStartups.filter((s) => !s.archived)} />}
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'matches' | 'requests' | 'pool')} className="w-full">

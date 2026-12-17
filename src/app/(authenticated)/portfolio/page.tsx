@@ -1,64 +1,117 @@
 'use client';
 
-import { useState, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { Suspense, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Building2, Download, FilterX, Inbox } from 'lucide-react';
+import { toast } from 'sonner';
 import { useStore } from '@/store';
-import { scopeStartups } from '@/lib/rbac';
+import { usePrefsStore, useUserPrefs, DEFAULT_PORTFOLIO_FILTERS, type PortfolioFilters } from '@/store/prefs';
+import { can, scopeStartups } from '@/lib/rbac';
 import { TODAY } from '@/lib/clock';
-import { getLatestMetrics, getRunwayMonths } from '@/lib/derived';
-import { getStartupHealth, getStartupRedFlags } from '@/lib/oversight';
-import { AdminOversight, MentorActivity } from '@/components/portfolio/AdminOversight';
+import { plural } from '@/lib/utils';
+import { BAND_RANK, attentionOrder, buildPortfolioItem, prettyEnum, type PortfolioItem } from '@/lib/portfolioRows';
+import { generateStartupExcel } from '@/lib/excelService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/empty-state';
-import { PinnedStrip } from '@/components/dashboard/PinnedStrip';
-import { TONES, TonePill, ToneAvatar, ToneIcon, type AccentTone } from '@/lib/tones';
-import { cn, plural } from '@/lib/utils';
-import Link from 'next/link';
-import { DataTable } from '@/components/ui/data-table';
-import { columns, PortfolioRow } from './columns';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TonePill } from '@/lib/tones';
+import { PortfolioSummary, type SummaryFilter } from '@/components/portfolio/PortfolioSummary';
+import { NeedsAttentionList } from '@/components/portfolio/NeedsAttentionList';
+import { DirectoryToolbar, activeFilterCount } from '@/components/portfolio/DirectoryToolbar';
+import { PortfolioTable } from '@/components/portfolio/PortfolioTable';
+import { StartupCard } from '@/components/portfolio/StartupCard';
+import { StartupQuickView } from '@/components/portfolio/StartupQuickView';
+import { PortfolioInsights } from '@/components/portfolio/PortfolioInsights';
+import type { StartupActions } from '@/components/portfolio/RowActionsMenu';
 import { StartupEditModal } from '@/components/portfolio/StartupEditModal';
 import { StartupComparison } from '@/components/portfolio/StartupComparison';
-import { generateStartupExcel } from '@/lib/excelService';
 import { ConnectStartupModal } from '@/components/demoday/ConnectStartupModal';
-import { Startup } from '@/types';
-import { toast } from 'sonner';
-import { Send, Sparkles, Building2, ShieldAlert, Scale, Users } from 'lucide-react';
-import { generateInsights } from '@/lib/insights';
-import { regulatory as seedRegulatory } from '@/data/seed/regulatory';
+import type { Startup } from '@/types';
+
+type View = 'directory' | 'compare' | 'insights';
+
+const SUBTITLE: Record<string, string> = {
+  ADMIN: 'Every active startup across all portfolio heads: health, runway, red flags and investibility at a glance.',
+  INVESTMENT_MANAGER: 'The startups you head: what needs attention first, and how each one is doing.',
+  INVESTMENT_ASSOCIATE: 'The startups assigned to you: what needs attention first, and how each one is doing.',
+};
+
+function csvCell(v: string | number) {
+  const s = String(v ?? '');
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
 
 function PortfolioContent() {
+  const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const tab = searchParams.get('tab');
+  const tabParam = searchParams.get('tab');
+  const view: View = tabParam === 'compare' || tabParam === 'insights' ? tabParam : 'directory';
+  const openId = searchParams.get('startup');
 
-  const {
-    currentUser,
-    startups: allStartups,
-    metrics,
-    assessments,
-    milestones,
-    dataRequests,
-    submissions,
-    mentorMatches,
-    mentors,
-    regulatoryItems,
-  } = useStore();
+  const { currentUser, users, startups: allStartups, metrics, assessments, milestones, dataRequests, submissions, mentorMatches } = useStore();
+  const prefs = useUserPrefs(currentUser?.id);
+  const { togglePin, setPortfolioView, setPortfolioFilters } = usePrefsStore();
 
+  const [query, setQuery] = useState('');
   const [editingStartup, setEditingStartup] = useState<Startup | null>(null);
   const [connectModalOpen, setConnectModalOpen] = useState(false);
-  const [selectedStartupId, setSelectedStartupId] = useState<string | undefined>(undefined);
+  const [pitchStartupId, setPitchStartupId] = useState<string | undefined>(undefined);
+  // Remember whether this page pushed the ?startup= entry, so closing the panel can pop it
+  // (back button stays meaningful) instead of leaving a duplicate history entry.
+  const openedHere = useRef(false);
+
+  const startups = useMemo(
+    () => (currentUser ? scopeStartups(currentUser, allStartups).filter((s) => !s.archived) : []),
+    [currentUser, allStartups],
+  );
+
+  const items = useMemo(
+    () => startups.map((s) => buildPortfolioItem(s, { metrics, assessments, milestones, dataRequests, submissions, mentorMatches }, TODAY)),
+    [startups, metrics, assessments, milestones, dataRequests, submissions, mentorMatches],
+  );
 
   if (!currentUser) return null;
 
-  const startups = scopeStartups(currentUser, allStartups).filter((s) => !s.archived);
+  const role = currentUser.role;
+  const isAdmin = role === 'ADMIN';
+  const showOwners = role !== 'INVESTMENT_ASSOCIATE';
+  const filters: PortfolioFilters = { ...DEFAULT_PORTFOLIO_FILTERS, ...prefs.portfolioFilters };
+  const layout = prefs.portfolioView ?? 'table';
+  const pinnedIds = new Set(prefs.pinned);
+  const setFilters = (f: PortfolioFilters) => setPortfolioFilters(currentUser.id, f);
 
+  // ── URL helpers (tab + quick view live in the query string, so both can be linked) ──
+  const hrefWith = (patch: Record<string, string | null>) => {
+    const p = new URLSearchParams(searchParams.toString());
+    for (const [k, v] of Object.entries(patch)) {
+      if (v === null) p.delete(k);
+      else p.set(k, v);
+    }
+    const qs = p.toString();
+    return qs ? `${pathname}?${qs}` : pathname;
+  };
+  const setView = (v: View) => router.replace(hrefWith({ tab: v === 'directory' ? null : v, startup: null }), { scroll: false });
+  const openQuickView = (s: Startup) => {
+    openedHere.current = true;
+    router.push(hrefWith({ startup: s.id }), { scroll: false });
+  };
+  const closeQuickView = () => {
+    if (openedHere.current) {
+      openedHere.current = false;
+      router.back();
+    } else {
+      router.replace(hrefWith({ startup: null }), { scroll: false });
+    }
+  };
+
+  // ── Actions ──
   const handleDownloadExcel = (s: Startup) => {
     try {
       const buffer = generateStartupExcel(s);
-      const blob = new Blob([buffer as Uint8Array<ArrayBuffer>], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      });
+      const blob = new Blob([buffer as Uint8Array<ArrayBuffer>], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -74,255 +127,224 @@ function PortfolioContent() {
     }
   };
 
-  const handleExport = (data: PortfolioRow[]) => {
-    const csvContent =
-      'data:text/csv;charset=utf-8,' +
-      'Startup,Sector,Stage,TRL,Health,Investibility,Runway,Cash,Burn,Revenue\n' +
-      data
-        .map(
-          (e) =>
-            `${e.startup.name},${e.startup.sector},${e.startup.stage},${e.startup.trl},${e.health?.total || ''},${
-              e.investibility?.total || ''
-            },${e.runway.toFixed(1)},${e.cash},${e.burn},${e.revenue}`
-        )
-        .join('\n');
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement('a');
-    link.setAttribute('href', encodedUri);
-    link.setAttribute('download', 'portfolio_export.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const actions: StartupActions = {
+    onQuickView: openQuickView,
+    onEdit: (s) => setEditingStartup(s),
+    onExport: handleDownloadExcel,
+    onPitch: (s) => {
+      setPitchStartupId(s.id);
+      setConnectModalOpen(true);
+    },
+    onTogglePin: (s) => {
+      const nowPinned = togglePin(currentUser.id, s.id);
+      toast.success(nowPinned ? `${s.name} pinned to the top` : `${s.name} unpinned`);
+    },
+    isPinned: (id) => pinnedIds.has(id),
+    canEdit: (s) => can(currentUser, 'edit_startup', s),
+    canPitch: (s) => can(currentUser, 'create_pitch_connection', s),
   };
 
-  // If tab is compare, show StartupComparison tool
-  if (tab === 'compare') {
-    return (
-      <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <PageHeader
-          back={{ href: '/portfolio', label: 'Back to directory' }}
-          title="Startup Benchmarking"
-          subtitle="Side-by-side comparative analysis of portfolio startups across valuation, health, runway, and TRL."
-        />
-        <StartupComparison availableStartups={startups} />
-      </div>
-    );
-  }
-
-  // If tab is insights, show AI Diagnostics
-  if (tab === 'insights') {
-    const activeRegulatory = regulatoryItems && regulatoryItems.length > 0 ? regulatoryItems : seedRegulatory;
-    const insights = generateInsights(startups, activeRegulatory, metrics, assessments, mentors, mentorMatches, TODAY);
-
-    const insightStyle: Record<string, { tone: AccentTone; icon: typeof Users }> = {
-      PORTFOLIO_RISK: { tone: 'rose', icon: ShieldAlert },
-      REGULATORY: { tone: 'amber', icon: Scale },
-      MENTOR_RECOMMENDATION: { tone: 'violet', icon: Users },
-    };
-
-    return (
-      <div className="space-y-6 animate-in fade-in-50 duration-200">
-        <PageHeader
-          back={{ href: '/portfolio', label: 'Back to directory' }}
-          title="AI Diagnostics & Risk Signals"
-          subtitle="Automated venture diagnostics, regulatory mandates, and risk intelligence feed."
-        />
-
-        <div className="space-y-5">
-          <div className="flex flex-col gap-3 rounded-2xl border border-[var(--tint-violet-ring)] bg-[linear-gradient(135deg,var(--tint-violet-bg)_0%,#FFFFFF_75%)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className={cn('flex items-center gap-3 text-[13px] leading-5', TONES.violet.text)}>
-              <ToneIcon tone="violet" icon={Sparkles} gradient size="sm" />
-              <span>
-                <b className="font-semibold">AI Diagnostics & Regulatory Intelligence Feed:</b> Grounded in database-synced regulatory mandates and portfolio performance.
-              </span>
-            </div>
-            <TonePill tone="emerald" dot className="self-start sm:self-auto">
-              Database Feed Active
-            </TonePill>
-          </div>
-          {insights.length === 0 && (
-            <EmptyState
-              framed
-              icon={Sparkles}
-              tone="violet"
-              title="No signals right now"
-              hint="Regulatory, risk and mentor diagnostics for your startups will appear here."
-            />
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {insights.map((ins) => {
-              const { tone, icon: Icon } = insightStyle[ins.category] ?? { tone: 'ocean' as AccentTone, icon: Sparkles };
-              return (
-                <Card key={ins.id} tone={tone} accent>
-                  <CardHeader className="gap-3">
-                    <div className="flex items-center justify-between gap-3">
-                      <TonePill tone={tone} dot className="capitalize">
-                        {ins.category.replace(/_/g, ' ').toLowerCase()}
-                      </TonePill>
-                      <span className="text-xs font-medium text-ink-500">
-                        {ins.startupsAffected.length} Startup{ins.startupsAffected.length > 1 ? 's' : ''} Affected
-                      </span>
-                    </div>
-                    <CardTitle className="text-[0.9375rem] leading-snug">
-                      <Icon />
-                      {ins.title}
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex flex-1 flex-col gap-3">
-                    <div className="rounded-xl bg-ink-25 px-3.5 py-3 text-[13px] leading-relaxed text-ink-600">
-                      <b className="font-semibold text-ink-900">Why it matters:</b> {ins.whyItMatters}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {ins.startupsAffected.map((s) => (
-                        <Link
-                          key={s.id}
-                          href={`/startups/${s.id}`}
-                          className="inline-flex h-7 items-center gap-1.5 rounded-full border border-ink-200 bg-surface pl-0.5 pr-2.5 text-xs font-medium text-ink-700 transition-colors hover:border-ink-300 hover:text-ink-900"
-                        >
-                          <ToneAvatar name={s.name} size="xs" />
-                          {s.name}
-                        </Link>
-                      ))}
-                    </div>
-                    <div className="mt-auto flex justify-end pt-1">
-                      <Button variant="outline" size="sm">
-                        {ins.suggestedAction.label}
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Row Data for Startup Directory Table
-  const tableData: PortfolioRow[] = startups.map((s) => {
-    const health = getStartupHealth(s, assessments);
-    const flags = getStartupRedFlags(s, { metrics, assessments, milestones, dataRequests, submissions }, TODAY);
-    const runway = getRunwayMonths(s.id, metrics);
-    const sMetrics = getLatestMetrics(s.id, metrics);
-    const sMilestones = milestones.filter((m) => m.startupId === s.id);
-    const doneMilestones = sMilestones.filter((m) => m.status === 'COMPLETED').length;
-    const overdueMilestones = sMilestones.filter((m) => {
-      if (['NOT_STARTED', 'IN_PROGRESS', 'DELAYED', 'AT_RISK'].includes(m.status)) {
-        const target = m.revisedDate || m.targetDate;
-        const diffDays = (new Date(TODAY).getTime() - new Date(target).getTime()) / (1000 * 3600 * 24);
-        return diffDays > 14;
+  // ── Filter + sort ──
+  const q = query.trim().toLowerCase();
+  const visible = items
+    .filter((i) => {
+      const s = i.startup;
+      if (q && ![s.name, s.sector, prettyEnum(s.sector), s.oneLiner ?? ''].some((t) => t.toLowerCase().includes(q))) return false;
+      if (filters.bands.length && !filters.bands.includes(i.health ? i.health.band : 'NONE')) return false;
+      if (filters.sectors.length && !filters.sectors.includes(s.sector)) return false;
+      if (filters.stages.length && !filters.stages.includes(s.stage)) return false;
+      if (isAdmin && filters.heads.length && !filters.heads.includes(s.managerId)) return false;
+      if (filters.needsAttention && !i.attention.needed) return false;
+      if (filters.criticalOnly && i.criticalFlags === 0) return false;
+      if (filters.runwayUnder3 && !(i.runway.months !== null && i.runway.months < 3)) return false;
+      if (filters.pinnedOnly && !pinnedIds.has(s.id)) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      switch (filters.sort) {
+        case 'name':
+          return a.startup.name.localeCompare(b.startup.name);
+        case 'health':
+          return (a.health?.total ?? Infinity) - (b.health?.total ?? Infinity) || (a.health ? BAND_RANK[a.health.band] : 4) - (b.health ? BAND_RANK[b.health.band] : 4);
+        case 'runway':
+          return (a.runway.months ?? Infinity) - (b.runway.months ?? Infinity);
+        case 'investibility':
+          return (b.investibility?.total ?? -1) - (a.investibility?.total ?? -1);
+        default:
+          return attentionOrder(a, b);
       }
-      return false;
-    }).length;
+    })
+    // Pinned startups always lead (stable sort keeps the chosen order within each group).
+    .sort((a, b) => Number(pinnedIds.has(b.startup.id)) - Number(pinnedIds.has(a.startup.id)));
 
-    const allAccepted = submissions
-      .filter((sub) => sub.startupId === s.id && sub.status === 'ACCEPTED')
-      .sort((a, b) => new Date(b.submittedOn).getTime() - new Date(a.submittedOn).getTime());
-    let lastUpdateDays = null;
-    if (allAccepted.length > 0) {
-      lastUpdateDays = Math.floor(
-        (new Date(TODAY).getTime() - new Date(allAccepted[0].submittedOn).getTime()) / (1000 * 3600 * 24)
-      );
+  const summaryActive: SummaryFilter = filters.needsAttention && !filters.runwayUnder3 ? 'attention' : filters.runwayUnder3 && !filters.needsAttention ? 'runway' : 'all';
+  const onSummary = (f: SummaryFilter) => {
+    if (f === 'all') {
+      setQuery('');
+      setFilters({ ...DEFAULT_PORTFOLIO_FILTERS, sort: filters.sort });
+    } else {
+      setFilters({ ...filters, needsAttention: f === 'attention', runwayUnder3: f === 'runway' });
     }
+    document.getElementById('portfolio-directory')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
-    const openRequests = dataRequests.filter((r) => r.startupId === s.id && r.status === 'OPEN').length;
-    const activeMentors = mentorMatches.filter((m) => m.startupId === s.id && m.status === 'ACTIVE').length;
+  const uniq = (vals: string[]) => [...new Set(vals)].sort().map((v) => ({ value: v, label: prettyEnum(v) }));
+  const sectorOptions = uniq(items.map((i) => i.startup.sector));
+  const stageOptions = uniq(items.map((i) => i.startup.stage));
+  const headOptions = isAdmin ? users.filter((u) => u.role === 'INVESTMENT_MANAGER').map((u) => ({ value: u.id, label: u.label })) : undefined;
 
-    return {
-      startup: s,
-      health: health ? { total: health.total, band: health.band, delta: health.delta } : null,
-      investibility: s.investibility ? { total: s.investibility.total, grade: s.investibility.grade } : null,
-      redFlags: flags.map((f) => f.text),
-      runway,
-      cash: sMetrics?.cashBalance || 0,
-      burn: sMetrics?.monthlyBurn || 0,
-      revenue: sMetrics?.monthlyRevenue || 0,
-      milestonesText: `${doneMilestones}/${sMilestones.length} done`,
-      overdueMilestones,
-      lastUpdateDays,
-      openRequests,
-      activeMentors,
-      onEdit: (st) => setEditingStartup(st),
-      onDownload: (st) => handleDownloadExcel(st),
-    };
-  });
+  const handleExportCsv = () => {
+    const header = ['Startup', 'Sector', 'Stage', 'TRL', 'Health', 'Band', 'Investibility', 'Runway (months)', 'Cash', 'Net burn / mo', 'Revenue / mo', 'Red flags', 'Critical flags', 'Milestones done', 'Milestones overdue'];
+    const rows = visible.map((i) => [
+      i.startup.name,
+      i.startup.sector,
+      i.startup.stage,
+      i.startup.trl,
+      i.health?.total ?? '',
+      i.health?.band ?? '',
+      i.investibility?.total ?? '',
+      i.runway.months === null ? '' : i.runway.months.toFixed(1),
+      i.cash,
+      i.burn,
+      i.revenue,
+      i.flags.length,
+      i.criticalFlags,
+      `${i.milestones.done}/${i.milestones.total}`,
+      i.milestones.overdue,
+    ]);
+    const csv = [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'portfolio_export.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${plural(visible.length, 'startup')} to CSV`);
+  };
+
+  const filtering = activeFilterCount(filters) > 0 || q.length > 0;
+  const emptyState =
+    items.length === 0 ? (
+      <EmptyState
+        icon={Inbox}
+        title={role === 'INVESTMENT_ASSOCIATE' ? 'No startups assigned to you yet' : 'No startups in your portfolio yet'}
+        hint={
+          role === 'INVESTMENT_ASSOCIATE'
+            ? 'Your portfolio head assigns startups to you. They will show up here.'
+            : 'Use Add Startup in the sidebar to bring the first one in.'
+        }
+      />
+    ) : (
+      <EmptyState
+        icon={FilterX}
+        title="No startups match these filters"
+        hint={q ? `Nothing matches “${query}” with the current filters.` : 'Try removing a filter.'}
+        action={
+          filtering ? (
+            <Button size="sm" variant="outline" onClick={() => onSummary('all')}>
+              Clear filters
+            </Button>
+          ) : undefined
+        }
+      />
+    );
+
+  const openItem = openId ? items.find((i) => i.startup.id === openId) ?? null : null;
 
   return (
     <div className="space-y-6 animate-in fade-in-50 duration-200">
       <PageHeader
-        title="Startup Directory"
-        subtitle="Active portfolio startups with real-time health, investibility rating, red flag detection, and action tools."
+        title="Portfolio"
+        subtitle={SUBTITLE[role]}
         actions={
-          <Button
-            onClick={() => {
-              setSelectedStartupId(undefined);
-              setConnectModalOpen(true);
-            }}
-            className="h-10 gap-2 px-4"
-          >
-            <Send className="h-4 w-4" />
-            Pitch to VC
-          </Button>
+          view === 'directory' && can(currentUser, 'export_csv') ? (
+            <Button variant="outline" onClick={handleExportCsv} className="h-10 gap-2 px-4" disabled={!visible.length}>
+              <Download className="h-4 w-4" aria-hidden />
+              Export CSV
+            </Button>
+          ) : undefined
         }
       />
 
-      <PinnedStrip />
+      <Tabs value={view} onValueChange={(v) => setView(v as View)}>
+        <TabsList aria-label="Portfolio views">
+          <TabsTrigger value="directory">Directory</TabsTrigger>
+          <TabsTrigger value="compare">Compare</TabsTrigger>
+          <TabsTrigger value="insights">Insights</TabsTrigger>
+        </TabsList>
+      </Tabs>
 
-      {/* Startup Directory Table */}
-      <Card tone="ocean" className="gap-0">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>
-            <Building2 />
-            Active cohort
-            <TonePill tone="ocean" className="tabular-nums">
-              {plural(startups.length, 'startup')}
-            </TonePill>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="px-4 pb-1 pt-0">
-          <DataTable
-            columns={columns.filter((c) => {
-              const key = 'accessorKey' in c ? c.accessorKey : undefined;
-              if (key === 'managerId') return currentUser.role === 'ADMIN';
-              if (key === 'associateId')
-                return currentUser.role === 'ADMIN' || currentUser.role === 'INVESTMENT_MANAGER';
-              return true;
-            })}
-            data={tableData}
-            showExport={currentUser.role !== 'INVESTMENT_ASSOCIATE'}
-            onExport={handleExport}
-          />
-        </CardContent>
-      </Card>
+      {view === 'compare' && <StartupComparison availableStartups={startups} />}
+      {view === 'insights' && <PortfolioInsights startups={startups} />}
 
-      {/* Portfolio Head only: health, red flags and Mentor Connect activity for their startups */}
-      {currentUser.role === 'INVESTMENT_MANAGER' && <AdminOversight startups={startups} />}
-      {currentUser.role === 'INVESTMENT_MANAGER' && <MentorActivity startups={startups} />}
+      {view === 'directory' && (
+        <>
+          <PortfolioSummary items={items} active={summaryActive} onFilter={onSummary} />
 
-      {/* Edit Modal */}
-      {editingStartup && (
-        <StartupEditModal
-          startup={editingStartup}
-          isOpen={!!editingStartup}
-          onClose={() => setEditingStartup(null)}
-          onDeleted={() => setEditingStartup(null)}
-        />
+          <NeedsAttentionList items={items} onOpen={openQuickView} />
+
+          <Card id="portfolio-directory" tone="ocean" className="scroll-mt-24 gap-0">
+            <CardHeader className="flex flex-row items-center justify-between pb-4">
+              <CardTitle>
+                <Building2 />
+                Directory
+                <TonePill tone="ocean" className="tabular-nums">
+                  {filtering ? `${visible.length} of ${items.length}` : plural(items.length, 'startup')}
+                </TonePill>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4 px-4 pb-4 pt-0">
+              <DirectoryToolbar
+                query={query}
+                onQuery={setQuery}
+                filters={filters}
+                onFilters={setFilters}
+                sectors={sectorOptions}
+                stages={stageOptions}
+                heads={headOptions}
+                view={layout}
+                onView={(v) => setPortfolioView(currentUser.id, v)}
+              />
+              {layout === 'table' ? (
+                <PortfolioTable
+                  items={visible}
+                  actions={actions}
+                  sort={filters.sort}
+                  onSort={(s) => setFilters({ ...filters, sort: s })}
+                  showOwners={showOwners}
+                  showHead={isAdmin}
+                  empty={emptyState}
+                />
+              ) : visible.length === 0 ? (
+                <div className="rounded-[var(--card-radius)] border border-dashed border-ink-200">{emptyState}</div>
+              ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                  {visible.map((i: PortfolioItem) => (
+                    <StartupCard key={i.startup.id} item={i} actions={actions} showOwners={showOwners} showHead={isAdmin} />
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </>
       )}
 
-      {/* Connect to VC Modal */}
-      <ConnectStartupModal
-        isOpen={connectModalOpen}
-        onClose={() => setConnectModalOpen(false)}
-        preselectedStartupId={selectedStartupId}
-      />
+      <StartupQuickView item={openItem} open={Boolean(openItem)} onOpenChange={(o) => !o && closeQuickView()} actions={actions} />
+
+      {editingStartup && (
+        <StartupEditModal startup={editingStartup} isOpen={!!editingStartup} onClose={() => setEditingStartup(null)} onDeleted={() => setEditingStartup(null)} />
+      )}
+
+      <ConnectStartupModal isOpen={connectModalOpen} onClose={() => setConnectModalOpen(false)} preselectedStartupId={pitchStartupId} />
     </div>
   );
 }
 
 export default function PortfolioDashboard() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-ink-400">Loading Startup Directory...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-xs text-ink-400">Loading portfolio…</div>}>
       <PortfolioContent />
     </Suspense>
   );

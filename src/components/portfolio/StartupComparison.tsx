@@ -364,7 +364,7 @@ export function StartupComparison({ availableStartups, initialSelectedIds }: Sta
             <div className={cn(row, 'items-start bg-[color-mix(in_oklab,var(--tint-rose-bg)_55%,transparent)]')}>
               <div className="space-y-2 pr-2">
                 <RowLabel icon={ShieldAlert} tone="rose" className={cn('pt-0.5', TONES.rose.text)}>
-                  Active AI Red Flags
+                  AI red flags
                 </RowLabel>
                 {selectedStartups.some((s) => (s.aiAnalysis?.redFlags || []).length > 0) && (
                   <button

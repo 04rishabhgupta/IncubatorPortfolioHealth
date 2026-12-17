@@ -76,7 +76,7 @@ function RunwayCell({ startupId }: { startupId: string }) {
 const TREND_MONTHS = lastMonths(TODAY, 6);
 
 /** Six-month health and runway sparklines from real assessments / metrics; "—" with fewer than two points. */
-function TrendCell({ startupId }: { startupId: string }) {
+export function TrendCell({ startupId }: { startupId: string }) {
   const assessments = useStore((s) => s.assessments);
   const metrics = useStore((s) => s.metrics);
   const health = usableSeries(startupHealthSeries(startupId, assessments, TREND_MONTHS));
