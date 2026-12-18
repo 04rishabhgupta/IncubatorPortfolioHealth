@@ -68,7 +68,7 @@ function ToggleChip({ active, onClick, children }: { active: boolean; onClick: (
 }
 
 export function activeFilterCount(f: PortfolioFilters) {
-  return f.bands.length + f.sectors.length + f.stages.length + f.heads.length + [f.needsAttention, f.criticalOnly, f.runwayUnder3, f.pinnedOnly].filter(Boolean).length;
+  return f.bands.length + f.sectors.length + f.stages.length + f.heads.length + (f.managers?.length ?? 0) + [f.needsAttention, f.criticalOnly, f.runwayUnder3, f.pinnedOnly].filter(Boolean).length;
 }
 
 export function DirectoryToolbar({
@@ -79,6 +79,7 @@ export function DirectoryToolbar({
   sectors,
   stages,
   heads,
+  managers,
   view,
   onView,
 }: {
@@ -90,6 +91,8 @@ export function DirectoryToolbar({
   stages: Option[];
   /** Only passed for admins. */
   heads?: Option[];
+  /** Only passed on a portfolio head's drilldown. */
+  managers?: Option[];
   view: 'table' | 'cards';
   onView: (v: 'table' | 'cards') => void;
 }) {
@@ -156,6 +159,7 @@ export function DirectoryToolbar({
         <MultiFilter label="Sector" options={sectors} value={filters.sectors} onChange={(v) => set('sectors', v)} />
         <MultiFilter label="Stage" options={stages} value={filters.stages} onChange={(v) => set('stages', v)} />
         {heads && <MultiFilter label="Portfolio head" options={heads} value={filters.heads} onChange={(v) => set('heads', v)} />}
+        {managers && <MultiFilter label="Portfolio manager" options={managers} value={filters.managers ?? []} onChange={(v) => set('managers', v)} />}
         <span className="mx-1 hidden h-5 w-px bg-ink-200 sm:block" aria-hidden />
         <ToggleChip active={filters.needsAttention} onClick={() => set('needsAttention', !filters.needsAttention)}>
           Needs attention
@@ -174,7 +178,7 @@ export function DirectoryToolbar({
             type="button"
             onClick={() => {
               onQuery('');
-              onFilters({ ...filters, bands: [], sectors: [], stages: [], heads: [], needsAttention: false, criticalOnly: false, runwayUnder3: false, pinnedOnly: false });
+              onFilters({ ...filters, bands: [], sectors: [], stages: [], heads: [], managers: [], needsAttention: false, criticalOnly: false, runwayUnder3: false, pinnedOnly: false });
             }}
             className="ml-1 inline-flex h-8 items-center gap-1 rounded-full px-2.5 text-[13px] font-medium text-ink-500 outline-none hover:text-ink-900 focus-visible:ring-2 focus-visible:ring-[var(--tint-ocean-ring)]"
           >

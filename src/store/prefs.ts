@@ -20,6 +20,8 @@ export type PortfolioFilters = {
   sectors: string[];
   stages: string[];
   heads: string[];
+  /** Portfolio managers (associates); '__none__' means unassigned. Only used on a head's drilldown. */
+  managers: string[];
   needsAttention: boolean;
   criticalOnly: boolean;
   runwayUnder3: boolean;
@@ -32,6 +34,7 @@ export const DEFAULT_PORTFOLIO_FILTERS: PortfolioFilters = {
   sectors: [],
   stages: [],
   heads: [],
+  managers: [],
   needsAttention: false,
   criticalOnly: false,
   runwayUnder3: false,

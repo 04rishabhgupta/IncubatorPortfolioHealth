@@ -5,7 +5,7 @@ import { RunwayBadge } from '@/components/ui/runway-badge';
 import { BandPill } from '@/lib/tones';
 import { cn } from '@/lib/utils';
 import type { PortfolioItem } from '@/lib/portfolioRows';
-import { TrendCell } from '@/app/(authenticated)/portfolio/columns';
+import { TrendCell } from './TrendCell';
 import { FlagCounts, HealthRing, Owners, StartupIdentity } from './PortfolioBits';
 import { RowActionsMenu, type StartupActions } from './RowActionsMenu';
 

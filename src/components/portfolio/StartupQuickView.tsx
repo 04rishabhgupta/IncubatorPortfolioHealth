@@ -8,7 +8,7 @@ import { RunwayBadge } from '@/components/ui/runway-badge';
 import { ToneAvatar, TonePill, TONES } from '@/lib/tones';
 import { cn, formatINR, plural } from '@/lib/utils';
 import { prettyEnum, type PortfolioItem } from '@/lib/portfolioRows';
-import { TrendCell } from '@/app/(authenticated)/portfolio/columns';
+import { TrendCell } from './TrendCell';
 import { HealthInline, InvestibilityInline, Owners } from './PortfolioBits';
 import type { StartupActions } from './RowActionsMenu';
 
